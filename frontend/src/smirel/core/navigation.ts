@@ -14,9 +14,11 @@ export const userNavigation: NavItem[] = [
   { path: '/usage', name: 'Usage', label: '用量统计', feature: 'usage', short: 'US' },
   { path: '/subscriptions', name: 'Subscriptions', label: '充值/订阅', feature: 'subscriptions', short: 'SB' },
   { path: '/orders', name: 'Orders', label: '我的订单', feature: 'orders', short: 'OR' },
+  { path: '/redeem', name: 'Redeem', label: '兑换码', feature: 'redeem', short: 'RD' },
   { path: '/affiliate', name: 'Affiliate', label: '邀请返利', feature: 'affiliate', short: 'AF' },
   { path: '/profile', name: 'Profile', label: '账户设置', feature: 'profile', short: 'AC' },
   { path: '/support', name: 'Support', label: '帮助与支持', feature: 'support', short: 'HP' },
+  { path: '/announcements', name: 'Announcements', label: '系统公告', feature: 'announcements', short: 'AN' },
 ]
 
 // Secondary user routes stay addressable for existing links, top-bar shortcuts and future
@@ -27,8 +29,6 @@ export const userSecondaryRoutes: NavItem[] = [
   { path: '/monitor', name: 'Monitor', label: '服务状态', feature: 'monitor', short: 'ST' },
   { path: '/wallet', name: 'Wallet', label: '我的钱包', feature: 'wallet', short: 'WL' },
   { path: '/purchase', name: 'Purchase', label: '购买服务', feature: 'purchase', short: 'BY' },
-  { path: '/redeem', name: 'Redeem', label: '兑换码', feature: 'redeem', short: 'RD' },
-  { path: '/announcements', name: 'Announcements', label: '系统公告', feature: 'announcements', short: 'AN' },
   { path: '/tickets', name: 'Tickets', label: '工单中心', feature: 'tickets', short: 'TK' },
   { path: '/available-channels', name: 'AvailableChannels', label: '可用渠道', feature: 'channels', short: 'CH' },
   { path: '/batch-image', name: 'BatchImage', label: '批量图片', feature: 'batch-image', short: 'BI' },
@@ -75,8 +75,9 @@ export interface NavGroupSpec {
 export const userNavigationGroups: NavGroupSpec[] = [
   { key: 'console', features: ['dashboard', 'keys', 'usage', 'usage-records'] },
   { key: 'resources', features: ['creative-canvas', 'model-catalog', 'experience', 'monitor'] },
-  { key: 'billing', features: ['wallet', 'subscriptions', 'purchase', 'orders', 'redeem'] },
+  { key: 'billing', features: ['subscriptions', 'orders', 'redeem'] },
   { key: 'account', features: ['profile'] },
+  { key: 'support', features: ['announcements'] },
 ]
 
 export const adminNavigationGroups: NavGroupSpec[] = [
@@ -84,7 +85,7 @@ export const adminNavigationGroups: NavGroupSpec[] = [
   { key: 'resources', features: ['creative-canvas', 'admin-accounts', 'admin-groups', 'admin-channels', 'model-catalog'] },
   { key: 'operations', features: ['admin-usage', 'admin-ops', 'admin-audit'] },
   { key: 'transactions', features: ['admin-payment-dashboard', 'admin-orders', 'admin-plans', 'admin-redeem'] },
-  { key: 'system', features: ['admin-settings'] },
+  { key: 'system', features: ['admin-announcements', 'admin-settings'] },
 ]
 
 // Routes that belong to whichever workspace (user/admin) the visitor is in.

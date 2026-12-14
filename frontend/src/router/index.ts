@@ -1,3 +1,4 @@
+import type { Component } from 'vue'
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import HomePage from '../smirel/pages/HomePage.vue'
 import { syncRouteSEO } from '../smirel/core/seo'
@@ -24,61 +25,57 @@ import AdminCompliancePage from '../smirel/pages/AdminCompliancePage.vue'
 import AdminRedeemCodesPage from '../smirel/pages/AdminRedeemCodesPage.vue'
 import AdminUsagePage from '../smirel/pages/AdminUsagePage.vue'
 import AdminAuditLogsPage from '../smirel/pages/AdminAuditLogsPage.vue'
+import AdminAnnouncementsPage from '../smirel/pages/AdminAnnouncementsPage.vue'
+import UserRedeemPage from '../smirel/pages/UserRedeemPage.vue'
+import UserAnnouncementsPage from '../smirel/pages/UserAnnouncementsPage.vue'
 import ModelCatalogPage from '../smirel/pages/ModelCatalogPage.vue'
 import PublicPage from '../smirel/pages/PublicPage.vue'
 import NotFoundPage from '../smirel/pages/NotFoundPage.vue'
 import { isAuthenticated, isAdmin } from '../smirel/core/session'
 import { adminNavigation, userNavigation, userSecondaryRoutes } from '../smirel/core/navigation'
 
+// Dedicated page per workspace path. Paths missing here fall back to the generic
+// WorkspacePage (dashboard/profile/ops/settings views, else "module pending");
+// keep navigation.ts sidebar groups in sync so pending modules stay hidden.
+const userPages: Record<string, Component> = {
+  '/create': CreativeCanvasPage,
+  '/keys': ApiKeysPage,
+  '/usage': UserUsagePage,
+  '/subscriptions': UserBillingRoutePage,
+  '/orders': UserOrdersPage,
+  '/redeem': UserRedeemPage,
+  '/announcements': UserAnnouncementsPage,
+}
+
+const adminPages: Record<string, Component> = {
+  '/admin/dashboard': AdminOverviewPage,
+  '/admin/users': AdminUsersPage,
+  '/admin/accounts': AdminAccountsPage,
+  '/admin/groups': AdminGroupsPage,
+  '/admin/channels/pricing': AdminChannelsPage,
+  '/admin/orders/dashboard': AdminPaymentDashboardPage,
+  '/admin/orders': AdminOrdersPage,
+  '/admin/orders/plans': AdminPaymentPlansPage,
+  '/admin/payment/providers': AdminPaymentProvidersPage,
+  '/admin/payment/config': AdminPaymentConfigPage,
+  '/admin/payment/revenue-split': AdminRevenueSplitPage,
+  '/admin/audit-logs': AdminAuditLogsPage,
+  '/admin/usage': AdminUsagePage,
+  '/admin/redeem': AdminRedeemCodesPage,
+  '/admin/announcements': AdminAnnouncementsPage,
+}
+
 const workspaceRoutes: RouteRecordRaw[] = [
   ...[...userNavigation, ...userSecondaryRoutes].map((item) => ({
     path: item.path,
     name: item.name,
-    component: item.path === '/create'
-      ? CreativeCanvasPage
-      : item.path === '/keys'
-      ? ApiKeysPage
-      : item.path === '/usage'
-        ? UserUsagePage
-        : item.path === '/subscriptions'
-          ? UserBillingRoutePage
-          : item.path === '/orders'
-            ? UserOrdersPage
-            : WorkspacePage,
+    component: userPages[item.path] || WorkspacePage,
     meta: { shell: 'workspace', requiresAuth: true, title: item.label, feature: item.feature },
   })),
   ...adminNavigation.map((item) => ({
     path: item.path,
     name: item.name,
-    component: item.path === '/admin/dashboard'
-      ? AdminOverviewPage
-      : item.path === '/admin/users'
-        ? AdminUsersPage
-        : item.path === '/admin/accounts'
-        ? AdminAccountsPage
-        : item.path === '/admin/groups'
-          ? AdminGroupsPage
-          : item.path === '/admin/channels/pricing'
-          ? AdminChannelsPage
-          : item.path === '/admin/orders/dashboard'
-            ? AdminPaymentDashboardPage
-            : item.path === '/admin/orders'
-              ? AdminOrdersPage
-              : item.path === '/admin/orders/plans'
-                ? AdminPaymentPlansPage
-                : item.path === '/admin/payment/providers'
-                  ? AdminPaymentProvidersPage
-                  : item.path === '/admin/payment/config'
-                    ? AdminPaymentConfigPage
-                    : item.path === '/admin/payment/revenue-split'
-                      ? AdminRevenueSplitPage
-                      : item.path === '/admin/audit-logs'
-                        ? AdminAuditLogsPage
-                        : item.path === '/admin/usage'
-                          ? AdminUsagePage
-                          : item.path === '/admin/redeem'
-                            ? AdminRedeemCodesPage
-                            : WorkspacePage,
+    component: adminPages[item.path] || WorkspacePage,
     meta: { shell: 'workspace', requiresAuth: true, requiresAdmin: true, title: item.label, feature: item.feature },
   })),
 ]
