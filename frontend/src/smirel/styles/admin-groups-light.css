@@ -238,12 +238,6 @@ html.smirel-app[data-theme='light'] .workspace-root .groups-page .account-option
   color: #187a5b;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .chips span {
-  border-color: #dce2e8;
-  background: #f5f7f9;
-  color: #58636f;
-}
-
 html.smirel-app[data-theme='light'] .workspace-root .groups-page .overlay {
   background: rgba(24, 31, 39, .36);
   backdrop-filter: blur(6px);

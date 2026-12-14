@@ -63,12 +63,6 @@ html.smirel-app[data-theme='light'] .workspace-root .account-settings .session-c
   color: #197558;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-tags span {
-  border-color: #dde4ea !important;
-  background: #f7f9fb !important;
-  color: #687480 !important;
-}
-
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-metrics > div,
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-card-footer,
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .setting-row,

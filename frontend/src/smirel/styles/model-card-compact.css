@@ -206,14 +206,6 @@
   letter-spacing: 0;
 }
 
-.workspace-root .model-market-card .model-detail-content {
-  padding: 14px 0 0;
-  border-top: 1px solid #242b33;
-  background:
-    linear-gradient(180deg, rgba(84, 154, 200, .018), transparent 110px),
-    rgba(7, 9, 12, .16);
-}
-
 .workspace-root .model-market-card .model-secondary-prices {
   margin: 0 14px;
   display: grid;
@@ -509,13 +501,6 @@ html.smirel-app[data-theme='light'] .workspace-root .model-market-card .model-pr
 html.smirel-app[data-theme='light'] .workspace-root .model-market-card .model-primary-prices small,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-card .model-secondary-prices small {
   color: #778592;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .model-market-card .model-detail-content {
-  border-top-color: #e5eaee;
-  background:
-    linear-gradient(180deg, rgba(55, 126, 176, .025), transparent 110px),
-    #fcfdfe;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .model-market-card .model-secondary-prices > div,

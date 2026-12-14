@@ -177,7 +177,6 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-page-
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-heading-eyebrow,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-metric-head > span:first-child,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-metric-card footer,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-request-context small,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-health-stat > div > span,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-ops-kicker,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-management-head > div span,
@@ -214,7 +213,6 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-ops-s
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-utility-divider,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-request-context,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-ops-head,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-management-head,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-health-stat + .admin-health-stat,
@@ -242,11 +240,6 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-metri
   background: #edf1f4;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-request-context b,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-management-meta {
-  color: #53616e;
-}
-
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-ops-panel::after {
   background-image: linear-gradient(rgba(32, 42, 54, .025) 1px, transparent 1px), linear-gradient(90deg, rgba(32, 42, 54, .025) 1px, transparent 1px);
 }
@@ -257,8 +250,6 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-sn
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-metric-strip,
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-trend-panel,
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-period-panel,
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-resource-panel,
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-volume-panel,
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-shortcuts {
   border-color: var(--light-border);
   background: var(--light-surface);
@@ -266,7 +257,6 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-sh
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-state-icon,
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-resource-icon,
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-shortcut-icon {
   border-color: #d9e0e7;
   background: #f4f7f9;
@@ -287,10 +277,6 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-tr
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-trend-empty strong,
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-period-total strong,
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-period-list dd,
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-resource-copy strong,
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-resource-value strong,
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-volume-primary strong,
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-volume-secondary strong,
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-shortcuts strong {
   color: var(--light-text);
 }
@@ -306,10 +292,6 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-tr
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-period-total span,
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-period-total small,
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-period-list dt,
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-resource-copy small,
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-resource-value small,
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-volume-primary > span,
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-volume-secondary span,
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-shortcuts small {
   color: #73808c;
 }
@@ -319,9 +301,6 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-pa
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-trend-card,
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-period-total,
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-period-list > div,
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-resource-row,
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-volume-primary,
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-volume-secondary > div + div,
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-shortcuts > a {
   border-color: #e3e7eb;
 }
@@ -378,10 +357,6 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-pa
 
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-panel-head a:hover {
   color: #155e98;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-resource-progress {
-  background: #edf1f4;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-shortcuts > a:hover {

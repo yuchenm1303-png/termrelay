@@ -435,8 +435,6 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-sn
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-metric-strip,
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-trend-panel,
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-period-panel,
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-resource-panel,
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-volume-panel,
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-shortcuts {
   border-color: #d9e0e7;
   background: #ffffff;

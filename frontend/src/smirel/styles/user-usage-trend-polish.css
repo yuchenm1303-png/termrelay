@@ -118,20 +118,6 @@ html.smirel-app .workspace-root .user-usage-page .trend-chart::after {
   pointer-events: none;
 }
 
-html.smirel-app .workspace-root .user-usage-page .trend-grid-lines {
-  inset: 30px 26px 51px;
-}
-
-html.smirel-app .workspace-root .user-usage-page .trend-grid-lines i {
-  border-top: 1px dashed #252c33;
-  opacity: .78;
-}
-
-html.smirel-app .workspace-root .user-usage-page .trend-grid-lines i:first-child,
-html.smirel-app .workspace-root .user-usage-page .trend-grid-lines i:last-child {
-  opacity: .55;
-}
-
 html.smirel-app .workspace-root .user-usage-page .trend-line-svg {
   inset: 23px 26px 42px;
   width: calc(100% - 52px);
@@ -267,11 +253,6 @@ html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .trend-char
   background: linear-gradient(90deg, transparent, rgba(121, 142, 158, .18) 12%, rgba(121, 142, 158, .18) 88%, transparent);
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .trend-grid-lines i {
-  border-top-color: #e2e8ed;
-  opacity: .9;
-}
-
 html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .trend-line-svg {
   color: #4c87b0;
 }
@@ -331,10 +312,6 @@ html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .trend-axis
   html.smirel-app .workspace-root .user-usage-page .trend-chart {
     height: 258px;
     padding: 23px 14px 17px;
-  }
-
-  html.smirel-app .workspace-root .user-usage-page .trend-grid-lines {
-    inset: 23px 14px 45px;
   }
 
   html.smirel-app .workspace-root .user-usage-page .trend-line-svg,

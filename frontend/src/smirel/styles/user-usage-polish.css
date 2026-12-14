@@ -253,52 +253,9 @@ html.smirel-app .user-usage-page .trend-chart {
   padding: 24px 22px 17px;
 }
 
-html.smirel-app .user-usage-page .trend-grid-lines {
-  inset: 24px 22px 45px;
-}
-
-html.smirel-app .user-usage-page .trend-grid-lines i {
-  background: transparent;
-  border-top: 1px dashed #20242a;
-}
-
 html.smirel-app .user-usage-page .trend-bars {
   grid-template-columns: repeat(auto-fit, minmax(42px, 1fr));
   gap: clamp(10px, 1.8vw, 22px);
-}
-
-html.smirel-app .user-usage-page .trend-column:only-child {
-  grid-column: 1 / -1;
-  width: 110px;
-  justify-self: center;
-}
-
-html.smirel-app .user-usage-page .trend-value-wrap {
-  width: min(44px, 68%);
-}
-
-html.smirel-app .user-usage-page .trend-value {
-  border-radius: 6px 6px 2px 2px;
-  background: linear-gradient(180deg, #9da7b2 0%, #697480 100%);
-  box-shadow: inset 0 1px rgba(255,255,255,.08);
-  opacity: .82;
-  transition: opacity .15s ease, height .22s ease;
-}
-
-html.smirel-app .user-usage-page .trend-column:hover .trend-value {
-  opacity: 1;
-}
-
-html.smirel-app .user-usage-page .trend-column > small {
-  color: #66707a;
-  font-size: .62rem;
-}
-
-html.smirel-app .user-usage-page .trend-tooltip {
-  border-color: #343a42;
-  color: #d9dde1;
-  background: #171a1f;
-  box-shadow: 0 8px 18px rgba(0,0,0,.22);
 }
 
 /* Distribution and overview */

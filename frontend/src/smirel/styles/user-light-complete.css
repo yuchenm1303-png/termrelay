@@ -282,22 +282,6 @@ html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .usage-row:
   background: #f7f9fb;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .trend-grid-lines i {
-  border-top-color: #e2e7eb;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .trend-point circle {
-  fill: #ffffff;
-  stroke: #647888;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .trend-tooltip {
-  border-color: #d8dfe5;
-  color: #33414d;
-  background: #ffffff;
-  box-shadow: 0 8px 20px rgba(32, 42, 54, .10);
-}
-
 html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .distribution-track {
   background: #e8edf1;
 }
@@ -420,23 +404,19 @@ html.smirel-app[data-theme='light'] .workspace-root .billing-route-page .billing
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .billing-route-page .billing-heading h1,
-html.smirel-app[data-theme='light'] .workspace-root .billing-page .balance-label strong,
 html.smirel-app[data-theme='light'] .workspace-root .billing-page .pricing-title h3,
 html.smirel-app[data-theme='light'] .workspace-root .billing-page .pricing-price,
-html.smirel-app[data-theme='light'] .workspace-root .billing-page .pricing-facts dd,
-html.smirel-app[data-theme='light'] .workspace-root .billing-page .ledger-grid dd {
+html.smirel-app[data-theme='light'] .workspace-root .billing-page .pricing-facts dd {
   color: #20262d;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .billing-route-page .billing-heading p,
-html.smirel-app[data-theme='light'] .workspace-root .billing-page .balance-label p,
 html.smirel-app[data-theme='light'] .workspace-root .billing-page .amount-card small,
 html.smirel-app[data-theme='light'] .workspace-root .billing-page .pricing-title p,
 html.smirel-app[data-theme='light'] .workspace-root .billing-page .pricing-reference,
 html.smirel-app[data-theme='light'] .workspace-root .billing-page .pricing-facts dt,
 html.smirel-app[data-theme='light'] .workspace-root .billing-page .pricing-benefits li,
 html.smirel-app[data-theme='light'] .workspace-root .billing-page .pricing-footnote,
-html.smirel-app[data-theme='light'] .workspace-root .billing-page .ledger-grid dt,
 html.smirel-app[data-theme='light'] .workspace-root .billing-page .ledger-note,
 html.smirel-app[data-theme='light'] .workspace-root .billing-page .secure {
   color: #6e7984;
@@ -450,10 +430,8 @@ html.smirel-app[data-theme='light'] .workspace-root .billing-route-page .billing
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .billing-page .billing-mode,
-html.smirel-app[data-theme='light'] .workspace-root .billing-page .balance-card,
 html.smirel-app[data-theme='light'] .workspace-root .billing-page .amount-card,
 html.smirel-app[data-theme='light'] .workspace-root .billing-page .pricing-card,
-html.smirel-app[data-theme='light'] .workspace-root .billing-page .ledger-card,
 html.smirel-app[data-theme='light'] .workspace-root .billing-page .loading,
 html.smirel-app[data-theme='light'] .workspace-root .billing-page .empty {
   border-color: #dfe5eb;
@@ -683,7 +661,6 @@ html.smirel-app[data-theme='light'] .workspace-root .model-market-page .market-c
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .market-search,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .market-sort,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .model-market-card,
-html.smirel-app[data-theme='light'] .workspace-root .model-market-page .model-price-grid,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .model-specs,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .model-access-block,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .group-filter-list button,
@@ -696,7 +673,6 @@ html.smirel-app[data-theme='light'] .workspace-root .model-market-page .model-gr
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .market-search input,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .market-sort select,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .model-identity h2,
-html.smirel-app[data-theme='light'] .workspace-root .model-market-page .model-price-grid strong,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .model-specs strong,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .model-group-copy > b,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .market-empty strong {
@@ -705,10 +681,7 @@ html.smirel-app[data-theme='light'] .workspace-root .model-market-page .market-e
 
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .market-sort > span,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .provider-filter button,
-html.smirel-app[data-theme='light'] .workspace-root .model-market-page .capability-filter button,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .market-result-head,
-html.smirel-app[data-theme='light'] .workspace-root .model-market-page .model-price-grid span,
-html.smirel-app[data-theme='light'] .workspace-root .model-market-page .model-price-grid small,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .model-specs span,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .model-id-row > span,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .protocol-list > span,
@@ -718,7 +691,6 @@ html.smirel-app[data-theme='light'] .workspace-root .model-market-page .model-gr
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .provider-filter button:hover,
-html.smirel-app[data-theme='light'] .workspace-root .model-market-page .capability-filter button:hover,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .group-filter-list button:hover,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .model-market-card:hover {
   border-color: #d1d8df;
@@ -727,7 +699,6 @@ html.smirel-app[data-theme='light'] .workspace-root .model-market-page .model-ma
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .provider-filter button.active,
-html.smirel-app[data-theme='light'] .workspace-root .model-market-page .capability-filter button.active,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .group-filter-list button.active {
   border-color: #c9dce9;
   color: #155e98;
@@ -861,10 +832,8 @@ html.smirel-app[data-theme='light'] .workspace-root .model-market-page .group-fi
   box-shadow: none;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .model-market-page .model-price-grid > div,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .model-specs > div + div,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .protocol-list,
-html.smirel-app[data-theme='light'] .workspace-root .model-market-page .model-health,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .model-group-section {
   border-color: #e6eaee;
 }
@@ -874,10 +843,6 @@ html.smirel-app[data-theme='light'] .workspace-root .model-market-page .market-e
   border-color: #d6dde4;
   color: #4f5b66;
   background: #ffffff;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .model-market-page .health-track i {
-  background: #dfe4e8;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .market-empty {
@@ -894,23 +859,18 @@ html.smirel-app[data-theme='light'] .workspace-root .model-market-page .market-l
 /* -------------------------------------------------------------------------
  * Generic user routes and account settings
  * ------------------------------------------------------------------------- */
-html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-button.secondary,
-html.smirel-app[data-theme='light'] .workspace-root .account-settings .session-action,
-html.smirel-app[data-theme='light'] .workspace-root .account-settings .setting-action {
+html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-button.secondary {
   border-color: #d7dee5;
   color: #4b5661;
   background: #ffffff;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-button.secondary:hover,
-html.smirel-app[data-theme='light'] .workspace-root .account-settings .session-action:hover,
-html.smirel-app[data-theme='light'] .workspace-root .account-settings .setting-action:hover {
+html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-button.secondary:hover {
   border-color: #c8d1da;
   background: #f6f8fa;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .module-panel,
-html.smirel-app[data-theme='light'] .workspace-root .information-panel {
+html.smirel-app[data-theme='light'] .workspace-root .module-panel {
   color: #20262d;
 }
 

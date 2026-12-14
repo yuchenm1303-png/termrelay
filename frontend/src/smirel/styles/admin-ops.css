@@ -201,15 +201,6 @@
   gap: 14px;
 }
 
-.admin-ops-workspace .ops-resource-panel,
-.admin-ops-workspace .ops-volume-panel {
-  min-width: 0;
-  border: 1px solid var(--ws-border);
-  border-radius: 10px;
-  overflow: hidden;
-  background: #0f1115;
-}
-
 .admin-ops-workspace .ops-panel-head {
   min-height: 65px;
   padding: 0 20px;
@@ -250,25 +241,6 @@
   color: #8dc7ec;
 }
 
-.admin-ops-workspace .ops-resource-list {
-  padding: 0 20px;
-}
-
-.admin-ops-workspace .ops-resource-row {
-  position: relative;
-  min-height: 91px;
-  display: grid;
-  grid-template-columns: 38px minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 13px;
-  border-bottom: 1px solid #22262d;
-}
-
-.admin-ops-workspace .ops-resource-row:last-child {
-  border-bottom: 0;
-}
-
-.admin-ops-workspace .ops-resource-icon,
 .admin-ops-workspace .ops-shortcut-icon {
   width: 34px;
   height: 34px;
@@ -280,122 +252,9 @@
   background: #12151a;
 }
 
-.admin-ops-workspace .ops-resource-icon .workspace-nav-icon,
 .admin-ops-workspace .ops-shortcut-icon .workspace-nav-icon {
   width: 16px;
   height: 16px;
-}
-
-.admin-ops-workspace .ops-resource-copy,
-.admin-ops-workspace .ops-resource-value {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.admin-ops-workspace .ops-resource-copy strong {
-  color: #d8dce1;
-  font-size: .78rem;
-  font-weight: 620;
-}
-
-.admin-ops-workspace .ops-resource-copy small {
-  color: #65707b;
-  font-size: .67rem;
-}
-
-.admin-ops-workspace .ops-resource-value {
-  align-items: flex-end;
-  text-align: right;
-}
-
-.admin-ops-workspace .ops-resource-value strong {
-  color: #dfe3e7;
-  font-size: .82rem;
-  font-weight: 650;
-}
-
-.admin-ops-workspace .ops-resource-value small {
-  color: #6d7681;
-  font-size: .65rem;
-}
-
-.admin-ops-workspace .ops-resource-progress {
-  position: absolute;
-  left: 51px;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  overflow: hidden;
-  background: #171b20;
-}
-
-.admin-ops-workspace .ops-resource-progress i {
-  display: block;
-  height: 100%;
-  background: #43c997;
-}
-
-.admin-ops-workspace .ops-volume-panel {
-  display: flex;
-  flex-direction: column;
-}
-
-.admin-ops-workspace .ops-volume-primary {
-  min-height: 145px;
-  padding: 24px 22px;
-  border-bottom: 1px solid #242830;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.admin-ops-workspace .ops-volume-primary > span,
-.admin-ops-workspace .ops-volume-secondary span {
-  color: #747d88;
-  font-size: .7rem;
-}
-
-.admin-ops-workspace .ops-volume-primary strong {
-  margin-top: 11px;
-  color: #f0f2f4;
-  font-size: 2.15rem;
-  font-weight: 690;
-  line-height: 1;
-  letter-spacing: -.04em;
-}
-
-.admin-ops-workspace .ops-volume-primary small,
-.admin-ops-workspace .ops-volume-secondary small {
-  margin-top: 8px;
-  color: #59636e;
-  font: 700 .59rem/1 var(--font-mono);
-  letter-spacing: .09em;
-}
-
-.admin-ops-workspace .ops-volume-secondary {
-  min-height: 116px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.admin-ops-workspace .ops-volume-secondary > div {
-  padding: 20px 22px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.admin-ops-workspace .ops-volume-secondary > div + div {
-  border-left: 1px solid #242830;
-}
-
-.admin-ops-workspace .ops-volume-secondary strong {
-  margin-top: 8px;
-  color: #dfe3e7;
-  font-size: 1rem;
-  font-weight: 650;
 }
 
 .admin-ops-workspace .ops-shortcuts {

@@ -144,27 +144,6 @@ html.smirel-app .user-usage-page .trend-chart {
   padding: 26px 24px 18px;
 }
 
-html.smirel-app .user-usage-page .trend-grid-lines {
-  inset: 26px 24px 48px;
-}
-
-html.smirel-app .user-usage-page .trend-value-wrap {
-  width: min(48px, 70%);
-}
-
-html.smirel-app .user-usage-page .trend-column > small {
-  color: #7b858f;
-  font-size: .7rem;
-  font-weight: 520;
-}
-
-html.smirel-app .user-usage-page .trend-tooltip {
-  padding: 6px 8px;
-  border-radius: 6px;
-  font-size: .71rem;
-  font-weight: 620;
-}
-
 html.smirel-app .user-usage-page .distribution-list {
   padding: 18px 22px 22px;
 }

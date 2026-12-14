@@ -35,14 +35,10 @@ html.smirel-app[data-theme='light'] .workspace-root .workspace-main {
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .glass,
-html.smirel-app[data-theme='light'] .workspace-root .account-summary,
 html.smirel-app[data-theme='light'] .workspace-root .metric-card,
-html.smirel-app[data-theme='light'] .workspace-root .action-strip,
 html.smirel-app[data-theme='light'] .workspace-root .table-toolbar,
 html.smirel-app[data-theme='light'] .workspace-root .data-table,
-html.smirel-app[data-theme='light'] .workspace-root .profile-panel,
-html.smirel-app[data-theme='light'] .workspace-root .module-panel,
-html.smirel-app[data-theme='light'] .workspace-root .information-panel {
+html.smirel-app[data-theme='light'] .workspace-root .module-panel {
   border-color: var(--ws-border);
   background: var(--ws-surface);
   box-shadow: none;
@@ -53,19 +49,16 @@ html.smirel-app[data-theme='light'] .workspace-root .workspace-sidebar {
   background: var(--ws-sidebar);
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .workspace-brand-row,
-html.smirel-app[data-theme='light'] .workspace-root .workspace-account {
+html.smirel-app[data-theme='light'] .workspace-root .workspace-brand-row {
   border-color: var(--ws-border);
   background: var(--ws-sidebar);
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .brand-link strong,
 html.smirel-app[data-theme='light'] .workspace-root .page-heading h1,
-html.smirel-app[data-theme='light'] .workspace-root .summary-balance strong,
 html.smirel-app[data-theme='light'] .workspace-root .metric-card strong,
 html.smirel-app[data-theme='light'] .workspace-root .table-toolbar strong,
 html.smirel-app[data-theme='light'] .workspace-root .table-row strong,
-html.smirel-app[data-theme='light'] .workspace-root .profile-panel h2,
 html.smirel-app[data-theme='light'] .workspace-root .module-panel h2 {
   color: #17191d;
 }
@@ -73,17 +66,12 @@ html.smirel-app[data-theme='light'] .workspace-root .module-panel h2 {
 html.smirel-app[data-theme='light'] .workspace-root .brand-link small,
 html.smirel-app[data-theme='light'] .workspace-root .workspace-nav-label,
 html.smirel-app[data-theme='light'] .workspace-root .page-heading p,
-html.smirel-app[data-theme='light'] .workspace-root .summary-balance > span,
-html.smirel-app[data-theme='light'] .workspace-root .summary-meta > span,
-html.smirel-app[data-theme='light'] .workspace-root .summary-balance small,
-html.smirel-app[data-theme='light'] .workspace-root .summary-meta small,
 html.smirel-app[data-theme='light'] .workspace-root .metric-card span,
 html.smirel-app[data-theme='light'] .workspace-root .metric-card small,
 html.smirel-app[data-theme='light'] .workspace-root .usage-total,
 html.smirel-app[data-theme='light'] .workspace-root .table-head,
 html.smirel-app[data-theme='light'] .workspace-root .table-row,
 html.smirel-app[data-theme='light'] .workspace-root .empty-state,
-html.smirel-app[data-theme='light'] .workspace-root .profile-panel p,
 html.smirel-app[data-theme='light'] .workspace-root .module-panel p {
   color: #68717c;
 }
@@ -136,7 +124,6 @@ html.smirel-app[data-theme='light'] .workspace-root .workspace-topbar-link.activ
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .workspace-topbar-divider,
-html.smirel-app[data-theme='light'] .workspace-root .summary-meta,
 html.smirel-app[data-theme='light'] .workspace-root .table-head,
 html.smirel-app[data-theme='light'] .workspace-root .table-row {
   border-color: var(--ws-border);
@@ -153,7 +140,6 @@ html.smirel-app[data-theme='light'] .workspace-root .workspace-profile-link:hove
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .workspace-profile-copy strong,
-html.smirel-app[data-theme='light'] .workspace-root .summary-meta strong,
 html.smirel-app[data-theme='light'] .workspace-root .table-row code,
 html.smirel-app[data-theme='light'] .workspace-root code {
   color: #30353c;
@@ -163,8 +149,7 @@ html.smirel-app[data-theme='light'] .workspace-root .workspace-profile-copy smal
   color: #7a838d;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .mini-avatar,
-html.smirel-app[data-theme='light'] .workspace-root .account-row > b {
+html.smirel-app[data-theme='light'] .workspace-root .mini-avatar {
   border-color: #d7dde4;
   background: #eef1f4;
   color: #3f464f;
@@ -182,16 +167,6 @@ html.smirel-app[data-theme='light'] .workspace-root .ghost-button:hover {
   border-color: #c7cfd8;
   background: #f5f7f9;
   color: #20242a;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .action-strip input {
-  border-color: #d8dee5;
-  background: #fbfcfd;
-  color: #20242a;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .action-strip input::placeholder {
-  color: #8d96a1;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .data-table .table-head {
@@ -241,7 +216,6 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-page-
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-heading-eyebrow,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-metric-head > span:first-child,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-metric-card footer,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-request-context small,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-health-stat > div > span,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-ops-kicker,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-management-head > div span,
@@ -278,8 +252,6 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-ops-s
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-snapshot-copy strong,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-request-context b,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-management-meta,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-refresh {
   color: #59636e;
 }
@@ -291,7 +263,6 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-manag
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-utility-divider,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-request-context,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-ops-head,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-management-head,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-health-stat + .admin-health-stat,

@@ -142,7 +142,6 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-accounts-page .provid
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .admin-accounts-page .health-badge,
-html.smirel-app[data-theme='light'] .workspace-root .admin-accounts-page .upstream-routing > b,
 html.smirel-app[data-theme='light'] .workspace-root .admin-accounts-page .upstream-groups > b {
   border-color: #d9e0e7;
   background: #f5f7f9;
@@ -167,14 +166,8 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-accounts-page .upstre
   color: #52606d;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .admin-accounts-page .upstream-row:hover,
-html.smirel-app[data-theme='light'] .workspace-root .admin-accounts-page .upstream-row:hover .row-action {
+html.smirel-app[data-theme='light'] .workspace-root .admin-accounts-page .upstream-row:hover {
   background: #f8fafc;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .admin-accounts-page .upstream-row:hover .row-action {
-  border-color: #d5dde4;
-  color: #586571;
 }
 
 

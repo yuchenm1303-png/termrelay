@@ -22,9 +22,7 @@
   overflow-wrap: anywhere;
 }
 
-.workspace-root .data-table,
-.workspace-root .table-shell,
-.workspace-root .table-wrap {
+.workspace-root .data-table {
   max-width: 100%;
   -webkit-overflow-scrolling: touch;
 }
@@ -187,28 +185,6 @@
     font-size: clamp(1.65rem, 3vw, 1.9rem);
   }
 
-  .workspace-root .metric-grid,
-  .workspace-root .metric-grid-three {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .workspace-root .account-summary {
-    grid-template-columns: minmax(180px, .85fr) minmax(0, 1.15fr);
-    gap: 22px;
-  }
-
-  .workspace-root .account-summary > .primary-button,
-  .workspace-root .account-summary > .secondary-button,
-  .workspace-root .account-summary > .ghost-button {
-    grid-column: 1 / -1;
-    justify-self: start;
-  }
-
-  .workspace-root .summary-meta {
-    min-width: 0;
-  }
-
-  .workspace-root .action-strip,
   .workspace-root .table-toolbar {
     max-width: 100%;
   }
@@ -237,20 +213,14 @@
   }
 
   .workspace-root .groups-page,
-  .workspace-root .accounts-page,
-  .workspace-root .channels-page,
-  .workspace-root .model-catalog-page,
-  .workspace-root .usage-page,
-  .workspace-root .orders-page,
-  .workspace-root .users-page {
+.workspace-root .channels-page,
+.workspace-root .orders-page {
     min-width: 0;
     max-width: 100%;
   }
 
   .workspace-root .groups-page .panel,
-  .workspace-root .accounts-page .panel,
-  .workspace-root .channels-page .panel,
-  .workspace-root .model-catalog-page .panel {
+.workspace-root .channels-page .panel {
     max-width: 100%;
   }
 }
@@ -270,10 +240,6 @@
 
   .workspace-root .page-heading > :last-child:not(:first-child) {
     max-width: 100%;
-  }
-
-  .workspace-root .action-strip {
-    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .workspace-root .workspace-notifications-panel,
@@ -378,31 +344,6 @@
     width: 100%;
   }
 
-  .workspace-root .account-summary {
-    grid-template-columns: 1fr;
-    padding: 20px;
-  }
-
-  .workspace-root .summary-meta {
-    grid-column: auto;
-    min-height: auto;
-    padding: 16px 0 0;
-    border-left: 0;
-    border-top: 1px solid var(--ws-border, #292d34);
-  }
-
-  .workspace-root .action-strip {
-    grid-template-columns: 1fr;
-  }
-
-  .workspace-root .action-strip > *,
-  .workspace-root .action-strip .primary-button,
-  .workspace-root .action-strip .secondary-button,
-  .workspace-root .action-strip .ghost-button {
-    width: 100%;
-    min-width: 0;
-  }
-
   .workspace-root .table-toolbar {
     align-items: stretch;
     flex-direction: column;
@@ -475,11 +416,6 @@
 
   .workspace-root .workspace-profile-link {
     display: none;
-  }
-
-  .workspace-root .metric-grid,
-  .workspace-root .metric-grid-three {
-    grid-template-columns: 1fr;
   }
 
   .workspace-root .metric-card {

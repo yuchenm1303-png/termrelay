@@ -587,23 +587,6 @@
   background: #13171c;
 }
 
-.workspace-root .groups-page .chips {
-  padding: 0 14px 9px;
-  gap: 6px;
-}
-
-.workspace-root .groups-page .chips span {
-  min-height: 27px;
-  padding: 0 8px;
-  border-color: #28323b;
-  border-radius: 7px;
-  display: inline-flex;
-  align-items: center;
-  background: #13171c;
-  color: #aab5bf;
-  font-size: .60rem;
-}
-
 .workspace-root .groups-page .model-hint {
   margin: 7px 14px 14px;
   color: #697580;
@@ -775,12 +758,6 @@ html.smirel-app[data-theme='light'] .workspace-root .groups-page .model-summary 
   border-color: #dde4e9;
   color: #6d7984;
   background: #f4f7f9;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .chips span {
-  border-color: #dfe5ea;
-  color: #586672;
-  background: #f5f8fa;
 }
 
 @media (max-width: 1050px) {
