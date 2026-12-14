@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-const props = defineProps<{ apiKey: string; apiKeyId: number; canSubmit?: boolean }>()
+// Boolean props are cast to false by Vue when omitted. Keep that fail-closed
+// default explicit: a parent must pass canSubmit as true
+// before this card can send a paid POST.
+const props = withDefaults(defineProps<{ apiKey: string; apiKeyId: number; canSubmit?: boolean }>(), { canSubmit: false })
 type MediaTask = {
   id?: string
   task_id?: string

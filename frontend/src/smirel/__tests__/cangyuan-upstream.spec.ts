@@ -138,6 +138,7 @@ describe('Cangyuan New API setup', () => {
 
     const key = element<HTMLInputElement>('.secret-input input')
     change(key, 'safe-test-only-key')
+    await nextTick()
     element<HTMLButtonElement>('.model-probe button').click()
     await flushPromises()
 
@@ -182,6 +183,7 @@ describe('Cangyuan New API setup', () => {
     change(preset!, 'cangyuan')
     await nextTick()
     change(element<HTMLInputElement>('.secret-input input'), 'fixture-media-only-key')
+    await nextTick()
     element<HTMLButtonElement>('.model-probe button').click()
     await flushPromises()
 
@@ -239,6 +241,7 @@ describe('Cangyuan New API setup', () => {
     change(preset!, 'cangyuan')
     await nextTick()
     change(element<HTMLInputElement>('.secret-input input'), 'fixture-key-for-model-search')
+    await nextTick()
     element<HTMLButtonElement>('.model-probe button').click()
     await flushPromises()
 

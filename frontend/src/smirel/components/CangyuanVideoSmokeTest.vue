@@ -3,7 +3,13 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 // Separate, once-only video QA from the already completed image QA. It never
 // posts from a poll, reload, mount hook or ambiguous network response.
-const props = defineProps<{ apiKey: string; apiKeyId: number; priceApproved?: boolean; canSubmit?: boolean }>()
+// Boolean props are cast to false by Vue when omitted. Keep that fail-closed
+// default explicit: a parent must pass canSubmit (and priceApproved) as true
+// before this card can send a paid POST.
+const props = withDefaults(defineProps<{ apiKey: string; apiKeyId: number; priceApproved?: boolean; canSubmit?: boolean }>(), {
+  priceApproved: false,
+  canSubmit: false,
+})
 type VideoTask = {
   id?: string
   task_id?: string
