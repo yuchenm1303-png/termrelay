@@ -7,6 +7,7 @@ import {
   STEP_UP_VERIFY_PATH,
   stepUpMessage,
 } from './step-up'
+import i18n from './i18n'
 
 type StepUpRetryConfig = InternalAxiosRequestConfig & { stepUpRetried?: boolean }
 
@@ -43,7 +44,7 @@ api.interceptors.response.use(
     const payload = response.data as ApiEnvelope<unknown>
     if (payload && typeof payload === 'object' && typeof payload.code === 'number') {
       if (payload.code !== 0) {
-        return Promise.reject(new Error(payload.message || '请求失败'))
+        return Promise.reject(new Error(payload.message || i18n.global.t('errors.requestFailed')))
       }
       response.data = payload.data
     }
@@ -92,9 +93,9 @@ export function getErrorMessage(error: unknown): string {
     const friendly = stepUpMessage(readErrorCode(body))
     if (friendly) return friendly
     if (body && typeof body === 'object' && 'message' in body && typeof body.message === 'string') return body.message
-    if (!axiosError.response) return '无法连接到服务，请稍后重试'
+    if (!axiosError.response) return i18n.global.t('errors.unreachable')
   }
-  return error instanceof Error ? error.message : '请求失败，请稍后重试'
+  return error instanceof Error ? error.message : i18n.global.t('errors.requestFailedRetry')
 }
 
 export function sanitizeOAuthRedirect(value: unknown, fallback = '/dashboard'): string {

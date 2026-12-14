@@ -1,0 +1,10 @@
+# Vue files fully translated through vue-i18n (checked by __tests__/locales.spec.ts).
+# Paths are relative to src/smirel.
+pages/UserRedeemPage.vue
+pages/UserAnnouncementsPage.vue
+pages/NotFoundPage.vue
+components/HomeAccountMenu.vue
+pages/UserAffiliatePage.vue
+components/AccountSettingsPage.vue
+components/TotpSecurityCard.vue
+components/StepUpDialog.vue

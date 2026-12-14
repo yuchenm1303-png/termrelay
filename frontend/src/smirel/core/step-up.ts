@@ -1,4 +1,5 @@
 import { reactive } from 'vue'
+import i18n from './i18n'
 
 /**
  * Step-up 2FA coordination between the API client and the global dialog.
@@ -67,21 +68,8 @@ export function readErrorCode(body: unknown): string {
   return ''
 }
 
-const stepUpMessages: Record<string, string> = {
-  [STEP_UP_REQUIRED]: '此操作需要先完成两步验证。',
-  [STEP_UP_TOTP_NOT_ENABLED]: '此操作需要两步验证，请先在「账户设置」中启用 TOTP 两步验证。',
-  [STEP_UP_ADMIN_API_KEY_FORBIDDEN]: '管理员 API Key 不能执行此操作，请使用已完成两步验证的管理员会话。',
-  [STEP_UP_UNAVAILABLE]: '两步验证服务暂时不可用，请稍后重试。',
-  TOTP_NOT_ENABLED: '站点尚未开放 TOTP 两步验证，请联系管理员在系统设置中开启。',
-  TOTP_ALREADY_ENABLED: '当前账户已启用两步验证。',
-  TOTP_NOT_SETUP: '当前账户尚未启用两步验证。',
-  TOTP_INVALID_CODE: '动态验证码不正确，请核对验证器 App 中的最新 6 位码。',
-  TOTP_SETUP_EXPIRED: '绑定会话已过期，请重新开始绑定。',
-  TOTP_TOO_MANY_ATTEMPTS: '尝试次数过多，请稍后再试。',
-  VERIFY_CODE_REQUIRED: '请输入邮箱验证码。',
-  PASSWORD_REQUIRED: '请输入当前登录密码。',
-}
 
 export function stepUpMessage(code: string): string | undefined {
-  return stepUpMessages[code]
+  const key = `errors.codes.${code}`
+  return code && i18n.global.te(key) ? i18n.global.t(key) : undefined
 }

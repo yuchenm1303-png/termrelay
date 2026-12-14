@@ -2,10 +2,13 @@
 // User invite & rebate page: GET /user/aff, POST /user/aff/transfer.
 // Hidden behind the public `affiliate_enabled` switch (off by default).
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { api, getErrorMessage } from '../core/api'
 import { restoreSession } from '../core/session'
 import { inviteLink } from '../core/referral'
 import '../styles/console-table.css'
+
+const { t, locale } = useI18n()
 
 type Invitee = { user_id: number; email: string; username?: string; created_at?: string; total_rebate: number }
 
@@ -35,7 +38,7 @@ function money(value?: number): string {
 function formatDate(value?: string): string {
   if (!value) return '—'
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('zh-CN')
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString(locale.value)
 }
 
 async function load(): Promise<void> {
@@ -59,18 +62,18 @@ async function copy(text: string, message: string): Promise<void> {
     await navigator.clipboard.writeText(text)
     notice.value = message
   } catch {
-    error.value = '复制失败，请手动选择复制'
+    error.value = t('affiliate.copyFailed')
   }
 }
 
 async function transfer(): Promise<void> {
   if (!detail.value || detail.value.aff_quota <= 0) return
-  if (!window.confirm(`将可用返利 ${money(detail.value.aff_quota)} 全部转入账户余额？`)) return
+  if (!window.confirm(t('affiliate.transferConfirm', { amount: money(detail.value.aff_quota) }))) return
   transferring.value = true
   error.value = ''
   try {
     const { data } = await api.post<{ transferred_quota: number; balance: number }>('/user/aff/transfer')
-    notice.value = `已转入 ${money(data.transferred_quota)}，当前余额 ${money(data.balance)}`
+    notice.value = t('affiliate.transferred', { amount: money(data.transferred_quota), balance: money(data.balance) })
     void restoreSession()
     await load()
   } catch (caught) {
@@ -88,51 +91,51 @@ onMounted(load)
     <header class="ct-heading">
       <div>
         <div class="ct-eyebrow"><i></i><span>INVITE &amp; REBATE</span></div>
-        <h1>邀请返利</h1>
-        <p v-if="detail">分享你的邀请链接，好友注册后每次充值，你都能获得 {{ detail.effective_rebate_rate_percent }}% 的返利，可随时转入余额使用。</p>
-        <p v-else>分享邀请链接，好友充值后获得返利。</p>
+        <h1>{{ t('affiliate.title') }}</h1>
+        <p v-if="detail">{{ t('affiliate.lead', { rate: detail.effective_rebate_rate_percent }) }}</p>
+        <p v-else>{{ t('affiliate.leadFallback') }}</p>
       </div>
     </header>
 
     <p v-if="error" class="ct-error" role="alert">{{ error }}</p>
     <p v-else-if="notice" class="ct-notice" role="status">{{ notice }}</p>
 
-    <p v-if="enabled === false" class="ct-panel ct-empty">邀请返利暂未开放</p>
+    <p v-if="enabled === false" class="ct-panel ct-empty">{{ t('affiliate.disabled') }}</p>
 
     <template v-if="detail">
       <div class="ct-panel invite-card">
         <div class="ct-field">
-          <span>我的邀请链接</span>
+          <span>{{ t('affiliate.linkLabel') }}</span>
           <div class="invite-row">
             <input :value="link" type="text" readonly @focus="($event.target as HTMLInputElement).select()" />
-            <button type="button" class="ct-button primary" @click="copy(link, '邀请链接已复制')">复制链接</button>
+            <button type="button" class="ct-button primary" @click="copy(link, t('affiliate.linkCopied'))">{{ t('affiliate.copyLink') }}</button>
           </div>
-          <small>邀请码 <b class="mono">{{ detail.aff_code }}</b> · <button type="button" class="link-button" @click="copy(detail.aff_code, '邀请码已复制')">复制邀请码</button></small>
+          <small>{{ t('affiliate.codeLabel') }} <b class="mono">{{ detail.aff_code }}</b> · <button type="button" class="link-button" @click="copy(detail.aff_code, t('affiliate.codeCopied'))">{{ t('affiliate.copyCode') }}</button></small>
         </div>
       </div>
 
       <div class="ct-stats">
-        <div class="ct-stat"><span>已邀请</span><strong>{{ detail.aff_count }}</strong><small>人</small></div>
-        <div class="ct-stat"><span>可转余额</span><strong>{{ money(detail.aff_quota) }}</strong>
-          <small><button type="button" class="ct-button small" :disabled="transferring || detail.aff_quota <= 0" @click="transfer">{{ transferring ? '转入中…' : '转入余额' }}</button></small>
+        <div class="ct-stat"><span>{{ t('affiliate.invited') }}</span><strong>{{ detail.aff_count }}</strong><small>{{ t('affiliate.people') }}</small></div>
+        <div class="ct-stat"><span>{{ t('affiliate.available') }}</span><strong>{{ money(detail.aff_quota) }}</strong>
+          <small><button type="button" class="ct-button small" :disabled="transferring || detail.aff_quota <= 0" @click="transfer">{{ transferring ? t('affiliate.transferring') : t('affiliate.transfer') }}</button></small>
         </div>
-        <div class="ct-stat"><span>冻结中</span><strong>{{ money(detail.aff_frozen_quota) }}</strong><small>到期后自动转为可用</small></div>
-        <div class="ct-stat"><span>累计返利</span><strong>{{ money(detail.aff_history_quota) }}</strong></div>
+        <div class="ct-stat"><span>{{ t('affiliate.frozen') }}</span><strong>{{ money(detail.aff_frozen_quota) }}</strong><small>{{ t('affiliate.frozenHint') }}</small></div>
+        <div class="ct-stat"><span>{{ t('affiliate.total') }}</span><strong>{{ money(detail.aff_history_quota) }}</strong></div>
       </div>
 
       <div class="ct-table-wrap">
         <table class="ct-table invitees-table">
           <thead>
-            <tr><th>好友</th><th>注册时间</th><th class="num">为你带来的返利</th></tr>
+            <tr><th>{{ t('affiliate.columns.friend') }}</th><th>{{ t('affiliate.columns.registeredAt') }}</th><th class="num">{{ t('affiliate.columns.rebate') }}</th></tr>
           </thead>
           <tbody>
             <tr v-for="invitee in detail.invitees" :key="invitee.user_id">
-              <td>{{ invitee.email || invitee.username || `用户 #${invitee.user_id}` }}</td>
+              <td>{{ invitee.email || invitee.username || t('affiliate.userFallback', { id: invitee.user_id }) }}</td>
               <td class="mono">{{ formatDate(invitee.created_at) }}</td>
               <td class="num mono">{{ money(invitee.total_rebate) }}</td>
             </tr>
             <tr v-if="!detail.invitees?.length">
-              <td colspan="3" class="ct-empty">还没有好友通过你的链接注册</td>
+              <td colspan="3" class="ct-empty">{{ t('affiliate.empty') }}</td>
             </tr>
           </tbody>
         </table>

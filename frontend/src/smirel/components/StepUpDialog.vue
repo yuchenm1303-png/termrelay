@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { api, getErrorMessage } from '../core/api'
 import { settleStepUp, STEP_UP_VERIFY_PATH, stepUpState } from '../core/step-up'
 
 const router = useRouter()
+const { t } = useI18n()
 const code = ref('')
 const error = ref('')
 const verifying = ref(false)
@@ -63,19 +65,19 @@ function goEnroll() {
         </div>
 
         <template v-if="stepUpState.mode === 'enroll'">
-          <h3 id="step-up-title">需要启用两步验证</h3>
-          <p>该操作属于敏感操作，管理员已开启「敏感操作二次验证」。请先在账户设置中绑定 TOTP 验证器，再回来重试。</p>
+          <h3 id="step-up-title">{{ t('security.stepUp.enrollTitle') }}</h3>
+          <p>{{ t('security.stepUp.enrollLead') }}</p>
           <div class="step-up-actions">
-            <button type="button" class="step-up-button secondary" @click="cancel">取消</button>
-            <button type="button" class="step-up-button primary" @click="goEnroll">前往账户设置</button>
+            <button type="button" class="step-up-button secondary" @click="cancel">{{ t('security.common.cancel') }}</button>
+            <button type="button" class="step-up-button primary" @click="goEnroll">{{ t('security.stepUp.goEnroll') }}</button>
           </div>
         </template>
 
         <template v-else>
-          <h3 id="step-up-title">验证身份</h3>
-          <p>该操作属于敏感操作。请输入验证器 App 中的 6 位动态码，验证通过后会自动继续刚才的操作。</p>
+          <h3 id="step-up-title">{{ t('security.stepUp.verifyTitle') }}</h3>
+          <p>{{ t('security.stepUp.verifyLead') }}</p>
           <label class="step-up-field">
-            <span>动态验证码</span>
+            <span>{{ t('security.common.codeLabel') }}</span>
             <input
               ref="input"
               :value="code"
@@ -83,7 +85,7 @@ function goEnroll() {
               autocomplete="one-time-code"
               maxlength="6"
               placeholder="000000"
-              aria-label="6 位动态验证码"
+              :aria-label="t('security.stepUp.codeAria')"
               :disabled="verifying"
               @input="onInput"
               @keydown.enter="verify"
@@ -92,9 +94,9 @@ function goEnroll() {
           </label>
           <p v-if="error" class="step-up-error" role="alert">{{ error }}</p>
           <div class="step-up-actions">
-            <button type="button" class="step-up-button secondary" :disabled="verifying" @click="cancel">取消</button>
+            <button type="button" class="step-up-button secondary" :disabled="verifying" @click="cancel">{{ t('security.common.cancel') }}</button>
             <button type="button" class="step-up-button primary" :disabled="verifying || code.length !== 6" @click="verify">
-              {{ verifying ? '验证中…' : '验证并继续' }}
+              {{ verifying ? t('security.common.verifying') : t('security.stepUp.submit') }}
             </button>
           </div>
         </template>

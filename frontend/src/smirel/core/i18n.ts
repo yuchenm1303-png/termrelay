@@ -1,4 +1,5 @@
 import { createI18n } from 'vue-i18n'
+import { pageMessages } from './locales'
 
 export const supportedLocales = ['zh-CN', 'en-US'] as const
 export type SmirelLocale = typeof supportedLocales[number]
@@ -1593,6 +1594,8 @@ const messages = {
     },
   },
 }
+
+for (const locale of supportedLocales) Object.assign(messages[locale], pageMessages[locale])
 
 const i18n = createI18n({
   legacy: false,

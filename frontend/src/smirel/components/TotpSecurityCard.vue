@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import QRCode from 'qrcode'
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { api, getErrorMessage, previewMode } from '../core/api'
 import { pushNotification } from '../core/notifications'
 
@@ -14,6 +15,7 @@ type TotpStatus = { enabled: boolean; enabled_at?: number; feature_enabled: bool
 type SetupResult = { secret: string; qr_code_url: string; setup_token: string; countdown: number }
 type Stage = 'idle' | 'identify-enable' | 'scan' | 'identify-disable'
 
+const { t } = useI18n()
 const status = ref<TotpStatus | null>(null)
 const loading = ref(true)
 const loadError = ref('')
@@ -126,7 +128,7 @@ async function confirmEnable() {
     await api.post('/user/totp/enable', { totp_code: totpCode.value, setup_token: setup.value.setup_token })
     reset()
     await loadStatus()
-    pushNotification({ title: '两步验证已启用', message: '之后执行敏感操作时会要求输入动态验证码。', tone: 'success' })
+    pushNotification({ title: t('security.totp.enabledTitle'), message: t('security.totp.enabledMessage'), tone: 'success' })
   } catch (caught) {
     error.value = getErrorMessage(caught)
     totpCode.value = ''
@@ -143,7 +145,7 @@ async function confirmDisable() {
     await api.post('/user/totp/disable', identityPayload())
     reset()
     await loadStatus()
-    pushNotification({ title: '两步验证已关闭', message: '如管理员开启了敏感操作二次验证，相关操作将无法执行。', tone: 'info' })
+    pushNotification({ title: t('security.totp.disabledTitle'), message: t('security.totp.disabledMessage'), tone: 'info' })
   } catch (caught) {
     error.value = getErrorMessage(caught)
   } finally {
@@ -159,68 +161,68 @@ onMounted(loadStatus)
     <header class="totp-head">
       <div>
         <span class="totp-kicker">TWO-FACTOR</span>
-        <h3>两步验证（TOTP）</h3>
-        <p>绑定 Google Authenticator、1Password 等验证器 App。管理员开启「敏感操作二次验证」后，修改余额、支付配置、退款等操作需要输入动态码。</p>
+        <h3>{{ t('security.totp.title') }}</h3>
+        <p>{{ t('security.totp.lead') }}</p>
       </div>
-      <span v-if="status" class="totp-badge" :class="{ on: status.enabled }">{{ status.enabled ? '已启用' : '未启用' }}</span>
+      <span v-if="status" class="totp-badge" :class="{ on: status.enabled }">{{ status.enabled ? t('security.totp.on') : t('security.totp.off') }}</span>
     </header>
 
-    <p v-if="loading" class="totp-muted">正在读取两步验证状态…</p>
+    <p v-if="loading" class="totp-muted">{{ t('security.totp.loading') }}</p>
     <p v-else-if="loadError" class="totp-error" role="alert">{{ loadError }}</p>
 
     <template v-else-if="status">
       <p v-if="!status.feature_enabled && !status.enabled" class="totp-muted">
-        站点尚未开放 TOTP 两步验证。管理员可在「系统设置 → 安全」中开启后再来绑定。
+        {{ t('security.totp.unavailable') }}
       </p>
 
       <template v-else-if="stage === 'idle'">
-        <p v-if="status.enabled" class="totp-muted">已启用<span v-if="enabledSince">，启用于 {{ enabledSince }}</span>。</p>
+        <p v-if="status.enabled" class="totp-muted">{{ enabledSince ? t('security.totp.enabledOn', { date: enabledSince }) : t('security.totp.enabled') }}</p>
         <footer class="totp-footer">
-          <button v-if="!status.enabled" type="button" class="totp-button primary" @click="beginIdentify('identify-enable')">启用两步验证</button>
-          <button v-else type="button" class="totp-button danger" @click="beginIdentify('identify-disable')">关闭两步验证</button>
+          <button v-if="!status.enabled" type="button" class="totp-button primary" @click="beginIdentify('identify-enable')">{{ t('security.totp.enable') }}</button>
+          <button v-else type="button" class="totp-button danger" @click="beginIdentify('identify-disable')">{{ t('security.totp.disable') }}</button>
         </footer>
       </template>
 
       <template v-else-if="stage === 'identify-enable' || stage === 'identify-disable'">
-        <p class="totp-muted">{{ stage === 'identify-enable' ? '先确认是你本人操作。' : '关闭两步验证前需要确认身份。' }}</p>
+        <p class="totp-muted">{{ stage === 'identify-enable' ? t('security.totp.identifyEnable') : t('security.totp.identifyDisable') }}</p>
         <div class="totp-fields">
           <label v-if="method === 'password'" class="totp-field">
-            <span>当前登录密码</span>
-            <input v-model="password" type="password" autocomplete="current-password" placeholder="输入当前密码"
+            <span>{{ t('security.totp.password') }}</span>
+            <input v-model="password" type="password" autocomplete="current-password" :placeholder="t('security.totp.passwordPlaceholder')"
               @keydown.enter="stage === 'identify-enable' ? startSetup() : confirmDisable()" />
           </label>
           <label v-else class="totp-field">
-            <span>邮箱验证码</span>
+            <span>{{ t('security.totp.emailCode') }}</span>
             <div class="totp-inline">
-              <input v-model="emailCode" inputmode="numeric" autocomplete="one-time-code" placeholder="输入邮件中的验证码"
+              <input v-model="emailCode" inputmode="numeric" autocomplete="one-time-code" :placeholder="t('security.totp.emailCodePlaceholder')"
                 @keydown.enter="stage === 'identify-enable' ? startSetup() : confirmDisable()" />
               <button type="button" class="totp-button" :disabled="sendingCode" @click="sendEmailCode">
-                {{ sendingCode ? '发送中…' : codeSent ? '重新发送' : '发送验证码' }}
+                {{ sendingCode ? t('security.totp.sending') : codeSent ? t('security.totp.resend') : t('security.totp.send') }}
               </button>
             </div>
           </label>
         </div>
         <p v-if="error" class="totp-error" role="alert">{{ error }}</p>
         <footer class="totp-footer">
-          <button type="button" class="totp-button" :disabled="busy" @click="reset">取消</button>
+          <button type="button" class="totp-button" :disabled="busy" @click="reset">{{ t('security.common.cancel') }}</button>
           <button v-if="stage === 'identify-enable'" type="button" class="totp-button primary" :disabled="busy || !identityReady" @click="startSetup">
-            {{ busy ? '处理中…' : '下一步' }}
+            {{ busy ? t('security.common.processing') : t('security.totp.next') }}
           </button>
           <button v-else type="button" class="totp-button danger" :disabled="busy || !identityReady" @click="confirmDisable">
-            {{ busy ? '处理中…' : '确认关闭' }}
+            {{ busy ? t('security.common.processing') : t('security.totp.confirmDisable') }}
           </button>
         </footer>
       </template>
 
       <template v-else-if="stage === 'scan' && setup">
         <div class="totp-scan">
-          <img v-if="qrDataUrl" :src="qrDataUrl" alt="TOTP 绑定二维码" width="196" height="196" />
+          <img v-if="qrDataUrl" :src="qrDataUrl" :alt="t('security.totp.qrAlt')" width="196" height="196" />
           <div class="totp-scan-copy">
-            <p>1. 用验证器 App 扫描二维码；无法扫码时手动输入密钥：</p>
+            <p>{{ t('security.totp.scanStep') }}</p>
             <code class="totp-secret">{{ setup.secret }}</code>
-            <p>2. 输入 App 显示的 6 位动态码完成绑定。</p>
+            <p>{{ t('security.totp.codeStep') }}</p>
             <label class="totp-field">
-              <span>动态验证码</span>
+              <span>{{ t('security.common.codeLabel') }}</span>
               <input :value="totpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"
                 class="totp-code" @input="onCodeInput" @keydown.enter="confirmEnable" />
             </label>
@@ -228,9 +230,9 @@ onMounted(loadStatus)
         </div>
         <p v-if="error" class="totp-error" role="alert">{{ error }}</p>
         <footer class="totp-footer">
-          <button type="button" class="totp-button" :disabled="busy" @click="reset">取消</button>
+          <button type="button" class="totp-button" :disabled="busy" @click="reset">{{ t('security.common.cancel') }}</button>
           <button type="button" class="totp-button primary" :disabled="busy || totpCode.length !== 6" @click="confirmEnable">
-            {{ busy ? '验证中…' : '完成绑定' }}
+            {{ busy ? t('security.common.verifying') : t('security.totp.finish') }}
           </button>
         </footer>
       </template>

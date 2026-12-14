@@ -2,6 +2,7 @@
 // User announcement list: GET /announcements, POST /announcements/:id/read.
 // Content is rendered as plain text (pre-wrap), never as HTML.
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { api, getErrorMessage } from '../core/api'
 import '../styles/console-table.css'
 
@@ -15,6 +16,7 @@ export type UserAnnouncement = {
   created_at: string
 }
 
+const { t, locale } = useI18n()
 const items = ref<UserAnnouncement[]>([])
 const loading = ref(false)
 const error = ref('')
@@ -27,7 +29,7 @@ const visible = computed(() => unreadOnly.value ? items.value.filter((item) => !
 function formatTime(value?: string | null): string {
   if (!value) return ''
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString('zh-CN', { hour12: false })
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString(locale.value, { hour12: false })
 }
 
 async function load(): Promise<void> {
@@ -70,12 +72,12 @@ onMounted(load)
     <header class="ct-heading">
       <div>
         <div class="ct-eyebrow"><i></i><span>ANNOUNCEMENTS</span></div>
-        <h1>系统公告</h1>
-        <p>平台维护、价格调整和新功能等通知。点开即标记为已读。</p>
+        <h1>{{ t('announcements.title') }}</h1>
+        <p>{{ t('announcements.lead') }}</p>
       </div>
       <div class="ct-heading-actions">
-        <label class="ct-check"><input v-model="unreadOnly" type="checkbox" /> 只看未读</label>
-        <button type="button" class="ct-button" :disabled="!unreadCount" @click="markAllRead">全部标为已读</button>
+        <label class="ct-check"><input v-model="unreadOnly" type="checkbox" /> {{ t('announcements.unreadOnly') }}</label>
+        <button type="button" class="ct-button" :disabled="!unreadCount" @click="markAllRead">{{ t('announcements.markAllRead') }}</button>
       </div>
     </header>
 
@@ -91,7 +93,7 @@ onMounted(load)
         <p v-if="expanded === item.id" class="announcement-body">{{ item.content }}</p>
       </li>
     </ul>
-    <p v-if="!loading && !visible.length" class="ct-panel ct-empty">{{ unreadOnly ? '没有未读公告' : '暂时没有公告' }}</p>
+    <p v-if="!loading && !visible.length" class="ct-panel ct-empty">{{ unreadOnly ? t('announcements.emptyUnread') : t('announcements.empty') }}</p>
   </section>
 </template>
 

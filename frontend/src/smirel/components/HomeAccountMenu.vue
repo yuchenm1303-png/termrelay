@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useSession } from '../core/session'
 
@@ -10,6 +11,7 @@ const props = withDefaults(defineProps<{
 })
 
 const router = useRouter()
+const { t } = useI18n()
 const { state, isAdmin, logout, previewMode } = useSession()
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
@@ -17,7 +19,7 @@ const trigger = ref<HTMLButtonElement | null>(null)
 
 const initials = computed(() => (state.user?.username || state.user?.email || 'S').slice(0, 1).toUpperCase())
 const displayName = computed(() => state.user?.username || state.user?.email?.split('@')[0] || 'Muxway Account')
-const secondaryText = computed(() => state.user?.email || (isAdmin.value ? '管理员账户' : 'Muxway 账户'))
+const secondaryText = computed(() => state.user?.email || (isAdmin.value ? t('accountMenu.adminAccount') : t('accountMenu.account')))
 const avatarUrl = computed(() => state.user?.avatar_url || '')
 const roleLabel = computed(() => isAdmin.value ? 'ADMIN' : 'ACCOUNT')
 const isWorkspace = computed(() => props.variant === 'workspace')
@@ -74,7 +76,7 @@ onBeforeUnmount(() => {
       aria-haspopup="menu"
       :aria-expanded="open"
       aria-controls="home-account-popover"
-      aria-label="账户菜单"
+      :aria-label="t('accountMenu.menu')"
       @click="toggleMenu"
     >
       <span class="home-account-trigger-avatar">
@@ -107,13 +109,13 @@ onBeforeUnmount(() => {
 
         <div class="home-account-divider"></div>
 
-        <nav class="home-account-nav" aria-label="账户快捷入口">
+        <nav class="home-account-nav" :aria-label="t('accountMenu.shortcuts')">
           <RouterLink class="home-account-item" to="/profile" role="menuitem" @click="closeMenu()">
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <circle cx="10" cy="6.5" r="3" />
               <path d="M4.4 16c.85-2.75 2.75-4.2 5.6-4.2s4.75 1.45 5.6 4.2" />
             </svg>
-            <span><strong>个人资料</strong><small>账户信息与安全设置</small></span>
+            <span><strong>{{ t('accountMenu.profile') }}</strong><small>{{ t('accountMenu.profileHint') }}</small></span>
           </RouterLink>
 
           <RouterLink class="home-account-item" to="/keys" role="menuitem" @click="closeMenu()">
@@ -121,7 +123,7 @@ onBeforeUnmount(() => {
               <circle cx="6.8" cy="10.2" r="3.2" />
               <path d="m9.5 8.5 6-6M12.4 5.6l2 2M14.3 3.7l2 2" />
             </svg>
-            <span><strong>API 密钥</strong><small>创建与管理访问密钥</small></span>
+            <span><strong>{{ t('accountMenu.keys') }}</strong><small>{{ t('accountMenu.keysHint') }}</small></span>
           </RouterLink>
 
           <RouterLink
@@ -133,7 +135,7 @@ onBeforeUnmount(() => {
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M3 16.5h14M5 14V9.5M10 14V5.5M15 14V8" />
             </svg>
-            <span><strong>用量与日志</strong><small>请求、Token 与费用</small></span>
+            <span><strong>{{ t('accountMenu.usage') }}</strong><small>{{ t('accountMenu.usageHint') }}</small></span>
           </RouterLink>
         </nav>
 
@@ -143,7 +145,7 @@ onBeforeUnmount(() => {
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path d="M8.5 4H5.8A1.8 1.8 0 0 0 4 5.8v8.4A1.8 1.8 0 0 0 5.8 16h2.7M12.5 6.5 16 10l-3.5 3.5M8 10h8" />
           </svg>
-          <span><strong>退出登录</strong><small>结束当前会话</small></span>
+          <span><strong>{{ t('accountMenu.logout') }}</strong><small>{{ t('accountMenu.logoutHint') }}</small></span>
         </button>
       </div>
     </Transition>

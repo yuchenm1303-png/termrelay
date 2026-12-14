@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, getErrorMessage, previewMode } from '../core/api'
 import { pushNotification } from '../core/notifications'
 import TotpSecurityCard from './TotpSecurityCard.vue'
 import { logout, restoreSession, useSession } from '../core/session'
+
+const { t, locale } = useI18n()
 
 interface AccountProfile {
   id: number
@@ -60,8 +63,8 @@ const displayProfile = computed<AccountProfile>(() => profile.value || {
 const displayName = computed(() => displayProfile.value.username || displayProfile.value.email?.split('@')[0] || 'Muxway Account')
 const initials = computed(() => displayName.value.slice(0, 1).toUpperCase())
 const avatarSrc = computed(() => avatarDraft.value || displayProfile.value.avatar_url || '')
-const roleLabel = computed(() => displayProfile.value.role === 'admin' ? '管理员' : '用户')
-const statusLabel = computed(() => displayProfile.value.status === 'active' ? '正常' : (displayProfile.value.status || '未知'))
+const roleLabel = computed(() => displayProfile.value.role === 'admin' ? t('account.role.admin') : t('account.role.user'))
+const statusLabel = computed(() => displayProfile.value.status === 'active' ? t('account.status.active') : (displayProfile.value.status || t('account.status.unknown')))
 const joinedAt = computed(() => formatDate(displayProfile.value.created_at))
 const lastActiveAt = computed(() => formatDateTime(displayProfile.value.last_active_at))
 const balance = computed(() => Number(displayProfile.value.balance || 0))
@@ -75,7 +78,7 @@ function formatDate(value?: string | null) {
   if (!value) return '—'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return '—'
-  return new Intl.DateTimeFormat('zh-CN', {
+  return new Intl.DateTimeFormat(locale.value, {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -86,7 +89,7 @@ function formatDateTime(value?: string | null) {
   if (!value) return '—'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return '—'
-  return new Intl.DateTimeFormat('zh-CN', {
+  return new Intl.DateTimeFormat(locale.value, {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -150,7 +153,7 @@ function readImage(file: File) {
     }
     image.onerror = () => {
       URL.revokeObjectURL(url)
-      reject(new Error('图片读取失败'))
+      reject(new Error(t('account.errors.imageRead')))
     }
     image.src = url
   })
@@ -166,7 +169,7 @@ async function makeAvatarDataUrl(file: File) {
   canvas.width = size
   canvas.height = size
   const context = canvas.getContext('2d')
-  if (!context) throw new Error('浏览器无法处理该图片')
+  if (!context) throw new Error(t('account.errors.imageUnsupported'))
   context.drawImage(image, sx, sy, sourceSize, sourceSize, 0, 0, size, size)
 
   for (const quality of [0.88, 0.78, 0.68, 0.58, 0.48, 0.4]) {
@@ -176,7 +179,7 @@ async function makeAvatarDataUrl(file: File) {
     if (approximateBytes <= 95 * 1024) return dataUrl
   }
 
-  throw new Error('图片压缩后仍然过大，请换一张图片')
+  throw new Error(t('account.errors.imageTooLarge'))
 }
 
 async function handleAvatarChange(event: Event) {
@@ -185,7 +188,7 @@ async function handleAvatarChange(event: Event) {
   input.value = ''
   if (!file) return
   if (!file.type.startsWith('image/')) {
-    profileError.value = '请选择图片文件。'
+    profileError.value = t('account.errors.notImage')
     return
   }
 
@@ -193,7 +196,7 @@ async function handleAvatarChange(event: Event) {
   try {
     avatarDraft.value = await makeAvatarDataUrl(file)
   } catch (caught) {
-    profileError.value = caught instanceof Error ? caught.message : '头像处理失败'
+    profileError.value = caught instanceof Error ? caught.message : t('account.errors.avatarFailed')
   }
 }
 
@@ -204,7 +207,7 @@ function removeAvatar() {
 async function saveProfile() {
   const nextUsername = username.value.trim()
   if (!nextUsername) {
-    profileError.value = '用户名不能为空。'
+    profileError.value = t('account.errors.usernameRequired')
     return
   }
 
@@ -213,7 +216,7 @@ async function saveProfile() {
   try {
     if (previewMode) {
       profile.value = { ...displayProfile.value, username: nextUsername, avatar_url: avatarDraft.value }
-      pushNotification({ title: '个人资料已保存', message: '预览模式下已更新当前页面。', tone: 'success' })
+      pushNotification({ title: t('account.toast.profileSaved'), message: t('account.toast.profilePreview'), tone: 'success' })
       return
     }
 
@@ -224,7 +227,7 @@ async function saveProfile() {
     profile.value = data
     hydrateForm(data)
     await restoreSession()
-    pushNotification({ title: '个人资料已保存', message: '用户名和头像已更新。', tone: 'success' })
+    pushNotification({ title: t('account.toast.profileSaved'), message: t('account.toast.profileUpdated'), tone: 'success' })
   } catch (caught) {
     profileError.value = getErrorMessage(caught)
   } finally {
@@ -235,15 +238,15 @@ async function saveProfile() {
 async function changePassword() {
   passwordError.value = ''
   if (!oldPassword.value) {
-    passwordError.value = '请输入当前密码。'
+    passwordError.value = t('account.errors.oldPasswordRequired')
     return
   }
   if (newPassword.value.length < 6) {
-    passwordError.value = '新密码至少需要 6 位。'
+    passwordError.value = t('account.errors.passwordTooShort')
     return
   }
   if (newPassword.value !== confirmPassword.value) {
-    passwordError.value = '两次输入的新密码不一致。'
+    passwordError.value = t('account.errors.passwordMismatch')
     return
   }
 
@@ -258,7 +261,7 @@ async function changePassword() {
     oldPassword.value = ''
     newPassword.value = ''
     confirmPassword.value = ''
-    pushNotification({ title: '密码已更新', message: '下次登录请使用新密码。', tone: 'success' })
+    pushNotification({ title: t('account.toast.passwordUpdated'), message: t('account.toast.passwordHint'), tone: 'success' })
   } catch (caught) {
     passwordError.value = getErrorMessage(caught)
   } finally {
@@ -269,7 +272,7 @@ async function changePassword() {
 async function saveNotifications() {
   notificationError.value = ''
   if (balanceNotifyEnabled.value && (!Number.isFinite(balanceNotifyThreshold.value) || balanceNotifyThreshold.value < 0)) {
-    notificationError.value = '请输入有效的提醒余额。'
+    notificationError.value = t('account.errors.thresholdInvalid')
     return
   }
 
@@ -284,8 +287,8 @@ async function saveNotifications() {
       hydrateForm(data)
     }
     pushNotification({
-      title: '提醒设置已保存',
-      message: balanceNotifyEnabled.value ? `余额低于 $${Number(balanceNotifyThreshold.value).toFixed(2)} 时将发送提醒。` : '余额提醒已关闭。',
+      title: t('account.toast.alertsSaved'),
+      message: balanceNotifyEnabled.value ? t('account.alerts.onMessage', { amount: Number(balanceNotifyThreshold.value).toFixed(2) }) : t('account.toast.alertsOff'),
       tone: 'success',
     })
   } catch (caught) {
@@ -309,8 +312,8 @@ async function signOut() {
 function openDeleteAccountDialog() {
   if (isAdminAccount.value) {
     pushNotification({
-      title: '管理员账户不能直接注销',
-      message: '请先转移管理员权限，再使用账户注销功能。',
+      title: t('account.toast.adminNoDelete'),
+      message: t('account.toast.adminNoDeleteHint'),
       tone: 'info',
     })
     return
@@ -334,7 +337,7 @@ async function deleteAccount() {
   try {
     if (previewMode) {
       showDeleteDialog.value = false
-      pushNotification({ title: '预览模式', message: '预览模式不会真正注销账户。', tone: 'info' })
+      pushNotification({ title: t('account.toast.preview'), message: t('account.toast.previewNoDelete'), tone: 'info' })
       return
     }
 
@@ -372,50 +375,50 @@ onMounted(() => void loadProfile())
           <p>{{ displayProfile.email || '—' }}</p>
           <div class="account-meta-row">
             <span class="account-role-badge">{{ roleLabel }}</span>
-            <span class="account-user-id">用户 #{{ displayProfile.id || '—' }}</span>
+            <span class="account-user-id">{{ t('account.userId', { id: displayProfile.id || '—' }) }}</span>
           </div>
         </div>
       </div>
 
       <dl class="account-metrics">
         <div>
-          <dt>可用余额</dt>
+          <dt>{{ t('account.summary.balance') }}</dt>
           <dd>${{ balance.toFixed(2) }}</dd>
         </div>
         <div>
-          <dt>注册时间</dt>
+          <dt>{{ t('account.summary.joined') }}</dt>
           <dd>{{ joinedAt }}</dd>
         </div>
         <div>
-          <dt>最近活动</dt>
+          <dt>{{ t('account.summary.lastActive') }}</dt>
           <dd>{{ lastActiveAt }}</dd>
         </div>
       </dl>
     </section>
 
-    <div v-if="loading" class="account-loading">正在加载账户信息…</div>
+    <div v-if="loading" class="account-loading">{{ t('account.loading') }}</div>
 
     <div v-else class="account-grid">
       <section class="account-card account-profile-card">
         <header class="account-card-head">
           <div>
             <span class="account-card-kicker">PROFILE</span>
-            <h3>个人资料</h3>
-            <p>管理你在 Muxway 中显示的基础账户信息。</p>
+            <h3>{{ t('account.profile.title') }}</h3>
+            <p>{{ t('account.profile.lead') }}</p>
           </div>
         </header>
 
         <div class="avatar-editor">
           <div class="avatar-editor-preview">
-            <img v-if="avatarSrc" :src="avatarSrc" alt="头像预览" />
+            <img v-if="avatarSrc" :src="avatarSrc" :alt="t('account.profile.avatarAlt')" />
             <span v-else>{{ initials }}</span>
           </div>
           <div class="avatar-editor-copy">
-            <strong>头像</strong>
-            <span>自动裁剪为正方形，建议使用清晰图片。</span>
+            <strong>{{ t('account.profile.avatar') }}</strong>
+            <span>{{ t('account.profile.avatarHint') }}</span>
             <div class="avatar-editor-actions">
-              <button class="account-button secondary" type="button" @click="openAvatarPicker">更换头像</button>
-              <button v-if="avatarSrc" class="account-text-button" type="button" @click="removeAvatar">移除</button>
+              <button class="account-button secondary" type="button" @click="openAvatarPicker">{{ t('account.profile.changeAvatar') }}</button>
+              <button v-if="avatarSrc" class="account-text-button" type="button" @click="removeAvatar">{{ t('account.profile.removeAvatar') }}</button>
             </div>
           </div>
           <input ref="avatarInput" class="account-file-input" type="file" accept="image/*" @change="handleAvatarChange" />
@@ -423,21 +426,21 @@ onMounted(() => void loadProfile())
 
         <div class="account-form-grid">
           <label class="account-field">
-            <span>用户名</span>
-            <input v-model="username" autocomplete="nickname" maxlength="64" placeholder="输入用户名" />
+            <span>{{ t('account.profile.username') }}</span>
+            <input v-model="username" autocomplete="nickname" maxlength="64" :placeholder="t('account.profile.usernamePlaceholder')" />
           </label>
           <label class="account-field">
-            <span>邮箱地址</span>
+            <span>{{ t('account.profile.email') }}</span>
             <input :value="displayProfile.email" type="email" readonly />
-            <small>当前登录邮箱暂不支持在这里修改。</small>
+            <small>{{ t('account.profile.emailHint') }}</small>
           </label>
         </div>
 
         <p v-if="profileError" class="account-error">{{ profileError }}</p>
         <footer class="account-card-footer">
-          <span>修改后会同步到右上角账户菜单。</span>
+          <span>{{ t('account.profile.syncHint') }}</span>
           <button class="account-button primary" type="button" :disabled="savingProfile" @click="saveProfile">
-            {{ savingProfile ? '保存中…' : '保存资料' }}
+            {{ savingProfile ? t('account.common.saving') : t('account.profile.save') }}
           </button>
         </footer>
       </section>
@@ -446,8 +449,8 @@ onMounted(() => void loadProfile())
         <header class="account-card-head">
           <div>
             <span class="account-card-kicker">SECURITY</span>
-            <h3>账户安全</h3>
-            <p>更新登录密码。OAuth 登录账户可继续使用原登录方式。</p>
+            <h3>{{ t('account.password.title') }}</h3>
+            <p>{{ t('account.password.lead') }}</p>
           </div>
           <div class="security-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M12 3.2 5.2 6v5.1c0 4.5 2.6 7.8 6.8 9.7 4.2-1.9 6.8-5.2 6.8-9.7V6L12 3.2Z"/><path d="m9.3 12.1 1.8 1.8 3.8-4"/></svg>
@@ -456,24 +459,24 @@ onMounted(() => void loadProfile())
 
         <div class="password-fields">
           <label class="account-field">
-            <span>当前密码</span>
-            <input v-model="oldPassword" type="password" autocomplete="current-password" placeholder="输入当前密码" />
+            <span>{{ t('account.password.current') }}</span>
+            <input v-model="oldPassword" type="password" autocomplete="current-password" :placeholder="t('account.password.currentPlaceholder')" />
           </label>
           <label class="account-field">
-            <span>新密码</span>
-            <input v-model="newPassword" type="password" autocomplete="new-password" placeholder="至少 6 位" />
+            <span>{{ t('account.password.new') }}</span>
+            <input v-model="newPassword" type="password" autocomplete="new-password" :placeholder="t('account.password.newPlaceholder')" />
           </label>
           <label class="account-field">
-            <span>确认新密码</span>
-            <input v-model="confirmPassword" type="password" autocomplete="new-password" placeholder="再次输入新密码" @keydown.enter="changePassword" />
+            <span>{{ t('account.password.confirm') }}</span>
+            <input v-model="confirmPassword" type="password" autocomplete="new-password" :placeholder="t('account.password.confirmPlaceholder')" @keydown.enter="changePassword" />
           </label>
         </div>
 
         <p v-if="passwordError" class="account-error">{{ passwordError }}</p>
         <footer class="account-card-footer">
-          <RouterLink class="account-link" to="/forgot-password">忘记当前密码？</RouterLink>
+          <RouterLink class="account-link" to="/forgot-password">{{ t('account.password.forgot') }}</RouterLink>
           <button class="account-button secondary" type="button" :disabled="savingPassword" @click="changePassword">
-            {{ savingPassword ? '更新中…' : '修改密码' }}
+            {{ savingPassword ? t('account.password.updating') : t('account.password.submit') }}
           </button>
         </footer>
       </section>
@@ -484,15 +487,15 @@ onMounted(() => void loadProfile())
         <header class="account-card-head compact">
           <div>
             <span class="account-card-kicker">NOTIFICATION</span>
-            <h3>余额提醒</h3>
-            <p>余额较低时通过账户通知渠道提醒你及时充值。</p>
+            <h3>{{ t('account.alerts.title') }}</h3>
+            <p>{{ t('account.alerts.lead') }}</p>
           </div>
         </header>
 
         <div class="setting-row">
           <div>
-            <strong>低余额提醒</strong>
-            <span>避免余额不足导致 API 请求中断。</span>
+            <strong>{{ t('account.alerts.low') }}</strong>
+            <span>{{ t('account.alerts.lowHint') }}</span>
           </div>
           <button
             class="account-switch"
@@ -507,15 +510,15 @@ onMounted(() => void loadProfile())
         </div>
 
         <label class="account-field notification-threshold" :class="{ 'is-disabled': !balanceNotifyEnabled }">
-          <span>提醒阈值</span>
+          <span>{{ t('account.alerts.threshold') }}</span>
           <div class="money-input"><span>$</span><input v-model.number="balanceNotifyThreshold" type="number" min="0" step="0.01" :disabled="!balanceNotifyEnabled" /></div>
         </label>
 
         <p v-if="notificationError" class="account-error">{{ notificationError }}</p>
         <footer class="account-card-footer">
-          <span>{{ balanceNotifyEnabled ? '余额低于该数值时触发提醒。' : '当前不会发送低余额提醒。' }}</span>
+          <span>{{ balanceNotifyEnabled ? t('account.alerts.onHint') : t('account.alerts.offHint') }}</span>
           <button class="account-button secondary" type="button" :disabled="savingNotifications" @click="saveNotifications">
-            {{ savingNotifications ? '保存中…' : '保存设置' }}
+            {{ savingNotifications ? t('account.common.saving') : t('account.alerts.save') }}
           </button>
         </footer>
       </section>
@@ -524,8 +527,8 @@ onMounted(() => void loadProfile())
         <header class="account-card-head compact">
           <div>
             <span class="account-card-kicker">SESSION</span>
-            <h3>当前会话</h3>
-            <p>管理当前浏览器的登录状态。</p>
+            <h3>{{ t('account.session.title') }}</h3>
+            <p>{{ t('account.session.lead') }}</p>
           </div>
         </header>
 
@@ -534,20 +537,20 @@ onMounted(() => void loadProfile())
             <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="12" rx="2"/><path d="M8.5 20h7M12 17v3"/></svg>
           </div>
           <div class="session-copy">
-            <strong>当前浏览器</strong>
-            <span>Web Console · 已认证</span>
+            <strong>{{ t('account.session.browser') }}</strong>
+            <span>{{ t('account.session.browserMeta') }}</span>
           </div>
-          <span class="session-current">当前</span>
+          <span class="session-current">{{ t('account.session.current') }}</span>
         </div>
 
         <div class="signout-zone">
           <div>
-            <strong>退出登录</strong>
-            <span>清除本机登录状态并返回登录页面，不会删除账户数据。</span>
+            <strong>{{ t('account.session.logout') }}</strong>
+            <span>{{ t('account.session.logoutHint') }}</span>
           </div>
           <button class="account-button danger" type="button" :disabled="signingOut" @click="signOut">
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.4 4H5.8A1.8 1.8 0 0 0 4 5.8v8.4A1.8 1.8 0 0 0 5.8 16h2.6M12.4 6.5 16 10l-3.6 3.5M8 10h8"/></svg>
-            {{ signingOut ? '正在退出…' : '退出登录' }}
+            {{ signingOut ? t('account.session.signingOut') : t('account.session.logout') }}
           </button>
         </div>
       </section>
@@ -556,19 +559,19 @@ onMounted(() => void loadProfile())
         <header class="account-card-head compact">
           <div>
             <span class="account-card-kicker danger-kicker">DANGER ZONE</span>
-            <h3>注销账户</h3>
-            <p>永久停止使用当前 Muxway 账户。此操作与“退出登录”不同。</p>
+            <h3>{{ t('account.delete.title') }}</h3>
+            <p>{{ t('account.delete.lead') }}</p>
           </div>
         </header>
 
         <div class="delete-account-row">
           <div>
-            <strong>注销当前账户</strong>
-            <span v-if="!isAdminAccount">注销后将无法再次登录，当前 API 密钥会立即失效；必要的计费与审计历史会按平台规则保留。</span>
-            <span v-else>管理员账户为避免误删不能直接注销，请先转移管理员权限。</span>
+            <strong>{{ t('account.delete.current') }}</strong>
+            <span v-if="!isAdminAccount">{{ t('account.delete.userHint') }}</span>
+            <span v-else>{{ t('account.delete.adminHint') }}</span>
           </div>
           <button class="account-button delete-account-button" type="button" :disabled="isAdminAccount" @click="openDeleteAccountDialog">
-            注销账户
+            {{ t('account.delete.title') }}
           </button>
         </div>
       </section>
@@ -577,16 +580,16 @@ onMounted(() => void loadProfile())
     <div v-if="showDeleteDialog" class="delete-dialog-backdrop" role="presentation" @click.self="closeDeleteAccountDialog">
       <section class="delete-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-account-title">
         <div class="delete-dialog-icon" aria-hidden="true">!</div>
-        <h3 id="delete-account-title">确认注销账户</h3>
-        <p>注销后当前账户将立即失效，所有设备会话和 API 访问都会失去权限。此操作不能在前台撤销。</p>
+        <h3 id="delete-account-title">{{ t('account.delete.confirmTitle') }}</h3>
+        <p>{{ t('account.delete.confirmLead') }}</p>
 
         <div class="delete-confirm-copy">
-          <span>请输入当前账户邮箱以确认：</span>
+          <span>{{ t('account.delete.typeEmail') }}</span>
           <strong>{{ displayProfile.email }}</strong>
         </div>
 
         <label class="account-field delete-confirm-field">
-          <span>确认邮箱</span>
+          <span>{{ t('account.delete.emailLabel') }}</span>
           <input
             v-model="deletionConfirmation"
             type="email"
@@ -599,9 +602,9 @@ onMounted(() => void loadProfile())
         <p v-if="deleteError" class="account-error">{{ deleteError }}</p>
 
         <div class="delete-dialog-actions">
-          <button class="account-button secondary" type="button" :disabled="deletingAccount" @click="closeDeleteAccountDialog">取消</button>
+          <button class="account-button secondary" type="button" :disabled="deletingAccount" @click="closeDeleteAccountDialog">{{ t('account.common.cancel') }}</button>
           <button class="account-button confirm-delete" type="button" :disabled="!canDeleteAccount" @click="deleteAccount">
-            {{ deletingAccount ? '正在注销…' : '确认注销账户' }}
+            {{ deletingAccount ? t('account.delete.deleting') : t('account.delete.submit') }}
           </button>
         </div>
       </section>

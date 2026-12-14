@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // User redeem code page: POST /redeem and GET /redeem/history (latest 25).
 import { onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { api, getErrorMessage } from '../core/api'
 import { restoreSession } from '../core/session'
 import '../styles/console-table.css'
@@ -16,21 +17,10 @@ export type RedeemedCode = {
   group?: { id: number; name?: string }
 }
 
-const typeLabels: Record<string, string> = {
-  balance: '余额',
-  concurrency: '并发',
-  subscription: '订阅',
-  invitation: '邀请码',
-  affiliate_balance: '返利转余额',
-}
+const { t, te, locale } = useI18n()
 
-// Backend reasons from service/redeem_service.go.
-const reasonMessages: Record<string, string> = {
-  REDEEM_CODE_NOT_FOUND: '兑换码不存在，请检查是否输入正确',
-  REDEEM_CODE_USED: '这个兑换码已经被使用过了',
-  REDEEM_CODE_EXPIRED: '这个兑换码已过期',
-  REDEEM_CODE_LOCKED: '兑换码正在处理中，请稍后再试',
-  REDEEM_RATE_LIMITED: '失败次数过多，请稍后再试',
+function typeLabel(type: string): string {
+  return te(`redeem.types.${type}`) ? t(`redeem.types.${type}`) : type
 }
 
 const code = ref('')
@@ -43,24 +33,27 @@ const loadingHistory = ref(false)
 function friendlyError(caught: unknown): string {
   const body = (caught as { response?: { data?: { reason?: unknown } } })?.response?.data
   const reason = typeof body?.reason === 'string' ? body.reason : ''
-  return reasonMessages[reason] || getErrorMessage(caught)
+  return reason && te(`redeem.reasons.${reason}`) ? t(`redeem.reasons.${reason}`) : getErrorMessage(caught)
 }
 
 function describe(item: RedeemedCode): string {
   switch (item.type) {
     case 'balance':
     case 'affiliate_balance':
-      return `余额 +$${Number(item.value || 0).toFixed(2)}`
-    case 'concurrency': return `并发 +${item.value}`
-    case 'subscription': return `${item.group?.name || '订阅'} ${Number(item.validity_days || 0) >= 0 ? '+' : ''}${item.validity_days || 0} 天`
-    default: return typeLabels[item.type] || item.type
+      return t('redeem.detail.balance', { amount: Number(item.value || 0).toFixed(2) })
+    case 'concurrency': return t('redeem.detail.concurrency', { value: item.value })
+    case 'subscription': {
+      const days = Number(item.validity_days || 0)
+      return t('redeem.detail.subscription', { name: item.group?.name || t('redeem.types.subscription'), days: `${days >= 0 ? '+' : ''}${days}` })
+    }
+    default: return typeLabel(item.type)
   }
 }
 
 function formatTime(value?: string | null): string {
   if (!value) return '—'
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString('zh-CN', { hour12: false })
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString(locale.value, { hour12: false })
 }
 
 async function loadHistory(): Promise<void> {
@@ -78,7 +71,7 @@ async function loadHistory(): Promise<void> {
 async function submit(): Promise<void> {
   const value = code.value.trim()
   if (!value) {
-    error.value = '请输入兑换码'
+    error.value = t('redeem.required')
     return
   }
   submitting.value = true
@@ -86,7 +79,7 @@ async function submit(): Promise<void> {
   success.value = ''
   try {
     const { data } = await api.post<RedeemedCode>('/redeem', { code: value })
-    success.value = `兑换成功：${describe(data)}`
+    success.value = t('redeem.success', { detail: describe(data) })
     code.value = ''
     void restoreSession()
     await loadHistory()
@@ -105,17 +98,17 @@ onMounted(loadHistory)
     <header class="ct-heading">
       <div>
         <div class="ct-eyebrow"><i></i><span>REDEEM</span></div>
-        <h1>兑换码</h1>
-        <p>输入兑换码领取余额、并发额度或订阅时长，兑换后立即到账。</p>
+        <h1>{{ t('redeem.title') }}</h1>
+        <p>{{ t('redeem.lead') }}</p>
       </div>
     </header>
 
     <form class="ct-panel redeem-form" @submit.prevent="submit">
       <label class="ct-field">
-        <span>兑换码</span>
-        <input v-model="code" type="text" autocomplete="off" spellcheck="false" placeholder="例如 TR-XXXX-XXXX" />
+        <span>{{ t('redeem.codeLabel') }}</span>
+        <input v-model="code" type="text" autocomplete="off" spellcheck="false" :placeholder="t('redeem.placeholder')" />
       </label>
-      <button type="submit" class="ct-button primary" :disabled="submitting">{{ submitting ? '兑换中…' : '立即兑换' }}</button>
+      <button type="submit" class="ct-button primary" :disabled="submitting">{{ submitting ? t('redeem.submitting') : t('redeem.submit') }}</button>
     </form>
 
     <p v-if="error" class="ct-error" role="alert">{{ error }}</p>
@@ -125,26 +118,26 @@ onMounted(loadHistory)
       <table class="ct-table redeem-history">
         <thead>
           <tr>
-            <th>兑换时间</th>
-            <th>兑换码</th>
-            <th>类型</th>
-            <th>到账内容</th>
+            <th>{{ t('redeem.columns.time') }}</th>
+            <th>{{ t('redeem.columns.code') }}</th>
+            <th>{{ t('redeem.columns.type') }}</th>
+            <th>{{ t('redeem.columns.content') }}</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="item in history" :key="item.id">
             <td class="mono nowrap">{{ formatTime(item.used_at) }}</td>
             <td class="mono">{{ item.code }}</td>
-            <td>{{ typeLabels[item.type] || item.type }}</td>
+            <td>{{ typeLabel(item.type) }}</td>
             <td>{{ describe(item) }}</td>
           </tr>
           <tr v-if="!loadingHistory && !history.length">
-            <td colspan="4" class="ct-empty">还没有兑换记录</td>
+            <td colspan="4" class="ct-empty">{{ t('redeem.empty') }}</td>
           </tr>
         </tbody>
       </table>
     </div>
-    <p class="ct-muted history-hint">显示最近 25 条兑换记录。</p>
+    <p class="ct-muted history-hint">{{ t('redeem.hint') }}</p>
   </section>
 </template>
 
