@@ -99,7 +99,6 @@ html.smirel-app .workspace-root .user-usage-page .trend-heading .panel-total str
 
 html.smirel-app .workspace-root .user-usage-page .trend-chart {
   position: relative;
-  height: 306px;
   padding: 30px 26px 20px;
   color: #58a6da;
   background:
@@ -134,21 +133,15 @@ html.smirel-app .workspace-root .user-usage-page .trend-area {
 
 html.smirel-app .workspace-root .user-usage-page .trend-line {
   stroke: currentColor;
-  stroke-width: 2.65;
   filter: drop-shadow(0 2px 5px rgba(60, 149, 207, .18));
 }
 
 html.smirel-app .workspace-root .user-usage-page .trend-point-layer {
-  position: absolute;
-  z-index: 2;
   inset: 23px 26px 42px;
-  pointer-events: none;
 }
 
 html.smirel-app .workspace-root .user-usage-page .trend-dot {
   position: absolute;
-  width: 8px;
-  height: 8px;
   border: 2px solid #0f1419;
   border-radius: 50%;
   background: #63addd;
@@ -172,21 +165,6 @@ html.smirel-app .workspace-root .user-usage-page .trend-dot:hover {
   box-shadow:
     0 0 0 2px rgba(102, 181, 229, .18),
     0 0 10px rgba(80, 169, 224, .28);
-}
-
-html.smirel-app .workspace-root .user-usage-page .trend-axis {
-  left: 26px;
-  right: 26px;
-  bottom: 17px;
-}
-
-html.smirel-app .workspace-root .user-usage-page .trend-axis small {
-  color: #7e8994;
-  font-size: .68rem;
-  line-height: 1;
-  font-weight: 540;
-  letter-spacing: -.01em;
-  font-variant-numeric: tabular-nums;
 }
 
 html.smirel-app .workspace-root .user-usage-page .trend-axis small:first-child {
@@ -281,7 +259,6 @@ html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .trend-dot:
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .trend-axis small {
-  color: #687785;
   font-weight: 560;
 }
 
@@ -310,7 +287,6 @@ html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .trend-axis
   }
 
   html.smirel-app .workspace-root .user-usage-page .trend-chart {
-    height: 258px;
     padding: 23px 14px 17px;
   }
 
@@ -324,16 +300,6 @@ html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .trend-axis
   html.smirel-app .workspace-root .user-usage-page .trend-line-svg {
     width: calc(100% - 28px);
     height: calc(100% - 54px);
-  }
-
-  html.smirel-app .workspace-root .user-usage-page .trend-axis {
-    left: 14px;
-    right: 14px;
-    bottom: 14px;
-  }
-
-  html.smirel-app .workspace-root .user-usage-page .trend-axis small {
-    font-size: .63rem;
   }
 }
 

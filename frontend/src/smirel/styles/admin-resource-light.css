@@ -326,10 +326,6 @@ html.smirel-app[data-theme='light'] .workspace-root .channels-page .dialog foote
   border-color: #e4e8ec;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .channels-page .toolbar {
-  background: #fbfcfd;
-}
-
 html.smirel-app[data-theme='light'] .workspace-root .channels-page .toolbar input,
 html.smirel-app[data-theme='light'] .workspace-root .channels-page .toolbar select,
 html.smirel-app[data-theme='light'] .workspace-root .channels-page .form input,

@@ -13,20 +13,8 @@ html[data-theme='light'] body {
 }
 
 html.smirel-app[data-theme='light'] .workspace-root {
-  --ws-bg: #f3f5f7;
-  --ws-sidebar: #ffffff;
-  --ws-surface: #ffffff;
-  --ws-surface-soft: #f8f9fb;
-  --ws-border: #e1e5ea;
-  --ws-border-strong: #d3d8df;
-  --ws-text: #17191d;
-  --ws-text-soft: #3d434b;
-  --ws-muted: #68717c;
-  --ws-subtle: #8b949f;
   --ws-accent: #1877c9;
   --ws-success: #168c66;
-  color: var(--ws-text);
-  background: var(--ws-bg);
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .site-environment,
@@ -44,13 +32,7 @@ html.smirel-app[data-theme='light'] .workspace-root .module-panel {
   box-shadow: none;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .workspace-sidebar {
-  border-color: var(--ws-border);
-  background: var(--ws-sidebar);
-}
-
 html.smirel-app[data-theme='light'] .workspace-root .workspace-brand-row {
-  border-color: var(--ws-border);
   background: var(--ws-sidebar);
 }
 
@@ -74,41 +56,6 @@ html.smirel-app[data-theme='light'] .workspace-root .table-row,
 html.smirel-app[data-theme='light'] .workspace-root .empty-state,
 html.smirel-app[data-theme='light'] .workspace-root .module-panel p {
   color: #68717c;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .workspace-nav a {
-  color: #5f6873;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .workspace-nav a:hover {
-  border-color: #dfe4ea;
-  background: #f5f7fa;
-  color: #20242a;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .workspace-nav a.active {
-  border-color: #cdddeb;
-  background: #edf5fb;
-  color: #155e98;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .workspace-topbar,
-html.smirel-app[data-theme='light'] .workspace-root .workspace-topbar.workspace-topbar--contextual {
-  border-color: var(--ws-border);
-  background: rgba(255, 255, 255, .96);
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .workspace-breadcrumb-root,
-html.smirel-app[data-theme='light'] .workspace-root .workspace-breadcrumb-group {
-  color: #7a838e;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .workspace-topbar-title {
-  color: #25292f;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .workspace-topbar-link {
-  color: #66707b;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .workspace-topbar-link:hover {
@@ -212,17 +159,6 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-manag
   color: #1d2228;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-page-heading p,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-heading-eyebrow,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-metric-head > span:first-child,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-metric-card footer,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-health-stat > div > span,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-ops-kicker,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-management-head > div span,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-management-copy b {
-  color: #6d7681;
-}
-
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-utility-cluster,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-metric-card,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-metric-requests,
@@ -267,23 +203,7 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-ops-h
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-management-head,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-health-stat + .admin-health-stat,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-management-links > a + a {
-  border-color: #e2e6eb;
   background-color: transparent;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-metric-progress {
-  background: #edf0f3;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-ops-panel::after {
-  background-image: linear-gradient(rgba(24, 31, 39, .025) 1px, transparent 1px), linear-gradient(90deg, rgba(24, 31, 39, .025) 1px, transparent 1px);
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-snapshot-meta.ready .admin-snapshot-icon,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-ops-state.ready {
-  border-color: #c7e5d8;
-  color: #187a5b;
-  background: #edf8f3;
 }
 
 @media (prefers-color-scheme: light) {

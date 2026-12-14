@@ -12,7 +12,6 @@
   height: 58px;
   padding: 0 34px;
   border-bottom-color: #1f2329;
-  background: rgba(9, 10, 13, .985);
   text-rendering: optimizeLegibility;
 }
 
@@ -23,45 +22,8 @@
   gap: 12px;
 }
 
-.workspace-root .workspace-main .workspace-breadcrumb {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  white-space: nowrap;
-  line-height: 1;
-}
-
-.workspace-root .workspace-main .workspace-breadcrumb-root,
-.workspace-root .workspace-main .workspace-breadcrumb-group {
-  color: #737c87;
-  font-size: .77rem;
-  line-height: 1;
-  font-weight: 560;
-  letter-spacing: 0;
-}
-
-.workspace-root .workspace-main .workspace-breadcrumb-group {
-  color: #8a929d;
-}
-
 .workspace-root .workspace-main .workspace-breadcrumb-separator {
-  margin: 0 1px;
-  color: #3d434b;
-  font-size: .72rem;
-  line-height: 1;
   font-weight: 400;
-}
-
-.workspace-root .workspace-main .workspace-topbar--contextual .workspace-topbar-title {
-  min-width: 0;
-  overflow: hidden;
-  color: #f1f3f5;
-  font-size: .92rem;
-  line-height: 1;
-  font-weight: 680;
-  letter-spacing: -.018em;
-  text-overflow: ellipsis;
 }
 
 .workspace-root .workspace-main .workspace-topbar-actions {

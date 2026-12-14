@@ -24,35 +24,8 @@ html.smirel-app .user-usage-page .period-switch button {
   font-size: .77rem;
 }
 
-html.smirel-app .user-usage-page .usage-summary-card {
-  min-height: 144px;
-  padding: 22px;
-  gap: 17px;
-}
-
 html.smirel-app .user-usage-page .summary-icon {
-  width: 39px;
-  height: 39px;
   flex-basis: 39px;
-}
-
-html.smirel-app .user-usage-page .summary-copy > span {
-  color: #a0a8b1;
-  font-size: .83rem;
-  font-weight: 630;
-}
-
-html.smirel-app .user-usage-page .summary-copy > strong {
-  margin-top: 11px;
-  font-size: 1.9rem;
-  font-weight: 700;
-}
-
-html.smirel-app .user-usage-page .summary-copy > small {
-  margin-top: 13px;
-  color: #76808a;
-  font-size: .74rem;
-  line-height: 1.5;
 }
 
 html.smirel-app .user-usage-page .analytics-toolbar {
@@ -92,11 +65,6 @@ html.smirel-app .user-usage-page .analytics-panel {
 html.smirel-app .user-usage-page .trend-panel,
 html.smirel-app .user-usage-page .distribution-panel:not(.endpoint-panel) {
   min-height: 382px;
-}
-
-html.smirel-app .user-usage-page .endpoint-panel,
-html.smirel-app .user-usage-page .overview-panel {
-  min-height: 304px;
 }
 
 html.smirel-app .user-usage-page .panel-heading {
@@ -248,24 +216,7 @@ html.smirel-app .user-usage-page .usage-profile-list dd code {
 }
 
 html.smirel-app .user-usage-page .usage-log-panel {
-  margin-top: 15px;
   border-color: #272c33;
-}
-
-html.smirel-app .user-usage-page .usage-log-heading {
-  min-height: 104px;
-  padding: 21px 22px;
-}
-
-html.smirel-app .user-usage-page .usage-log-heading p {
-  margin-top: 8px;
-  color: #7c8690;
-  font-size: .76rem;
-  line-height: 1.55;
-}
-
-html.smirel-app .user-usage-page .log-filters {
-  gap: 10px;
 }
 
 html.smirel-app .user-usage-page .usage-search,
@@ -273,35 +224,9 @@ html.smirel-app .user-usage-page .log-filters select {
   min-height: 42px;
 }
 
-html.smirel-app .user-usage-page .usage-search {
-  width: 320px;
-  padding: 0 13px;
-}
-
 html.smirel-app .user-usage-page .usage-search input,
 html.smirel-app .user-usage-page .log-filters select {
   font-size: .75rem;
-}
-
-html.smirel-app .user-usage-page .usage-table {
-  min-width: 880px;
-}
-
-html.smirel-app .user-usage-page .usage-row {
-  padding: 0 22px;
-  gap: 20px;
-}
-
-html.smirel-app .user-usage-page .usage-table-head {
-  min-height: 48px;
-  color: #78828c;
-  font-size: .69rem;
-  font-weight: 680;
-  letter-spacing: .025em;
-}
-
-html.smirel-app .user-usage-page .usage-row:not(.usage-table-head) {
-  min-height: 66px;
 }
 
 html.smirel-app .user-usage-page .usage-row time,
@@ -310,51 +235,21 @@ html.smirel-app .user-usage-page .usage-row > span {
   font-size: .75rem;
 }
 
-html.smirel-app .user-usage-page .usage-model-cell {
-  gap: 9px;
-}
-
-html.smirel-app .user-usage-page .usage-model-cell i {
-  width: 6px;
-  height: 6px;
-  flex-basis: 6px;
-}
-
-html.smirel-app .user-usage-page .usage-model-cell strong {
-  color: #e0e4e8;
-  font-size: .79rem;
-  font-weight: 640;
-}
-
-html.smirel-app .user-usage-page .usage-row code {
-  color: #9ca6b0;
-  font-size: .72rem;
-  line-height: 1.25;
-}
-
 html.smirel-app .user-usage-page .usage-number {
-  color: #b8c0c8;
   font-size: .76rem;
   font-weight: 570;
 }
 
 html.smirel-app .user-usage-page .usage-cost {
-  color: #e1e5e9;
   font-size: .77rem;
   font-weight: 650;
 }
 
 html.smirel-app .user-usage-page .usage-empty {
-  min-height: 150px;
-  color: #7e8892;
   font-size: .76rem;
 }
 
 html.smirel-app .user-usage-page .log-footer {
-  min-height: 54px;
-  padding: 0 22px;
-  color: #717b85;
-  font-size: .7rem;
   line-height: 1.45;
 }
 
@@ -380,10 +275,6 @@ html.smirel-app .user-usage-page .panel-empty span {
     font-size: .86rem;
   }
 
-  html.smirel-app .user-usage-page .usage-summary-card {
-    min-height: 132px;
-  }
-
   html.smirel-app .user-usage-page .analytics-toolbar {
     padding: 13px;
   }
@@ -396,10 +287,6 @@ html.smirel-app .user-usage-page .panel-empty span {
 
   html.smirel-app .user-usage-page .usage-profile-list > div {
     grid-template-columns: 1fr;
-  }
-
-  html.smirel-app .user-usage-page .usage-search {
-    width: auto;
   }
 }
 

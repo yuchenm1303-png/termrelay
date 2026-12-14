@@ -11,43 +11,15 @@
  */
 
 .workspace-root .model-market-card .model-tags span {
-  min-height: 23px;
-  padding: 0 8px;
-  color: #959da7;
-  font-size: .68rem;
   line-height: 1;
 }
 
-.workspace-root .model-market-card .model-tags span:first-child {
-  color: #c0c6cd;
-}
-
-.workspace-root .model-market-card .model-rank {
-  color: #676f79;
-  font-size: .70rem;
-}
-
-.workspace-root .model-market-card .model-specs {
-  padding: 10px 14px;
-}
-
 .workspace-root .model-market-card .model-specs > div {
-  min-height: 37px;
   grid-template-columns: 108px minmax(0, 1fr);
-  gap: 14px;
 }
 
 .workspace-root .model-market-card .model-specs span {
-  color: #828b96;
-  font-size: .72rem;
   line-height: 1.35;
-}
-
-.workspace-root .model-market-card .model-specs strong {
-  color: #c4cad1;
-  font-size: .80rem;
-  line-height: 1.35;
-  font-weight: 600;
 }
 
 .workspace-root .model-market-card .model-id-row {
@@ -65,16 +37,7 @@
 }
 
 .workspace-root .model-market-card .model-id-row code {
-  color: #afd0f5;
-  font-size: .77rem;
   line-height: 1.4;
-}
-
-.workspace-root .model-market-card .model-id-row button {
-  height: 30px;
-  padding: 0 10px;
-  color: #9ba4ae;
-  font-size: .68rem;
 }
 
 .workspace-root .model-market-card .protocol-list {

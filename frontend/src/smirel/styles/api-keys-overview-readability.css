@@ -230,12 +230,6 @@
 
 /* Light theme ------------------------------------------------------------ */
 
-html.smirel-app[data-theme='light'] .workspace-root .api-keys-page .keys-overview {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
 html.smirel-app[data-theme='light'] .workspace-root .api-keys-page .keys-overview .keys-overview-card {
   border-color: #dce3e9;
   background:

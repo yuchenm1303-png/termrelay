@@ -246,15 +246,6 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-ops-p
 
 /* Operations / request-dynamics page: the source component owns a complete
  * dark dashboard palette, so remap every visible surface in light mode. */
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-snapshot-bar,
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-metric-strip,
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-trend-panel,
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-period-panel,
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-shortcuts {
-  border-color: var(--light-border);
-  background: var(--light-surface);
-  box-shadow: var(--light-shadow);
-}
 
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-state-icon,
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-shortcut-icon {
@@ -337,14 +328,6 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-re
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-metric-strip article > div small,
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-trend-copy div small {
   color: #818c97;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-trend-plot line {
-  stroke: #e2e7ec;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-trend-plot > div {
-  color: #8a949f;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .admin-ops-workspace .ops-trend-empty .workspace-nav-icon {

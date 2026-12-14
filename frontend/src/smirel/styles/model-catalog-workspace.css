@@ -211,8 +211,6 @@
 }
 
 .workspace-root .market-filter-meta {
-  min-height: 54px;
-  padding: 0 14px;
   border-top: 1px solid var(--ws-border);
   display: flex;
   align-items: center;
@@ -285,22 +283,12 @@
 .workspace-root .model-market-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
 }
 
 .workspace-root .model-market-card {
   min-width: 0;
   border: 1px solid #252930;
-  border-radius: 12px;
-  background: #101216;
   overflow: hidden;
-  transition: border-color .15s ease, transform .15s ease, background-color .15s ease;
-}
-
-.workspace-root .model-market-card:hover {
-  border-color: #343941;
-  background: #111318;
-  transform: translateY(-1px);
 }
 
 .workspace-root .model-card-head {

@@ -44,32 +44,12 @@ html.smirel-app[data-theme='light'] .workspace-root .groups-page .subpanel heade
   color: #20252b;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .primary,
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .detail-actions .accent {
-  border-color: #20262c;
-  background: #20262c;
-  color: #ffffff;
-  box-shadow: 0 1px 2px rgba(20, 29, 38, .12);
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .primary:hover,
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .detail-actions .accent:hover {
-  border-color: #11161b;
-  background: #11161b;
-}
-
 html.smirel-app[data-theme='light'] .workspace-root .groups-page button:focus-visible,
 html.smirel-app[data-theme='light'] .workspace-root .groups-page input:focus-visible,
 html.smirel-app[data-theme='light'] .workspace-root .groups-page select:focus-visible,
 html.smirel-app[data-theme='light'] .workspace-root .groups-page textarea:focus-visible {
   outline: 2px solid rgba(40, 120, 183, .28);
   outline-offset: 2px;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .overview {
-  border-color: #dfe4e9;
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgba(20, 29, 38, .025);
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .groups-page .overview article + article::before {
@@ -100,23 +80,8 @@ html.smirel-app[data-theme='light'] .workspace-root .groups-page .alert.success 
   color: #187a5b;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .panel {
-  border-color: #dfe4e9;
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgba(20, 29, 38, .025);
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .toolbar {
-  border-color: #e2e6eb;
-  background: #fbfcfd;
-}
-
 html.smirel-app[data-theme='light'] .workspace-root .groups-page .toolbar strong {
   color: #252a30;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .toolbar span {
-  color: #828c97;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .groups-page .filters input,
@@ -137,14 +102,6 @@ html.smirel-app[data-theme='light'] .workspace-root .groups-page .form-grid text
 
 html.smirel-app[data-theme='light'] .workspace-root .groups-page .group-card + .group-card {
   border-color: #e7eaee;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .group-card.open {
-  background: #fafbfd;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .group-main:hover {
-  background: #f6f8fa;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .groups-page .mark {
@@ -170,19 +127,9 @@ html.smirel-app[data-theme='light'] .workspace-root .groups-page .empty {
   color: #79838e;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .state,
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .publish {
-  color: #69737e;
-}
-
 html.smirel-app[data-theme='light'] .workspace-root .groups-page .state i,
 html.smirel-app[data-theme='light'] .workspace-root .groups-page .publish i {
   background: #a1aab4;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .state.active,
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .publish.on {
-  color: #187a5b;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .groups-page .state.active i,
@@ -196,34 +143,6 @@ html.smirel-app[data-theme='light'] .workspace-root .groups-page .chev {
 
 html.smirel-app[data-theme='light'] .workspace-root .groups-page .detail-top {
   border-color: #e5e9ed;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .detail-top strong {
-  color: #4a535d;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .subpanel {
-  border-color: #e0e5ea;
-  background: #ffffff;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .subpanel header {
-  border-color: #e6eaee;
-  background: #fbfcfd;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .subpanel header strong,
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .account-option b,
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .model-summary b {
-  color: #2a3036;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .account-option {
-  border-color: #eceff2;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .groups-page .account-option:hover {
-  background: #f8fafb;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .groups-page .account-option input {

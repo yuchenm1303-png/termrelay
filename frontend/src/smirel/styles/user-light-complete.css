@@ -273,15 +273,6 @@ html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .log-footer
   border-color: #e4e8ec;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .usage-table-head {
-  color: #65717c;
-  background: #f7f9fb;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .usage-row:not(.usage-table-head):hover {
-  background: #f7f9fb;
-}
-
 html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .distribution-track {
   background: #e8edf1;
 }
@@ -759,12 +750,6 @@ html.smirel-app[data-theme='light'] .workspace-root .model-market-page .provider
   color: #3f4d59;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .model-market-page .provider-filter button[data-provider='openai']::before {
-  color: #3f4d59;
-  background: currentColor;
-  opacity: 1;
-}
-
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .provider-mini-mark[data-provider='anthropic'],
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .provider-filter button[data-provider='anthropic']::before {
   color: #b95f3f;
@@ -777,12 +762,6 @@ html.smirel-app[data-theme='light'] .workspace-root .model-market-page .provider
 
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .provider-mini-mark[data-provider='xai'] {
   color: #3f4952;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .model-market-page .provider-filter button[data-provider='xai']::before {
-  color: #3f4952;
-  background: currentColor;
-  opacity: 1;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .model-market-page .provider-mini-mark[data-provider='deepseek'],
@@ -859,11 +838,6 @@ html.smirel-app[data-theme='light'] .workspace-root .model-market-page .market-l
 /* -------------------------------------------------------------------------
  * Generic user routes and account settings
  * ------------------------------------------------------------------------- */
-html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-button.secondary {
-  border-color: #d7dee5;
-  color: #4b5661;
-  background: #ffffff;
-}
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-button.secondary:hover {
   border-color: #c8d1da;
