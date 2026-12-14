@@ -1,4 +1,5 @@
 import { createI18n } from 'vue-i18n'
+import { pageMessages } from './locales'
 
 export const supportedLocales = ['zh-CN', 'en-US'] as const
 export type SmirelLocale = typeof supportedLocales[number]
@@ -51,6 +52,13 @@ const messages = {
       adminChannels: '渠道与价格',
       adminUsage: '用量记录',
       adminOps: '运行监控',
+      adminAudit: '审计日志',
+      adminRedeem: '兑换码',
+      adminSubscriptions: '订阅管理',
+      adminAffiliate: '邀请返利',
+      adminAffiliateRebates: '返利记录',
+      adminAffiliateTransfers: '转账记录',
+      adminAnnouncements: '公告管理',
       adminPayment: '支付概览',
       adminOrders: '订单管理',
       adminPaymentPlans: '订阅计划',
@@ -64,7 +72,7 @@ const messages = {
       upstream: '上游',
       monitor: '监控',
       keys: 'API 密钥',
-      status: '状态',
+      usage: '用量',
     },
     utility: {
       notifications: '通知',
@@ -386,6 +394,8 @@ const messages = {
         retrySuccess: '已触发重试',
         simulateConfirm: '模拟支付会直接把这笔订单标记为已支付并完成交付，不会向上游渠道收款，且不可撤销。仅用于测试或场外已确认收款的补记账。确认继续？',
         simulateSuccess: '已模拟支付，订单交付完成',
+        simulateReasonPrompt: '请填写模拟支付原因（4–500 字），例如场外收款流水号或联调说明。原因会写入订单审计记录。',
+        simulateReasonInvalid: '原因需为 4–500 个字符。',
         cancelSuccess: '订单已取消',
         empty: '暂无订单',
         auditLog: '审计日志',
@@ -850,6 +860,13 @@ const messages = {
       adminChannels: 'Channels & Pricing',
       adminUsage: 'Usage Records',
       adminOps: 'Operations',
+      adminAudit: 'Audit Logs',
+      adminRedeem: 'Redeem Codes',
+      adminSubscriptions: 'Subscriptions',
+      adminAffiliate: 'Affiliates',
+      adminAffiliateRebates: 'Rebates',
+      adminAffiliateTransfers: 'Transfers',
+      adminAnnouncements: 'Announcements',
       adminPayment: 'Payments',
       adminOrders: 'Orders',
       adminPaymentPlans: 'Plans',
@@ -863,7 +880,7 @@ const messages = {
       upstream: 'Upstream',
       monitor: 'Monitor',
       keys: 'API Keys',
-      status: 'Status',
+      usage: 'Usage',
     },
     utility: {
       notifications: 'Notifications',
@@ -1167,6 +1184,8 @@ const messages = {
         retrySuccess: 'Retry triggered',
         simulateConfirm: 'Simulating marks this order as paid and runs fulfilment immediately. No upstream provider is charged and this cannot be undone. Use it for testing or to record an offline payment. Continue?',
         simulateSuccess: 'Payment simulated, order fulfilled',
+        simulateReasonPrompt: 'Enter a reason for simulating this payment (4–500 characters), e.g. the offline transfer reference or test purpose. It is stored in the order audit log.',
+        simulateReasonInvalid: 'The reason must be 4–500 characters.',
         cancelSuccess: 'Order cancelled',
         empty: 'No orders',
         auditLog: 'Audit log',
@@ -1579,6 +1598,8 @@ const messages = {
     },
   },
 }
+
+for (const locale of supportedLocales) Object.assign(messages[locale], pageMessages[locale])
 
 const i18n = createI18n({
   legacy: false,

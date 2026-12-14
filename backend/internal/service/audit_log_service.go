@@ -97,17 +97,28 @@ func (s *AuditLogService) GetByID(ctx context.Context, id int64) (*AuditLog, err
 	return s.repo.GetByID(ctx, id)
 }
 
-// ClearAll 全量清空审计日志并写入留痕记录。
+// AuditClearProtectedDays 手动清空时始终保留的最近天数。
+// 治理要求审计能回答「谁、何时、改了什么」（GOVERNANCE_CN.md §6）：即便管理员会话
+// 被盗用并通过了 TOTP，也不能一键抹掉近期操作痕迹。更早的记录仍可手动清理，
+// 长期保留由 audit_log_retention_days 自动处理。
+const AuditClearProtectedDays = 30
+
+// ClearAll 清空审计日志中早于保护窗口（最近 AuditClearProtectedDays 天）的记录，并写入留痕记录。
 // 调用方（handler）必须先完成 TOTP 验证；本方法负责：
-//  1. 统计并清空全表
+//  1. 分批删除保护窗口之前的记录（最近 30 天的记录不会被删除）
 //  2. 同步写入一条 "audit_log.clear" 留痕记录（绕过异步队列，保证落库）
 func (s *AuditLogService) ClearAll(ctx context.Context, trace *AuditLog) (int64, error) {
-	deleted, err := s.repo.Count(ctx)
-	if err != nil {
-		return 0, fmt.Errorf("count audit logs: %w", err)
-	}
-	if err := s.repo.TruncateAll(ctx); err != nil {
-		return 0, fmt.Errorf("truncate audit logs: %w", err)
+	cutoff := time.Now().UTC().AddDate(0, 0, -AuditClearProtectedDays)
+	var deleted int64
+	for {
+		n, err := s.repo.DeleteBefore(ctx, cutoff, auditRetentionBatchSize)
+		deleted += n
+		if err != nil {
+			return deleted, fmt.Errorf("delete audit logs before %s: %w", cutoff.Format(time.RFC3339), err)
+		}
+		if n < auditRetentionBatchSize {
+			break
+		}
 	}
 
 	if trace != nil {
@@ -119,6 +130,7 @@ func (s *AuditLogService) ClearAll(ctx context.Context, trace *AuditLog) (int64,
 			trace.Extra = map[string]any{}
 		}
 		trace.Extra["deleted_rows"] = deleted
+		trace.Extra["kept_recent_days"] = AuditClearProtectedDays
 		if err := s.repo.Insert(ctx, trace); err != nil {
 			// 留痕失败必须显式暴露：清空已发生，但审计链断裂。
 			return deleted, fmt.Errorf("audit logs cleared (%d rows) but failed to persist clear-trace record: %w", deleted, err)

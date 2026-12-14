@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import UiSelect from '../components/ui/UiSelect.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { api, getErrorMessage } from '../core/api'
+
+const { t } = useI18n()
 
 type DisplayIcon = 'auto' | 'claude' | 'openai' | 'gemini' | 'grok' | 'antigravity' | 'generic'
 type ResolvedDisplayIcon = Exclude<DisplayIcon, 'auto'>
@@ -18,15 +21,15 @@ type AccountRow = {
 type ChannelRow = { id: number; name: string; description?: string; status: string; group_ids?: number[] }
 type ListResponse<T> = { items?: T[]; total?: number }
 
-const displayIconOptions = [
-  { label: '自动识别', value: 'auto' },
+const displayIconOptions = computed(() => [
+  { label: t('groupsAdmin.icons.auto'), value: 'auto' },
   { label: 'Claude', value: 'claude' },
   { label: 'OpenAI', value: 'openai' },
   { label: 'Gemini', value: 'gemini' },
   { label: 'Grok', value: 'grok' },
   { label: 'Antigravity', value: 'antigravity' },
-  { label: '通用模型池', value: 'generic' },
-]
+  { label: t('groupsAdmin.icons.generic'), value: 'generic' },
+])
 
 const loading = ref(false)
 const busy = ref('')
@@ -215,7 +218,7 @@ async function saveGroup() {
         },
       })
     } else await api.post('/admin/groups', payload)
-    showEditor.value = false; notice.value = editingId.value ? '分组已更新' : '分组已创建'
+    showEditor.value = false; notice.value = editingId.value ? t('groupsAdmin.updated') : t('groupsAdmin.created')
     await loadAll()
   } catch (e) { error.value = getErrorMessage(e) }
   finally { busy.value = '' }
@@ -232,7 +235,7 @@ async function saveMembership(g: GroupRow) {
       if (should) before.add(g.id); else before.delete(g.id)
       await api.put(`/admin/accounts/${a.id}`, { group_ids: [...before] })
     }
-    notice.value = `${g.name} 的账号绑定已保存`
+    notice.value = t('groupsAdmin.membershipSaved', { name: g.name })
     await loadAll()
     await refreshCandidates(g)
   } catch (e) { error.value = getErrorMessage(e) }
@@ -241,7 +244,7 @@ async function saveMembership(g: GroupRow) {
 
 async function publishCatalog(g: GroupRow, explicitModels?: string[]) {
   const models = (explicitModels?.length ? explicitModels : configuredModels(g)).filter(Boolean)
-  if (!models.length) throw new Error('没有可发布的模型，请先选择模型')
+  if (!models.length) throw new Error(t('groupsAdmin.errors.noModels'))
   const map = Object.fromEntries(models.map(m => [m, m]))
   const payload = {
     name: `${g.name} Catalog`,
@@ -290,9 +293,9 @@ async function syncModelCandidates(g: GroupRow) {
     } catch {
       // Keep upstream/account candidates even if the aggregate endpoint is unavailable.
     }
-    if (!all.size) throw new Error('没有发现候选模型，可以在下方手动添加 Model ID')
+    if (!all.size) throw new Error(t('groupsAdmin.errors.noCandidates'))
     modelCache[g.id] = [...all].sort((a,b) => a.localeCompare(b))
-    notice.value = `已发现 ${all.size} 个候选模型${syncedAccounts ? `，同步 ${syncedAccounts} 个上游账号` : ''}。请选择需要的模型后保存并发布。`
+    notice.value = syncedAccounts ? t('groupsAdmin.discoveredSynced', { count: all.size, accounts: syncedAccounts }) : t('groupsAdmin.discovered', { count: all.size })
   } catch (e) { error.value = getErrorMessage(e) }
   finally { busy.value = '' }
 }
@@ -300,7 +303,7 @@ async function syncModelCandidates(g: GroupRow) {
 async function saveModelWhitelist(g: GroupRow) {
   const models = [...new Set(selectedModels[g.id] || [])].map(model => model.trim()).filter(Boolean).sort((a,b) => a.localeCompare(b))
   if (!models.length) {
-    error.value = '至少选择或手动添加一个模型后再保存'
+    error.value = t('groupsAdmin.errors.selectOne')
     return
   }
   busy.value = `models-${g.id}`; error.value = ''; notice.value = ''
@@ -308,7 +311,7 @@ async function saveModelWhitelist(g: GroupRow) {
     await api.put(`/admin/groups/${g.id}`, { models_list_config: { ...modelsConfig(g), enabled: true, models } })
     await publishCatalog(g, models)
     modelCache[g.id] = [...new Set([...(modelCache[g.id] || []), ...models])].sort((a,b) => a.localeCompare(b))
-    notice.value = `已保存 ${models.length} 个模型到「${g.name}」并同步模型广场目录`
+    notice.value = t('groupsAdmin.modelsSaved', { count: models.length, name: g.name })
     await loadAll()
   } catch (e) { error.value = getErrorMessage(e) }
   finally { busy.value = '' }
@@ -327,21 +330,21 @@ async function deleteGroup(g: GroupRow) {
   const linkedAccounts = groupAccounts(g).length
   const models = configuredModels(g).length
   const warning = linkedAccounts || models
-    ? `分组「${g.name}」仍有 ${linkedAccounts} 个上游账号、${models} 个模型配置。删除会同时清理该分组的关联关系。\n\n确定继续删除吗？`
-    : `确定删除空分组「${g.name}」吗？此操作不可撤销。`
+    ? t('groupsAdmin.confirmDeleteLinked', { name: g.name, accounts: linkedAccounts, models })
+    : t('groupsAdmin.confirmDeleteEmpty', { name: g.name })
   if (!window.confirm(warning)) return
   busy.value = `delete-${g.id}`; error.value = ''; notice.value = ''
   try {
     await api.delete(`/admin/groups/${g.id}`)
     if (expandedId.value === g.id) expandedId.value = null
-    notice.value = `分组「${g.name}」已删除`
+    notice.value = t('groupsAdmin.deleted', { name: g.name })
     await loadAll()
   } catch (e) {
     const message = getErrorMessage(e)
     if (message.includes('still bound to subscription plans') || message.includes('referenced by subscription plans')) {
-      error.value = '该分组仍有关联套餐。请先在“订阅计划”中更换分组或解除关联，再删除此分组。'
+      error.value = t('groupsAdmin.errors.plansBound')
     } else if (message.includes('active user subscriptions')) {
-      error.value = '该分组仍有生效中的用户订阅。请先迁移订阅或等待订阅到期，再删除此分组。'
+      error.value = t('groupsAdmin.errors.activeSubs')
     } else {
       error.value = message
     }
@@ -354,15 +357,15 @@ onMounted(() => void loadAll())
 <template>
   <section class="groups-page">
     <header class="page-head">
-      <div><span class="kicker">ROUTING GROUPS</span><h1>分组与模型</h1><p>调度分组是长期逻辑路由：套餐绑定分组，真实上游账号可随时增删替换；模型白名单与模型广场跟随分组配置。</p></div>
-      <div class="head-actions"><button class="ghost" :disabled="loading" @click="loadAll">{{ loading ? '刷新中' : '刷新' }}</button><button class="primary" @click="openCreate">＋ 新建分组</button></div>
+      <div><span class="kicker">ROUTING GROUPS</span><h1>{{ t('groupsAdmin.title') }}</h1><p>{{ t('groupsAdmin.lead') }}</p></div>
+      <div class="head-actions"><button class="ghost" :disabled="loading" @click="loadAll">{{ loading ? t('common.refreshing') : t('common.refresh') }}</button><button class="primary" @click="openCreate">{{ t('groupsAdmin.newGroup') }}</button></div>
     </header>
 
     <section class="overview">
-      <article><span>分组总数</span><strong>{{ groups.length }}</strong><small>{{ activeCount }} 个启用</small></article>
-      <article><span>上游账号</span><strong>{{ accounts.length }}</strong><small>当前账户池</small></article>
-      <article><span>已配置模型</span><strong>{{ configuredModelCount }}</strong><small>/v1/models 白名单</small></article>
-      <article><span>已发布目录</span><strong>{{ publishedCount }}</strong><small>模型广场渠道</small></article>
+      <article><span>{{ t('groupsAdmin.stats.groups') }}</span><strong>{{ groups.length }}</strong><small>{{ t('groupsAdmin.stats.activeCount', { count: activeCount }) }}</small></article>
+      <article><span>{{ t('groupsAdmin.upstreamAccounts') }}</span><strong>{{ accounts.length }}</strong><small>{{ t('groupsAdmin.stats.pool') }}</small></article>
+      <article><span>{{ t('groupsAdmin.stats.configured') }}</span><strong>{{ configuredModelCount }}</strong><small>{{ t('groupsAdmin.stats.allowlist') }}</small></article>
+      <article><span>{{ t('groupsAdmin.stats.published') }}</span><strong>{{ publishedCount }}</strong><small>{{ t('groupsAdmin.stats.marketplace') }}</small></article>
     </section>
 
     <div v-if="error" class="alert danger">{{ error }}</div>
@@ -370,8 +373,8 @@ onMounted(() => void loadAll())
 
     <section class="panel">
       <header class="toolbar">
-        <div><strong>逻辑调度分组</strong><span>{{ visibleGroups.length }} / {{ groups.length }}</span></div>
-        <div class="filters"><input v-model="search" placeholder="搜索分组、协议或 ID" /><UiSelect v-model="platform" :options="[{ label: '全部协议', value: '' }, { label: 'OpenAI Compatible', value: 'openai' }, { label: 'Anthropic', value: 'anthropic' }, { label: 'Gemini', value: 'gemini' }, { label: 'Antigravity', value: 'antigravity' }, { label: 'xAI / Grok', value: 'grok' }, { label: 'Composite', value: 'composite' }]" aria-label="筛选接口协议" min-width="168px" /></div>
+        <div><strong>{{ t('groupsAdmin.list.title') }}</strong><span>{{ visibleGroups.length }} / {{ groups.length }}</span></div>
+        <div class="filters"><input v-model="search" :placeholder="t('groupsAdmin.list.search')" /><UiSelect v-model="platform" :options="[{ label: t('groupsAdmin.list.allProtocols'), value: '' }, { label: 'OpenAI Compatible', value: 'openai' }, { label: 'Anthropic', value: 'anthropic' }, { label: 'Gemini', value: 'gemini' }, { label: 'Antigravity', value: 'antigravity' }, { label: 'xAI / Grok', value: 'grok' }, { label: 'Composite', value: 'composite' }]" :aria-label="t('groupsAdmin.list.protocolFilter')" min-width="168px" /></div>
       </header>
 
       <div class="group-list">
@@ -379,11 +382,11 @@ onMounted(() => void loadAll())
           <button class="group-main" :aria-expanded="expandedId === g.id" @click="toggleGroup(g)">
             <span class="mark group-provider-mark" :data-icon="resolvedGroupIcon(g)">{{ displayIconMark(resolvedGroupIcon(g)) }}</span>
             <span class="identity"><strong>{{ g.name }}</strong><small>{{ platformLabel(g.platform) }} · #{{ g.id }}</small></span>
-            <span class="state" :class="g.status"><i></i>{{ g.status === 'active' ? '启用' : '停用' }}</span>
-            <span class="metric"><small>上游账号</small><b>{{ groupAccounts(g).length }}</b></span>
-            <span class="metric"><small>模型</small><b>{{ configuredModels(g).length || modelCache[g.id]?.length || 0 }}</b></span>
-            <span class="metric"><small>倍率</small><b>{{ Number(g.rate_multiplier || 1).toFixed(2) }}×</b></span>
-            <span class="publish" :class="{ on: !!findCatalogChannel(g) }"><i></i>{{ findCatalogChannel(g) ? '已发布' : '未发布' }}</span>
+            <span class="state" :class="g.status"><i></i>{{ g.status === 'active' ? t('common.enabled') : t('common.disabled') }}</span>
+            <span class="metric"><small>{{ t('groupsAdmin.upstreamAccounts') }}</small><b>{{ groupAccounts(g).length }}</b></span>
+            <span class="metric"><small>{{ t('groupsAdmin.models') }}</small><b>{{ configuredModels(g).length || modelCache[g.id]?.length || 0 }}</b></span>
+            <span class="metric"><small>{{ t('groupsAdmin.rate') }}</small><b>{{ Number(g.rate_multiplier || 1).toFixed(2) }}×</b></span>
+            <span class="publish" :class="{ on: !!findCatalogChannel(g) }"><i></i>{{ findCatalogChannel(g) ? t('groupsAdmin.published') : t('groupsAdmin.unpublished') }}</span>
             <span class="chev">›</span>
           </button>
 
@@ -391,34 +394,34 @@ onMounted(() => void loadAll())
             <div class="detail-clip" :inert="expandedId !== g.id">
               <div class="detail">
             <div class="detail-top">
-              <div><span>分组说明</span><strong>{{ g.description || '暂无说明' }}</strong></div>
-              <div class="detail-actions"><button @click="openEdit(g)">编辑分组</button><button @click="setGroupStatus(g)">{{ g.status === 'active' ? '停用' : '启用' }}</button><button class="danger-action" :disabled="busy === `delete-${g.id}`" @click="deleteGroup(g)">{{ busy === `delete-${g.id}` ? '删除中…' : '删除' }}</button><button class="accent" :disabled="busy === `sync-${g.id}`" @click="syncModelCandidates(g)">{{ busy === `sync-${g.id}` ? '同步中…' : '同步模型候选' }}</button></div>
+              <div><span>{{ t('groupsAdmin.detail.description') }}</span><strong>{{ g.description || t('groupsAdmin.detail.noDescription') }}</strong></div>
+              <div class="detail-actions"><button @click="openEdit(g)">{{ t('groupsAdmin.detail.edit') }}</button><button @click="setGroupStatus(g)">{{ g.status === 'active' ? t('groupsAdmin.actions.disable') : t('groupsAdmin.actions.enable') }}</button><button class="danger-action" :disabled="busy === `delete-${g.id}`" @click="deleteGroup(g)">{{ busy === `delete-${g.id}` ? t('groupsAdmin.deleting') : t('common.delete') }}</button><button class="accent" :disabled="busy === `sync-${g.id}`" @click="syncModelCandidates(g)">{{ busy === `sync-${g.id}` ? t('groupsAdmin.syncing') : t('groupsAdmin.detail.sync') }}</button></div>
             </div>
 
             <div class="detail-grid">
               <section class="subpanel">
-                <header><div><strong>上游账号绑定</strong><small>仅显示接口协议一致的真实上游账号；不会改变套餐定义</small></div><button :disabled="busy === `members-${g.id}`" @click="saveMembership(g)">保存绑定</button></header>
+                <header><div><strong>{{ t('groupsAdmin.members.title') }}</strong><small>{{ t('groupsAdmin.members.hint') }}</small></div><button :disabled="busy === `members-${g.id}`" @click="saveMembership(g)">{{ t('groupsAdmin.members.save') }}</button></header>
                 <label v-for="a in eligibleAccounts(g)" :key="a.id" class="account-option">
                   <input v-model="selectedAccounts[g.id]" type="checkbox" :value="a.id" />
                   <span><b>{{ a.name || `Account #${a.id}` }}</b><small>{{ platformLabel(a.platform || g.platform) }} · {{ a.type }} · #{{ a.id }}</small></span>
-                  <em :class="{ ok: a.status === 'active' && a.schedulable !== false }">{{ a.status === 'active' && a.schedulable !== false ? '可调度' : '不可调度' }}</em>
+                  <em :class="{ ok: a.status === 'active' && a.schedulable !== false }">{{ a.status === 'active' && a.schedulable !== false ? t('groupsAdmin.members.schedulable') : t('groupsAdmin.members.unschedulable') }}</em>
                 </label>
-                <p v-if="!eligibleAccounts(g).length" class="empty">当前没有同接口协议的上游账号。模型厂商与接口协议是两回事；如果 Claude 上游使用 OpenAI Compatible，请将分组协议也设为 OpenAI Compatible。</p>
+                <p v-if="!eligibleAccounts(g).length" class="empty">{{ t('groupsAdmin.members.empty') }}</p>
               </section>
 
               <section class="subpanel models-panel">
                 <header>
-                  <div><strong>模型白名单</strong><small>候选来自已绑定上游；最终由你选择哪些模型进入该分组</small></div>
+                  <div><strong>{{ t('groupsAdmin.whitelist.title') }}</strong><small>{{ t('groupsAdmin.whitelist.hint') }}</small></div>
                   <div class="model-header-actions">
-                    <button @click="refreshCandidates(g)">刷新候选</button>
-                    <button class="model-save" :disabled="busy === `models-${g.id}` || !(selectedModels[g.id]?.length)" @click="saveModelWhitelist(g)">{{ busy === `models-${g.id}` ? '保存中…' : '保存并发布' }}</button>
+                    <button @click="refreshCandidates(g)">{{ t('groupsAdmin.whitelist.refresh') }}</button>
+                    <button class="model-save" :disabled="busy === `models-${g.id}` || !(selectedModels[g.id]?.length)" @click="saveModelWhitelist(g)">{{ busy === `models-${g.id}` ? t('common.saving') : t('groupsAdmin.whitelist.save') }}</button>
                   </div>
                 </header>
-                <div class="model-summary"><b>{{ selectedModels[g.id]?.length || 0 }}</b><span>个已选择模型</span><em>候选 {{ candidateModels(g).length }} · {{ findCatalogChannel(g) ? '目录已同步' : '尚未发布' }}</em></div>
+                <div class="model-summary"><b>{{ selectedModels[g.id]?.length || 0 }}</b><span>{{ t('groupsAdmin.whitelist.selected') }}</span><em>{{ t('groupsAdmin.whitelist.summary', { count: candidateModels(g).length, state: findCatalogChannel(g) ? t('groupsAdmin.whitelist.synced') : t('groupsAdmin.whitelist.notPublished') }) }}</em></div>
 
                 <div class="model-toolbar">
-                  <input v-model="modelSearch[g.id]" type="search" placeholder="搜索模型 ID" />
-                  <div><button @click="selectVisibleModels(g)">全选{{ modelSearch[g.id] ? '结果' : '' }}</button><button @click="clearModelSelection(g)">清空</button></div>
+                  <input v-model="modelSearch[g.id]" type="search" :placeholder="t('groupsAdmin.whitelist.search')" />
+                  <div><button @click="selectVisibleModels(g)">{{ modelSearch[g.id] ? t('groupsAdmin.whitelist.selectResults') : t('groupsAdmin.whitelist.selectAll') }}</button><button @click="clearModelSelection(g)">{{ t('groupsAdmin.whitelist.clear') }}</button></div>
                 </div>
 
                 <div v-if="candidateModels(g).length" class="model-options">
@@ -426,38 +429,38 @@ onMounted(() => void loadAll())
                     <input type="checkbox" :checked="isModelSelected(g, model)" @change="toggleModel(g, model)" />
                     <code>{{ model }}</code>
                   </label>
-                  <p v-if="!visibleCandidateModels(g).length" class="model-empty">没有匹配“{{ modelSearch[g.id] }}”的候选模型。</p>
+                  <p v-if="!visibleCandidateModels(g).length" class="model-empty">{{ t('groupsAdmin.whitelist.noMatch', { query: modelSearch[g.id] }) }}</p>
                 </div>
-                <p v-else class="model-empty">还没有候选模型。可以先点击“同步模型候选”，或直接在下方手动添加 Model ID。</p>
+                <p v-else class="model-empty">{{ t('groupsAdmin.whitelist.none') }}</p>
 
                 <div class="manual-model-entry">
-                  <textarea v-model="manualModelInput[g.id]" rows="2" placeholder="手动 Model ID，支持换行、逗号或分号分隔&#10;例如 claude-sonnet-4-5, claude-haiku-4-5"></textarea>
-                  <button :disabled="!manualModelInput[g.id]?.trim()" @click="addManualModels(g)">添加并选中</button>
+                  <textarea v-model="manualModelInput[g.id]" rows="2" :placeholder="t('groupsAdmin.whitelist.manualPlaceholder')"></textarea>
+                  <button :disabled="!manualModelInput[g.id]?.trim()" @click="addManualModels(g)">{{ t('groupsAdmin.whitelist.add') }}</button>
                 </div>
-                <p class="model-hint">同步只负责发现候选，不会再自动把全部模型发布。勾选需要的模型后点击“保存并发布”；无法自动枚举模型的上游可直接手动填写 Model ID。</p>
+                <p class="model-hint">{{ t('groupsAdmin.whitelist.footnote') }}</p>
               </section>
             </div>
               </div>
             </div>
           </div>
         </article>
-        <div v-if="!visibleGroups.length && !loading" class="empty big">没有符合条件的分组。</div>
+        <div v-if="!visibleGroups.length && !loading" class="empty big">{{ t('groupsAdmin.empty') }}</div>
       </div>
     </section>
 
     <div v-if="showEditor" class="overlay" @click.self="showEditor = false">
       <form class="dialog" @submit.prevent="saveGroup">
-        <header><div><span>GROUP CONFIGURATION</span><h2>{{ editingId ? '编辑分组' : '新建分组' }}</h2></div><button type="button" @click="showEditor = false">×</button></header>
+        <header><div><span>GROUP CONFIGURATION</span><h2>{{ editingId ? t('groupsAdmin.editor.edit') : t('groupsAdmin.editor.create') }}</h2></div><button type="button" @click="showEditor = false">×</button></header>
         <div class="form-grid">
-          <label class="wide"><span>分组名称</span><input v-model="form.name" required placeholder="例如 swiftapi-default" /></label>
-          <label class="protocol-field"><span>上游接口协议</span><UiSelect v-model="form.platform" :options="[{ label: 'OpenAI Compatible', value: 'openai' }, { label: 'Anthropic', value: 'anthropic' }, { label: 'Gemini', value: 'gemini' }, { label: 'Antigravity', value: 'antigravity' }, { label: 'xAI / Grok', value: 'grok' }, { label: 'Composite', value: 'composite' }]" aria-label="上游接口协议" fluid /><small class="protocol-help">按实际 API 请求格式选择，与模型厂商无关。Claude / Gemini 模型也可以使用 OpenAI Compatible。</small></label>
-          <label v-if="editingId" class="display-icon-field"><span>展示图标</span><UiSelect v-model="form.display_icon" :options="displayIconOptions" aria-label="展示图标" fluid /><small class="display-icon-help">仅影响界面展示，不改变接口协议、账号匹配和调度行为。</small></label>
-          <label><span>计费模式</span><UiSelect v-model="form.subscription_type" :options="[{ label: '余额计费', value: 'standard' }, { label: '订阅计费', value: 'subscription' }]" aria-label="计费模式" fluid /></label>
-          <label><span>结算倍率</span><input v-model.number="form.rate_multiplier" type="number" min="0" step="0.01" /></label>
-          <label v-if="editingId"><span>状态</span><UiSelect v-model="form.status" :options="[{ label: '启用', value: 'active' }, { label: '停用', value: 'inactive' }]" aria-label="状态" fluid /></label>
-          <label class="wide"><span>说明</span><textarea v-model="form.description" rows="3" placeholder="说明此分组对应的上游与用途"></textarea></label>
+          <label class="wide"><span>{{ t('groupsAdmin.editor.name') }}</span><input v-model="form.name" required :placeholder="t('groupsAdmin.editor.namePlaceholder')" /></label>
+          <label class="protocol-field"><span>{{ t('groupsAdmin.editor.protocol') }}</span><UiSelect v-model="form.platform" :options="[{ label: 'OpenAI Compatible', value: 'openai' }, { label: 'Anthropic', value: 'anthropic' }, { label: 'Gemini', value: 'gemini' }, { label: 'Antigravity', value: 'antigravity' }, { label: 'xAI / Grok', value: 'grok' }, { label: 'Composite', value: 'composite' }]" :aria-label="t('groupsAdmin.editor.protocol')" fluid /><small class="protocol-help">{{ t('groupsAdmin.editor.protocolHelp') }}</small></label>
+          <label v-if="editingId" class="display-icon-field"><span>{{ t('groupsAdmin.editor.icon') }}</span><UiSelect v-model="form.display_icon" :options="displayIconOptions" :aria-label="t('groupsAdmin.editor.icon')" fluid /><small class="display-icon-help">{{ t('groupsAdmin.editor.iconHelp') }}</small></label>
+          <label><span>{{ t('groupsAdmin.editor.billing') }}</span><UiSelect v-model="form.subscription_type" :options="[{ label: t('groupsAdmin.editor.balance'), value: 'standard' }, { label: t('groupsAdmin.editor.subscription'), value: 'subscription' }]" :aria-label="t('groupsAdmin.editor.billing')" fluid /></label>
+          <label><span>{{ t('groupsAdmin.editor.rate') }}</span><input v-model.number="form.rate_multiplier" type="number" min="0" step="0.01" /></label>
+          <label v-if="editingId"><span>{{ t('common.status') }}</span><UiSelect v-model="form.status" :options="[{ label: t('common.enabled'), value: 'active' }, { label: t('common.disabled'), value: 'inactive' }]" :aria-label="t('common.status')" fluid /></label>
+          <label class="wide"><span>{{ t('groupsAdmin.editor.description') }}</span><textarea v-model="form.description" rows="3" :placeholder="t('groupsAdmin.editor.descriptionPlaceholder')"></textarea></label>
         </div>
-        <footer><button type="button" class="ghost" @click="showEditor = false">取消</button><button class="primary" :disabled="busy === 'group'">{{ busy === 'group' ? '保存中…' : '保存分组' }}</button></footer>
+        <footer><button type="button" class="ghost" @click="showEditor = false">{{ t('common.cancel') }}</button><button class="primary" :disabled="busy === 'group'">{{ busy === 'group' ? t('common.saving') : t('groupsAdmin.editor.save') }}</button></footer>
       </form>
     </div>
   </section>

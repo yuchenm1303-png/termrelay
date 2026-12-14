@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed, ref, watch } from 'vue'
 import { api, getErrorMessage, previewMode } from '../core/api'
+
+const { t } = useI18n()
 
 type UpstreamPlatform = 'openai' | 'anthropic' | 'gemini' | 'grok'
 type UpstreamPreset = 'custom' | 'cangyuan'
@@ -30,12 +33,12 @@ interface PlatformOption {
   previewModels: string[]
 }
 
-const platformOptions: PlatformOption[] = [
+const platformOptions = computed<PlatformOption[]>(() => [
   {
     value: 'openai',
     label: 'OpenAI',
     badge: 'OpenAI Compatible',
-    description: 'OpenAI Chat / Responses 兼容接口',
+    description: t('createAccount.desc.openai'),
     baseUrlPlaceholder: 'https://api.openai.com',
     keyPlaceholder: 'sk-••••••••••••••••',
     previewModels: ['gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.5'],
@@ -44,7 +47,7 @@ const platformOptions: PlatformOption[] = [
     value: 'anthropic',
     label: 'Anthropic',
     badge: 'Anthropic / Claude',
-    description: 'Anthropic Messages / Claude 接口',
+    description: t('createAccount.desc.anthropic'),
     baseUrlPlaceholder: 'https://api.anthropic.com',
     keyPlaceholder: 'sk-ant-••••••••••••',
     previewModels: ['claude-sonnet-4-5', 'claude-haiku-4-5'],
@@ -53,21 +56,21 @@ const platformOptions: PlatformOption[] = [
     value: 'gemini',
     label: 'Gemini',
     badge: 'Google Gemini',
-    description: 'Google Gemini 原生接口',
+    description: t('createAccount.desc.gemini'),
     baseUrlPlaceholder: 'https://generativelanguage.googleapis.com',
-    keyPlaceholder: '输入 Gemini API Key',
+    keyPlaceholder: t('createAccount.keyPlaceholder', { name: 'Gemini' }),
     previewModels: ['gemini-2.5-pro', 'gemini-2.5-flash'],
   },
   {
     value: 'grok',
     label: 'Grok',
     badge: 'xAI / Grok',
-    description: 'xAI Grok 接口',
+    description: t('createAccount.desc.grok'),
     baseUrlPlaceholder: 'https://api.x.ai',
-    keyPlaceholder: '输入 xAI API Key',
+    keyPlaceholder: t('createAccount.keyPlaceholder', { name: 'xAI' }),
     previewModels: ['grok-4', 'grok-3-mini'],
   },
-]
+])
 
 const props = defineProps<{ show: boolean }>()
 const emit = defineEmits<{
@@ -116,7 +119,7 @@ const filteredModels = computed(() => { const q = modelFilter.value.trim().toLow
 const modelsToPublish = computed(() => isCangyuan.value ? syncedModels.value.filter(m => selectedModels.value.includes(m)) : syncedModels.value)
 const tieredSelected = computed(() => modelsToPublish.value.filter(model => modelPricing.value[model]?.tiered).length)
 
-const selectedPlatform = computed(() => platformOptions.find((item) => item.value === platform.value) || platformOptions[0])
+const selectedPlatform = computed(() => platformOptions.value.find((item) => item.value === platform.value) || platformOptions.value[0])
 const canSync = computed(() => Boolean(baseUrl.value.trim() && apiKey.value.trim()) && !syncing.value)
 const canSave = computed(() => Boolean(name.value.trim() && baseUrl.value.trim() && apiKey.value.trim()) && !saving.value && (!isCangyuan.value || selectedModels.value.length > 0 || selectedMediaModels.value.length > 0))
 
@@ -246,7 +249,7 @@ function onPlatformChange() {
 function onPresetChange() {
   if (isCangyuan.value) {
     baseUrl.value = CANGYUAN_BASE_URL
-    if (!name.value.trim()) name.value = '沧元算力'
+    if (!name.value.trim()) name.value = t('createAccount.cangyuanName')
     // Remain out of live routing until an administrator has checked pricing and usage.
     groupIds.value = []
   } else if (baseUrl.value === CANGYUAN_BASE_URL) {
@@ -294,11 +297,11 @@ async function syncModels() {
   excludedModels.value = 0
   mediaModels.value = { image: [], video: [] }
   if (!validateBaseUrl(baseUrl.value)) {
-    error.value = '请输入有效的 Base URL，例如 https://api.example.com'
+    error.value = t('createAccount.errors.baseUrl')
     return
   }
   if (!apiKey.value.trim()) {
-    error.value = '请输入上游 API Key'
+    error.value = t('createAccount.errors.apiKey')
     return
   }
 
@@ -306,7 +309,7 @@ async function syncModels() {
   try {
     if (previewMode) {
       if (isCangyuan.value) {
-        error.value = '静态预览无法验证沧元 API Key；请在正式控制台同步真实模型。'
+        error.value = t('createAccount.errors.preview')
         return
       }
       syncedModels.value = [...selectedPlatform.value.previewModels]
@@ -328,8 +331,8 @@ async function syncModels() {
       video: Array.isArray(discoveredMedia?.video) ? discoveredMedia.video : [],
     } : { image: [], video: [] }
     if (!syncedModels.value.length && !mediaCount.value) error.value = isCangyuan.value
-      ? '这把密钥没有符合当前协议且已分类的对话、图片或视频模型。'
-      : '连接成功，但上游没有返回可用模型。'
+      ? t('createAccount.errors.noClassified')
+      : t('createAccount.errors.noModels')
   } catch (caught) {
     error.value = getErrorMessage(caught)
   } finally {
@@ -340,15 +343,15 @@ async function syncModels() {
 async function submit() {
   error.value = ''
   if (!name.value.trim()) {
-    error.value = '请输入账户名称'
+    error.value = t('createAccount.errors.name')
     return
   }
   if (!validateBaseUrl(baseUrl.value)) {
-    error.value = '请输入有效的 Base URL，例如 https://api.example.com'
+    error.value = t('createAccount.errors.baseUrl')
     return
   }
   if (!apiKey.value.trim()) {
-    error.value = '请输入上游 API Key'
+    error.value = t('createAccount.errors.apiKey')
     return
   }
 
@@ -363,7 +366,7 @@ async function submit() {
   // Media-only accounts are accepted but remain unschedulable until the
   // dedicated image/video gateway and verified pricing are fully enabled.
   if (isCangyuan.value && !modelsToPublish.value.length && !selectedMediaModels.value.length) {
-    error.value = '请选择至少一个已分类的对话、图片或视频模型。'
+    error.value = t('createAccount.errors.selectModel')
     return
   }
 
@@ -426,12 +429,12 @@ watch(
           <div>
             <span class="create-kicker">UPSTREAM CONNECTION</span>
             <div class="create-title-row">
-              <h2 id="upstream-create-title">新增上游账户</h2>
+              <h2 id="upstream-create-title">{{ t('createAccount.title') }}</h2>
               <span class="protocol-badge"><i></i> {{ selectedPlatform.badge }}</span>
             </div>
-            <p>接入 {{ selectedPlatform.description }}。凭据只提交到 TermRelay 服务端。</p>
+            <p>{{ t('createAccount.lead', { desc: selectedPlatform.description }) }}</p>
           </div>
-          <button class="dialog-close" type="button" aria-label="关闭" :disabled="saving" @click="close">
+          <button class="dialog-close" type="button" :aria-label="t('common.close')" :disabled="saving" @click="close">
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg>
           </button>
         </header>
@@ -440,32 +443,32 @@ watch(
           <section class="form-section connection-section">
             <div class="section-heading">
               <span>01</span>
-              <div><strong>连接信息</strong><small>协议、上游地址与认证凭据</small></div>
+              <div><strong>{{ t('createAccount.conn.title') }}</strong><small>{{ t('createAccount.conn.hint') }}</small></div>
             </div>
 
             <div class="form-grid">
               <label class="field field-wide">
-                <span>上游协议</span>
+                <span>{{ t('createAccount.conn.protocol') }}</span>
                 <select v-model="platform" class="protocol-select" :disabled="saving || syncing" @change="onPlatformChange">
                   <option v-for="option in platformOptions" :key="option.value" :value="option.value">
                     {{ option.label }} · {{ option.description }}
                   </option>
                 </select>
-                <small>协议会同时决定模型探测、可选分组和请求转发；账户创建后不可直接修改。</small>
+                <small>{{ t('createAccount.conn.protocolHelp') }}</small>
               </label>
 
               <label v-if="platform === 'openai'" class="field field-wide">
-                <span>上游供应商</span>
+                <span>{{ t('createAccount.conn.vendor') }}</span>
                 <select v-model="upstreamPreset" class="protocol-select" :disabled="saving || syncing" @change="onPresetChange">
-                  <option value="custom">自定义 OpenAI 兼容上游</option>
-                  <option value="cangyuan">沧元算力 · New API</option>
+                  <option value="custom">{{ t('createAccount.conn.custom') }}</option>
+                  <option value="cangyuan">{{ t('createAccount.conn.cangyuan') }}</option>
                 </select>
-                <small>沧元使用 OpenAI 兼容协议，仍归属 OpenAI 分组；选择后自动填写官方入口，不会创建新协议分组。</small>
+                <small>{{ t('createAccount.conn.cangyuanHelp') }}</small>
               </label>
 
               <label class="field field-wide">
-                <span>账户名称</span>
-                <input v-model="name" type="text" maxlength="80" :placeholder="`例如 ${selectedPlatform.label} Primary`" autocomplete="off" />
+                <span>{{ t('createAccount.conn.name') }}</span>
+                <input v-model="name" type="text" maxlength="80" :placeholder="t('createAccount.conn.namePlaceholder', { name: selectedPlatform.label })" autocomplete="off" />
               </label>
 
               <label class="field field-wide">
@@ -474,7 +477,7 @@ watch(
                   <b>URL</b>
                   <input v-model="baseUrl" type="url" :placeholder="selectedPlatform.baseUrlPlaceholder" autocomplete="off" @input="invalidateModelDiscovery" />
                 </div>
-                <small>填写服务根地址；TermRelay 会按 {{ selectedPlatform.label }} 协议建立上游连接。{{ isCangyuan ? '这里预填沧元主站入口。' : '' }}</small>
+                <small>{{ t('createAccount.conn.baseUrlHelp', { name: selectedPlatform.label }) }}{{ isCangyuan ? t('createAccount.conn.cangyuanPrefilled') : '' }}</small>
               </label>
 
               <label class="field field-wide">
@@ -482,7 +485,7 @@ watch(
                 <div class="secret-input">
                   <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="10" r="3" /><path d="m9.7 8.3 6-6M13 5l2 2" /></svg>
                   <input v-model="apiKey" :type="showApiKey ? 'text' : 'password'" :placeholder="selectedPlatform.keyPlaceholder" autocomplete="off" @input="invalidateModelDiscovery" />
-                  <button type="button" @click="showApiKey = !showApiKey">{{ showApiKey ? '隐藏' : '显示' }}</button>
+                  <button type="button" @click="showApiKey = !showApiKey">{{ showApiKey ? t('createAccount.hide') : t('createAccount.show') }}</button>
                 </div>
               </label>
             </div>
@@ -493,61 +496,61 @@ watch(
                   <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5h12M4 10h12M4 14.5h7" /></svg>
                 </span>
                 <div>
-                  <strong>{{ (syncedModels.length || mediaCount) ? `已发现 ${syncedModels.length + mediaCount} 个候选模型` : '检测上游模型' }}</strong>
-                  <small>{{ (syncedModels.length || mediaCount) ? (isCangyuan ? '已按官方价格类型区分对话、图片和视频；媒体账号需绑定测试分组、启用调度并配置审核售价后才可收费。' : '模型目录已验证，创建后保持原始模型 ID 透传。') : `建议创建前先检测 ${selectedPlatform.label} 上游模型，确认凭据和地址可用。` }}</small>
+                  <strong>{{ (syncedModels.length || mediaCount) ? t('createAccount.sync.found', { count: syncedModels.length + mediaCount }) : t('createAccount.sync.detect') }}</strong>
+                  <small>{{ (syncedModels.length || mediaCount) ? (isCangyuan ? t('createAccount.sync.cangyuanHint') : t('createAccount.sync.verified')) : t('createAccount.sync.suggest', { name: selectedPlatform.label }) }}</small>
                 </div>
               </div>
               <button type="button" :disabled="!canSync" @click="syncModels">
                 <svg :class="{ spinning: syncing }" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 6.1A7 7 0 1 0 17 12" /><path d="M16.3 2.9v3.6h-3.6" /></svg>
-                {{ syncing ? '检测中' : (syncedModels.length || mediaCount) ? '重新检测' : '同步模型' }}
+                {{ syncing ? t('createAccount.sync.checking') : (syncedModels.length || mediaCount) ? t('createAccount.sync.recheck') : t('createAccount.sync.syncModels') }}
               </button>
             </div>
 
             <div v-if="isCangyuan && syncedModels.length" class="cangyuan-model-select">
               <div class="cangyuan-warning">
-                <strong>选择对话模型 · {{ selectedModels.length }} / {{ syncedModels.length }}</strong>
-                <small>已按这把 API Key 的模型目录和沧元官方价格表交叉筛选；排除了 {{ excludedModels }} 个图片、视频、按次计费或未分类模型。分档报价仍须单独验价，不会自动转成本站销售价格。</small>
+                <strong>{{ t('createAccount.chat.title', { selected: selectedModels.length, total: syncedModels.length }) }}</strong>
+                <small>{{ t('createAccount.chat.hint', { excluded: excludedModels }) }}</small>
               </div>
-              <input v-model="modelFilter" type="search" placeholder="搜索上游模型 ID" autocomplete="off" aria-label="搜索上游模型" />
+              <input v-model="modelFilter" type="search" :placeholder="t('createAccount.chat.search')" autocomplete="off" :aria-label="t('createAccount.chat.searchLabel')" />
               <div class="cangyuan-model-list">
                 <label v-for="model in filteredModels" :key="model" class="cangyuan-model">
                   <input type="checkbox" :checked="selectedModels.includes(model)" @change="toggleModel(model)" />
                   <code>{{ model }}</code>
-                  <small v-if="modelPricing[model]?.tiered" class="cangyuan-pricing-tier">分档计费</small>
-                  <small v-else class="cangyuan-pricing-standard">按量计费</small>
+                  <small v-if="modelPricing[model]?.tiered" class="cangyuan-pricing-tier">{{ t('createAccount.tiered') }}</small>
+                  <small v-else class="cangyuan-pricing-standard">{{ t('createAccount.metered') }}</small>
                 </label>
-                <p v-if="!filteredModels.length" class="cangyuan-no-model">没有匹配的模型</p>
+                <p v-if="!filteredModels.length" class="cangyuan-no-model">{{ t('createAccount.noMatch') }}</p>
               </div>
-              <small>每次最多显示 60 个搜索结果。已选中 {{ tieredSelected }} 个分档价格模型，需先校验各档成本和用户售价。创建后默认暂停调度，不会自动上架。</small>
+              <small>{{ t('createAccount.chat.footnote', { tiered: tieredSelected }) }}</small>
             </div>
 
             <div v-if="isCangyuan && mediaCount" class="cangyuan-media-preview">
               <div class="cangyuan-media-heading">
-                <strong>图片与视频 · 已选 {{ selectedMediaModels.length }} / {{ mediaCount }}</strong>
-                <small>可单独创建图片/视频上游测试账号，默认暂停调度，未配置售价前不会提供生成或收费。选择媒体模型时会取消对话模型的选择。</small>
+                <strong>{{ t('createAccount.media.title', { selected: selectedMediaModels.length, total: mediaCount }) }}</strong>
+                <small>{{ t('createAccount.media.hint') }}</small>
               </div>
-              <input v-model="mediaModelFilter" class="cangyuan-media-search" type="search" placeholder="搜索所有图片 / 视频模型 ID" autocomplete="off" aria-label="搜索沧元媒体模型" />
+              <input v-model="mediaModelFilter" class="cangyuan-media-search" type="search" :placeholder="t('createAccount.media.search')" autocomplete="off" :aria-label="t('createAccount.media.searchLabel')" />
               <div class="cangyuan-media-groups">
                 <div class="cangyuan-media-group">
-                  <strong>图像生成 / 编辑 <span>{{ mediaModels.image.length }}</span></strong>
+                  <strong>{{ t('createAccount.media.images') }} <span>{{ mediaModels.image.length }}</span></strong>
                   <label v-for="item in filteredMediaImages" :key="item.id" class="cangyuan-media-choice">
                     <input type="checkbox" :checked="selectedMediaModels.includes(item.id)" @change="toggleMediaModel(item.id)" />
                     <code>{{ item.id }}</code>
-                    <span>{{ item.tiered ? '分档' : '按次' }}</span>
+                    <span>{{ item.tiered ? t('createAccount.media.tier') : t('createAccount.media.perCall') }}</span>
                   </label>
-                  <small v-if="!filteredMediaImages.length">没有匹配的图片模型</small>
+                  <small v-if="!filteredMediaImages.length">{{ t('createAccount.media.noImages') }}</small>
                 </div>
                 <div class="cangyuan-media-group">
-                  <strong>视频生成 <span>{{ mediaModels.video.length }}</span></strong>
+                  <strong>{{ t('createAccount.media.videos') }} <span>{{ mediaModels.video.length }}</span></strong>
                   <label v-for="item in filteredMediaVideos" :key="item.id" class="cangyuan-media-choice">
                     <input type="checkbox" :checked="selectedMediaModels.includes(item.id)" @change="toggleMediaModel(item.id)" />
                     <code>{{ item.id }}</code>
-                    <span>{{ item.tiered ? '分档' : '按次' }}</span>
+                    <span>{{ item.tiered ? t('createAccount.media.tier') : t('createAccount.media.perCall') }}</span>
                   </label>
-                  <small v-if="!filteredMediaVideos.length">没有匹配的视频模型</small>
+                  <small v-if="!filteredMediaVideos.length">{{ t('createAccount.media.noVideos') }}</small>
                 </div>
               </div>
-              <small>显示匹配的图片 {{ filteredMediaImages.length }} 个、视频 {{ filteredMediaVideos.length }} 个；搜索不影响已选 {{ selectedMediaModels.length }} 个模型。账号保存后仍暂停调度，未核价前不会上架。</small>
+              <small>{{ t('createAccount.media.footnote', { images: filteredMediaImages.length, videos: filteredMediaVideos.length, selected: selectedMediaModels.length }) }}</small>
             </div>
 
             <div v-if="syncedModels.length && !isCangyuan" class="model-preview">
@@ -559,24 +562,24 @@ watch(
           <section class="form-section scheduling-section">
             <div class="section-heading">
               <span>02</span>
-              <div><strong>调度设置</strong><small>控制并发、优先级与结算倍率</small></div>
+              <div><strong>{{ t('createAccount.sched.title') }}</strong><small>{{ t('createAccount.sched.hint') }}</small></div>
             </div>
 
             <div class="schedule-grid">
               <label class="field">
-                <span>最大并发</span>
+                <span>{{ t('createAccount.sched.concurrency') }}</span>
                 <input v-model.number="concurrency" type="number" min="1" max="10000" />
-                <small>该账户允许的并发请求数。</small>
+                <small>{{ t('createAccount.sched.concurrencyHelp') }}</small>
               </label>
               <label class="field">
-                <span>优先级</span>
+                <span>{{ t('createAccount.sched.priority') }}</span>
                 <input v-model.number="priority" type="number" min="0" max="9999" />
-                <small>数值越小，调度优先级越高。</small>
+                <small>{{ t('createAccount.sched.priorityHelp') }}</small>
               </label>
               <label class="field">
-                <span>倍率</span>
+                <span>{{ t('createAccount.sched.rate') }}</span>
                 <div class="number-suffix"><input v-model.number="rateMultiplier" type="number" min="0" step="0.01" /><b>×</b></div>
-                <small>仅作为账户结算倍率，不等于销售价格。</small>
+                <small>{{ t('createAccount.sched.rateHelp') }}</small>
               </label>
             </div>
           </section>
@@ -584,10 +587,10 @@ watch(
           <section class="form-section group-section">
             <div class="section-heading">
               <span>03</span>
-              <div><strong>调度分组</strong><small>{{ isCangyuan ? '默认不绑定分组；核对接口与售价后再开放' : `选择允许该账户参与调度的 ${selectedPlatform.label} 分组` }}</small></div>
+              <div><strong>{{ t('createAccount.groups.title') }}</strong><small>{{ isCangyuan ? t('createAccount.groups.cangyuanHint') : t('createAccount.groups.hint', { name: selectedPlatform.label }) }}</small></div>
             </div>
 
-            <p v-if="isCangyuan" class="group-empty">沧元账号创建时不会绑定任何生产分组。完成价格校验、失败扣费测试后，在编辑账号中手动绑定。</p>
+            <p v-if="isCangyuan" class="group-empty">{{ t('createAccount.groups.cangyuanEmpty') }}</p>
             <div v-else-if="groupsLoading" class="groups-loading"><i></i><i></i><i></i></div>
             <div v-else-if="groups.length" class="group-options">
               <button
@@ -603,12 +606,12 @@ watch(
                 <span><strong>{{ group.name || `Group #${group.id}` }}</strong><small>#{{ group.id }} · {{ group.platform || platform }}</small></span>
               </button>
             </div>
-            <p v-else class="group-empty">未找到 {{ selectedPlatform.label }} 分组。账户仍可创建，之后可在分组配置中绑定。</p>
+            <p v-else class="group-empty">{{ t('createAccount.groups.empty', { name: selectedPlatform.label }) }}</p>
           </section>
 
           <label class="field notes-field">
-            <span>备注 <small>可选</small></span>
-            <textarea v-model="notes" rows="2" maxlength="300" :placeholder="`例如：${selectedPlatform.label} 上游 · 主线路`"></textarea>
+            <span>{{ t('createAccount.notes') }} <small>{{ t('createAccount.optional') }}</small></span>
+            <textarea v-model="notes" rows="2" maxlength="300" :placeholder="t('createAccount.notesPlaceholder', { name: selectedPlatform.label })"></textarea>
           </label>
 
           <p v-if="error" class="create-error">
@@ -620,14 +623,14 @@ watch(
         <footer class="create-dialog-foot">
           <div class="security-note">
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 16 5v4.5c0 4-2.4 6.5-6 8-3.6-1.5-6-4-6-8V5l6-2.5Z" /><path d="m7.5 10 1.6 1.6 3.5-3.6" /></svg>
-            <span>API Key 不会写入前端配置或 GitHub。</span>
+            <span>{{ t('createAccount.footer') }}</span>
           </div>
           <div>
-            <button class="cancel-button" type="button" :disabled="saving" @click="close">取消</button>
+            <button class="cancel-button" type="button" :disabled="saving" @click="close">{{ t('common.cancel') }}</button>
             <button class="save-button" type="button" :disabled="!canSave" @click="submit">
               <svg v-if="!saving" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
               <svg v-else class="spinning" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 6.1A7 7 0 1 0 17 12" /><path d="M16.3 2.9v3.6h-3.6" /></svg>
-              {{ saving ? '创建中' : '创建账户' }}
+              {{ saving ? t('createAccount.creating') : t('createAccount.create') }}
             </button>
           </div>
         </footer>

@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import UiSelect from '../components/ui/UiSelect.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { api, getErrorMessage, previewMode } from '../core/api'
 import CreateUpstreamAccountModal from '../components/CreateUpstreamAccountModal.vue'
 import CangyuanMediaPricesModal from '../components/CangyuanMediaPricesModal.vue'
 import EditUpstreamAccountModal from '../components/EditUpstreamAccountModal.vue'
+
+const { t, locale } = useI18n()
 
 interface UpstreamAccount {
   id: number
@@ -64,12 +67,12 @@ const batchBusy = ref('')
 let searchTimer: ReturnType<typeof setTimeout> | undefined
 
 const previewAccounts: UpstreamAccount[] = [
-  { id: 12, name: 'OpenAI Primary', platform: 'openai', type: 'oauth', status: 'active', schedulable: true, current_concurrency: 7, concurrency: 20, load_factor: 20, priority: 10, rate_multiplier: 1, group_ids: [1, 3], last_used_at: '2026-09-07T01:56:00Z', credentials_status: 'valid', notes: '主调度池 · Responses / Chat Completions' },
-  { id: 18, name: 'OpenAI Reserve', platform: 'openai', type: 'oauth', status: 'active', schedulable: true, current_concurrency: 2, concurrency: 12, load_factor: 12, priority: 20, rate_multiplier: 1, group_ids: [1], last_used_at: '2026-09-07T01:48:00Z', credentials_status: 'valid', notes: '高峰期备用池' },
+  { id: 12, name: 'OpenAI Primary', platform: 'openai', type: 'oauth', status: 'active', schedulable: true, current_concurrency: 7, concurrency: 20, load_factor: 20, priority: 10, rate_multiplier: 1, group_ids: [1, 3], last_used_at: '2026-09-07T01:56:00Z', credentials_status: 'valid', notes: 'Primary pool · Responses / Chat Completions' },
+  { id: 18, name: 'OpenAI Reserve', platform: 'openai', type: 'oauth', status: 'active', schedulable: true, current_concurrency: 2, concurrency: 12, load_factor: 12, priority: 20, rate_multiplier: 1, group_ids: [1], last_used_at: '2026-09-07T01:48:00Z', credentials_status: 'valid', notes: 'Peak-hour backup pool' },
   { id: 21, name: 'Claude Sonnet Pool', platform: 'anthropic', type: 'setup-token', status: 'active', schedulable: true, current_concurrency: 4, concurrency: 10, load_factor: 10, priority: 15, rate_multiplier: 1, group_ids: [2], last_used_at: '2026-09-07T01:51:00Z', credentials_status: 'valid', notes: 'Claude Code / Messages' },
   { id: 25, name: 'Gemini Flash', platform: 'gemini', type: 'oauth', status: 'active', schedulable: true, current_concurrency: 1, concurrency: 8, load_factor: 8, priority: 30, rate_multiplier: 0.9, group_ids: [4], last_used_at: '2026-09-07T01:32:00Z', credentials_status: 'valid' },
-  { id: 27, name: 'Grok Direct', platform: 'grok', type: 'apikey', status: 'inactive', schedulable: false, current_concurrency: 0, concurrency: 6, load_factor: 6, priority: 50, rate_multiplier: 1.05, group_ids: [], last_used_at: '2026-09-06T23:16:00Z', credentials_status: 'valid', notes: '手动暂停' },
-  { id: 31, name: 'OpenAI Canary', platform: 'openai', type: 'oauth', status: 'error', schedulable: false, current_concurrency: 0, concurrency: 4, load_factor: 4, priority: 90, rate_multiplier: 1, group_ids: [3], last_used_at: '2026-09-06T20:08:00Z', credentials_status: 'expired', error_message: 'OAuth credential refresh required', notes: '仅用于小流量验证' },
+  { id: 27, name: 'Grok Direct', platform: 'grok', type: 'apikey', status: 'inactive', schedulable: false, current_concurrency: 0, concurrency: 6, load_factor: 6, priority: 50, rate_multiplier: 1.05, group_ids: [], last_used_at: '2026-09-06T23:16:00Z', credentials_status: 'valid', notes: 'Paused manually' },
+  { id: 31, name: 'OpenAI Canary', platform: 'openai', type: 'oauth', status: 'error', schedulable: false, current_concurrency: 0, concurrency: 4, load_factor: 4, priority: 90, rate_multiplier: 1, group_ids: [3], last_used_at: '2026-09-06T20:08:00Z', credentials_status: 'expired', error_message: 'OAuth credential refresh required', notes: 'Low-traffic validation only' },
 ]
 
 const platformOptions = computed(() => {
@@ -141,21 +144,21 @@ function accountTypeLabel(value?: string) {
 function healthLabel(item: UpstreamAccount) {
   const kind = errorKind(item)
   if (kind) return kind
-  if (item.status === 'error') return '异常'
-  if (item.status === 'inactive' || item.status === 'disabled') return '已停用'
-  if (item.schedulable === false) return '暂停调度'
-  return '可调度'
+  if (item.status === 'error') return t('accountsAdmin.state.error')
+  if (item.status === 'inactive' || item.status === 'disabled') return t('accountsAdmin.state.disabled')
+  if (item.schedulable === false) return t('accountsAdmin.state.paused')
+  return t('accountsAdmin.state.schedulable')
 }
 
 function healthHint(item: UpstreamAccount) {
   const test = testState.value[item.id]
-  if (test?.state === 'running') return '连接测试中'
+  if (test?.state === 'running') return t('accountsAdmin.health.testing')
   if (test?.state === 'success') return test.message
-  if (test?.state === 'error') return '最近测试失败'
-  if (item.status === 'error') return '需要处理'
-  if (item.status === 'inactive' || item.status === 'disabled') return '手动停用'
-  if (item.schedulable === false) return '调度关闭'
-  return '运行正常'
+  if (test?.state === 'error') return t('accountsAdmin.health.testFailed')
+  if (item.status === 'error') return t('accountsAdmin.health.needsAction')
+  if (item.status === 'inactive' || item.status === 'disabled') return t('accountsAdmin.health.manual')
+  if (item.schedulable === false) return t('accountsAdmin.health.off')
+  return t('accountsAdmin.health.ok')
 }
 
 function healthClass(item: UpstreamAccount) {
@@ -183,28 +186,28 @@ function modelCount(item: UpstreamAccount) {
 
 function modelSummary(item: UpstreamAccount) {
   const count = modelCount(item)
-  if (!count) return '未同步'
-  return `${count} 个模型`
+  if (!count) return t('accountsAdmin.models.unsynced')
+  return t('accountsAdmin.models.count', { count })
 }
 
 function credentialsLabel(item: UpstreamAccount) {
   const status = item.credentials_status
   if (typeof status === 'string') return status
   if (status && typeof status === 'object') {
-    if (status.has_api_key) return 'API Key 已配置'
-    if (status.has_access_token || status.has_refresh_token) return 'OAuth 凭据已配置'
+    if (status.has_api_key) return t('accountsAdmin.cred.apiKey')
+    if (status.has_access_token || status.has_refresh_token) return t('accountsAdmin.cred.oauth')
     const present = Object.entries(status).filter(([, value]) => value).map(([key]) => key.replace(/^has_/, ''))
-    if (present.length) return `${present.join(' / ')} 已配置`
+    if (present.length) return t('accountsAdmin.cred.fields', { fields: present.join(' / ') })
   }
-  return item.type === 'apikey' ? 'API Key 状态未知' : '已配置'
+  return item.type === 'apikey' ? t('accountsAdmin.cred.unknown') : t('accountsAdmin.configured')
 }
 
 function errorKind(item: UpstreamAccount) {
   const message = String(item.error_message || '').toLowerCase()
-  if (/invalid token|invalid api|unauthorized|401/.test(message)) return '认证失败'
-  if (/insufficient.*balance|balance|quota/.test(message)) return '余额不足'
-  if (/model_not_found|model.*not found|no available channel/.test(message)) return '模型不可用'
-  return item.error_message ? '调用异常' : ''
+  if (/invalid token|invalid api|unauthorized|401/.test(message)) return t('accountsAdmin.errorKind.auth')
+  if (/insufficient.*balance|balance|quota/.test(message)) return t('accountsAdmin.errorKind.balance')
+  if (/model_not_found|model.*not found|no available channel/.test(message)) return t('accountsAdmin.errorKind.model')
+  return item.error_message ? t('accountsAdmin.errorKind.other') : ''
 }
 
 function togglePageSelection() {
@@ -250,7 +253,7 @@ async function setAccountEnabled(item: UpstreamAccount, enabled: boolean) {
   if (enabled && errorKind(item)) {
     await testAccount(item)
     if (testState.value[item.id]?.state !== 'success') {
-      error.value = `「${item.name || item.id}」连接测试未通过，已保持暂停调度`
+      error.value = t('accountsAdmin.testFailedPaused', { name: item.name || item.id })
       return
     }
   }
@@ -302,10 +305,10 @@ async function syncModels(item: UpstreamAccount) {
 
 async function testAccount(item: UpstreamAccount) {
   if (previewMode) {
-    testState.value = { ...testState.value, [item.id]: { state: 'success', message: '测试通过' } }
+    testState.value = { ...testState.value, [item.id]: { state: 'success', message: t('accountsAdmin.test.passed') } }
     return
   }
-  testState.value = { ...testState.value, [item.id]: { state: 'running', message: '测试中…' } }
+  testState.value = { ...testState.value, [item.id]: { state: 'running', message: t('accountsAdmin.test.running') } }
   busyAccountId.value = item.id
   error.value = ''
   try {
@@ -314,9 +317,9 @@ async function testAccount(item: UpstreamAccount) {
     const errorMatch = raw.match(/"type"\s*:\s*"error"[\s\S]*?"error"\s*:\s*"([^"]+)"/)
     if (errorMatch?.[1]) throw new Error(errorMatch[1])
     if (!raw.includes('"type":"test_complete"') && !raw.includes('"success":true')) {
-      throw new Error('测试未返回完成状态')
+      throw new Error(t('accountsAdmin.test.incomplete'))
     }
-    testState.value = { ...testState.value, [item.id]: { state: 'success', message: '刚刚测试通过' } }
+    testState.value = { ...testState.value, [item.id]: { state: 'success', message: t('accountsAdmin.test.justPassed') } }
     await loadAccounts()
   } catch (caught) {
     const message = getErrorMessage(caught)
@@ -356,10 +359,10 @@ function loadPercent(item: UpstreamAccount) {
 }
 
 function formatTime(value?: string | null) {
-  if (!value) return '从未使用'
+  if (!value) return t('accountsAdmin.neverUsed')
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return String(value)
-  return new Intl.DateTimeFormat('zh-CN', {
+  return new Intl.DateTimeFormat(locale.value, {
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
@@ -369,10 +372,10 @@ function formatTime(value?: string | null) {
 }
 
 function formatExpiry(value?: number | null) {
-  if (!value) return '未设置'
+  if (!value) return t('accountsAdmin.notSet')
   const date = new Date(value * 1000)
-  if (Number.isNaN(date.getTime())) return '未设置'
-  return new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(date)
+  if (Number.isNaN(date.getTime())) return t('accountsAdmin.notSet')
+  return new Intl.DateTimeFormat(locale.value, { year: 'numeric', month: '2-digit', day: '2-digit' }).format(date)
 }
 
 function toggleExpanded(id: number) {
@@ -464,45 +467,45 @@ onMounted(() => {
   <section class="admin-accounts-page">
     <header class="accounts-heading">
       <div class="accounts-heading-copy">
-        <span class="accounts-kicker">账户基础设施</span>
+        <span class="accounts-kicker">{{ t('accountsAdmin.kicker') }}</span>
         <div class="accounts-title-line">
-          <h1>上游账户</h1>
+          <h1>{{ t('accountsAdmin.title') }}</h1>
           <span class="fleet-state" :class="{ attention: issueCount > 0 }">
             <i></i>
-            {{ issueCount ? `${issueCount} 个需关注` : '运行正常' }}
+            {{ issueCount ? t('accountsAdmin.issues', { count: issueCount }) : t('accountsAdmin.health.ok') }}
           </span>
         </div>
-        <p>管理接入账号、调度状态与实时负载。</p>
+        <p>{{ t('accountsAdmin.lead') }}</p>
       </div>
       <div class="accounts-heading-actions">
-        <button class="refresh-button" type="button" @click="showCangyuanPrices = true">沧元媒体定价</button>
+        <button class="refresh-button" type="button" @click="showCangyuanPrices = true">{{ t('accountsAdmin.mediaPricing') }}</button>
         <button class="create-account-button" type="button" @click="showCreate = true">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
-          新增上游
+          {{ t('accountsAdmin.add') }}
         </button>
         <button class="refresh-button" type="button" :disabled="loading" @click="loadAccounts">
           <svg :class="{ spinning: loading }" viewBox="0 0 20 20" aria-hidden="true">
             <path d="M16.2 6.1A7 7 0 1 0 17 12" />
             <path d="M16.3 2.9v3.6h-3.6" />
           </svg>
-          {{ loading ? '刷新中' : '刷新数据' }}
+          {{ loading ? t('common.refreshing') : t('accountsAdmin.refreshData') }}
         </button>
       </div>
     </header>
 
-    <section class="fleet-overview" aria-label="账户概览">
+    <section class="fleet-overview" :aria-label="t('accountsAdmin.overview')">
       <article class="fleet-primary">
-        <span class="metric-label">账户总数</span>
+        <span class="metric-label">{{ t('accountsAdmin.stats.total') }}</span>
         <div class="fleet-primary-value">
           <strong>{{ total.toLocaleString() }}</strong>
-          <span>个</span>
+          <span>{{ t('accountsAdmin.stats.unit') }}</span>
         </div>
-        <small>{{ hasFilters ? '当前筛选结果' : '已接入上游账户' }}</small>
+        <small>{{ hasFilters ? t('accountsAdmin.stats.filtered') : t('accountsAdmin.stats.connected') }}</small>
       </article>
 
       <article class="fleet-metric health-metric">
         <div class="fleet-metric-head">
-          <span>当前页可调度</span>
+          <span>{{ t('accountsAdmin.stats.schedulable') }}</span>
           <b>{{ healthPercent }}%</b>
         </div>
         <strong>{{ schedulableCount }}<small>/ {{ accounts.length || 0 }}</small></strong>
@@ -511,7 +514,7 @@ onMounted(() => {
 
       <article class="fleet-metric">
         <div class="fleet-metric-head">
-          <span>实时并发</span>
+          <span>{{ t('accountsAdmin.stats.concurrency') }}</span>
           <b>{{ concurrencyPercent }}%</b>
         </div>
         <strong>{{ currentConcurrency }}<small>/ {{ maxConcurrency || '—' }}</small></strong>
@@ -519,9 +522,9 @@ onMounted(() => {
       </article>
 
       <article class="fleet-metric provider-metric">
-        <span>上游平台</span>
+        <span>{{ t('accountsAdmin.stats.platforms') }}</span>
         <strong>{{ providerCount }}</strong>
-        <small>{{ issueCount ? `${issueCount} 个账户需关注` : '当前页状态稳定' }}</small>
+        <small>{{ issueCount ? t('accountsAdmin.stats.issues', { count: issueCount }) : t('accountsAdmin.stats.stable') }}</small>
       </article>
     </section>
 
@@ -529,29 +532,29 @@ onMounted(() => {
       <header class="accounts-toolbar">
         <div class="toolbar-title">
           <div>
-            <strong>账户池</strong>
-            <span>{{ total }} 个账户</span>
+            <strong>{{ t('accountsAdmin.pool.title') }}</strong>
+            <span>{{ t('accountsAdmin.pool.count', { count: total }) }}</span>
           </div>
-          <small>按名称排序</small>
+          <small>{{ t('accountsAdmin.pool.sorted') }}</small>
         </div>
 
         <div class="toolbar-controls">
           <label class="search-control">
             <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
-            <input v-model="search" type="search" placeholder="搜索名称、平台或 ID" aria-label="搜索上游账户" />
+            <input v-model="search" type="search" :placeholder="t('accountsAdmin.filters.search')" :aria-label="t('accountsAdmin.filters.searchLabel')" />
           </label>
 
           <UiSelect
             v-model="platform"
-            :options="[{ label: '全部平台', value: '' }, ...platformOptions.map((item) => ({ label: platformLabel(item), value: item }))]"
-            aria-label="筛选平台"
+            :options="[{ label: t('accountsAdmin.filters.allPlatforms'), value: '' }, ...platformOptions.map((item) => ({ label: platformLabel(item), value: item }))]"
+            :aria-label="t('accountsAdmin.filters.platform')"
             min-width="138px"
           />
 
           <UiSelect
             v-model="accountType"
             :options="[
-              { label: '全部类型', value: '' },
+              { label: t('accountsAdmin.filters.allTypes'), value: '' },
               { label: 'OAuth', value: 'oauth' },
               { label: 'Setup Token', value: 'setup-token' },
               { label: 'API Key', value: 'apikey' },
@@ -559,23 +562,23 @@ onMounted(() => {
               { label: 'Bedrock', value: 'bedrock' },
               { label: 'Service Account', value: 'service_account' },
             ]"
-            aria-label="筛选账户类型"
+            :aria-label="t('accountsAdmin.filters.type')"
             min-width="142px"
           />
 
           <UiSelect
             v-model="status"
             :options="[
-              { label: '全部状态', value: '' },
+              { label: t('accountsAdmin.filters.allStatuses'), value: '' },
               { label: 'Active', value: 'active' },
               { label: 'Inactive', value: 'inactive' },
               { label: 'Error', value: 'error' },
             ]"
-            aria-label="筛选状态"
+            :aria-label="t('accountsAdmin.filters.status')"
             min-width="132px"
           />
 
-          <button v-if="hasFilters" class="clear-button" type="button" @click="resetFilters">清除筛选</button>
+          <button v-if="hasFilters" class="clear-button" type="button" @click="resetFilters">{{ t('accountsAdmin.filters.clear') }}</button>
         </div>
       </header>
 
@@ -584,40 +587,40 @@ onMounted(() => {
       <div v-if="selectedCount" class="batch-toolbar">
         <div>
           <span class="batch-count">{{ selectedCount }}</span>
-          <strong>个账户已选择</strong>
-          <small>可直接批量调整调度状态或执行连接测试</small>
+          <strong>{{ t('accountsAdmin.batch.selected') }}</strong>
+          <small>{{ t('accountsAdmin.batch.hint') }}</small>
         </div>
         <div class="batch-actions">
           <button type="button" :disabled="Boolean(batchBusy)" @click="batchSetSchedulable(true)">
-            {{ batchBusy === 'enable' ? '启用中…' : '批量启用' }}
+            {{ batchBusy === 'enable' ? t('accountsAdmin.batch.enabling') : t('accountsAdmin.batch.enable') }}
           </button>
           <button type="button" :disabled="Boolean(batchBusy)" @click="batchSetSchedulable(false)">
-            {{ batchBusy === 'disable' ? '暂停中…' : '批量暂停' }}
+            {{ batchBusy === 'disable' ? t('accountsAdmin.batch.pausing') : t('accountsAdmin.batch.pause') }}
           </button>
           <button type="button" :disabled="Boolean(batchBusy)" @click="batchTest">
-            {{ batchBusy === 'test' ? '测试中…' : '批量测试' }}
+            {{ batchBusy === 'test' ? t('accountsAdmin.test.running') : t('accountsAdmin.batch.test') }}
           </button>
-          <button class="batch-clear" type="button" @click="selectedIds = []">取消选择</button>
+          <button class="batch-clear" type="button" @click="selectedIds = []">{{ t('accountsAdmin.batch.clear') }}</button>
         </div>
       </div>
 
       <div class="upstream-table" :class="{ loading }">
         <div class="upstream-table-head">
-          <button class="selection-toggle" type="button" :class="{ selected: allPageSelected }" aria-label="选择当前页" @click="togglePageSelection">
+          <button class="selection-toggle" type="button" :class="{ selected: allPageSelected }" :aria-label="t('accountsAdmin.selectPage')" @click="togglePageSelection">
             <span></span>
           </button>
-          <span>账户</span>
-          <span>状态</span>
-          <span>模型</span>
-          <span>负载</span>
-          <span>分组</span>
-          <span>最近使用</span>
-          <span class="actions-head">快捷操作</span>
+          <span>{{ t('accountsAdmin.columns.account') }}</span>
+          <span>{{ t('common.status') }}</span>
+          <span>{{ t('accountsAdmin.columns.models') }}</span>
+          <span>{{ t('accountsAdmin.columns.load') }}</span>
+          <span>{{ t('accountsAdmin.columns.groups') }}</span>
+          <span>{{ t('accountsAdmin.columns.lastUsed') }}</span>
+          <span class="actions-head">{{ t('accountsAdmin.columns.actions') }}</span>
         </div>
 
         <template v-for="item in accounts" :key="item.id">
           <div class="upstream-row" :class="{ expanded: expandedAccountId === item.id, selected: selectedIds.includes(item.id) }" @click="toggleExpanded(item.id)">
-            <button class="selection-toggle" type="button" :class="{ selected: selectedIds.includes(item.id) }" :aria-label="`选择 ${item.name || item.id}`" @click.stop="toggleSelection(item.id)">
+            <button class="selection-toggle" type="button" :class="{ selected: selectedIds.includes(item.id) }" :aria-label="t('accountsAdmin.selectNamed', { name: item.name || item.id })" @click.stop="toggleSelection(item.id)">
               <span></span>
             </button>
 
@@ -637,7 +640,7 @@ onMounted(() => {
 
             <span class="upstream-models">
               <b>{{ modelCount(item) || '—' }}</b>
-              <small>{{ modelCount(item) ? '已配置' : '待同步' }}</small>
+              <small>{{ modelCount(item) ? t('accountsAdmin.configured') : t('accountsAdmin.models.pending') }}</small>
             </span>
 
             <span class="upstream-load">
@@ -653,7 +656,7 @@ onMounted(() => {
                 <b v-for="id in item.group_ids.slice(0, 2)" :key="id" :title="groupName(id)">{{ groupName(id) }}</b>
                 <b v-if="item.group_ids.length > 2">+{{ item.group_ids.length - 2 }}</b>
               </template>
-              <small v-else>未分组</small>
+              <small v-else>{{ t('accountsAdmin.ungrouped') }}</small>
             </span>
 
             <span class="upstream-last-used">
@@ -667,21 +670,21 @@ onMounted(() => {
                 :class="{ active: item.status === 'active' && item.schedulable !== false }"
                 type="button"
                 :disabled="busyAccountId === item.id"
-                :title="item.status === 'active' && item.schedulable !== false ? '暂停调度' : '启用调度'"
+                :title="item.status === 'active' && item.schedulable !== false ? t('accountsAdmin.actions.pauseScheduling') : t('accountsAdmin.actions.enableScheduling')"
                 @click="setAccountEnabled(item, !(item.status === 'active' && item.schedulable !== false))"
               >
                 <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.5v6M4.7 5.2a6 6 0 1 0 8.6 0" /></svg>
-                <span>{{ item.status === 'active' && item.schedulable !== false ? '暂停' : '启用' }}</span>
+                <span>{{ item.status === 'active' && item.schedulable !== false ? t('accountsAdmin.actions.pause') : t('accountsAdmin.actions.enable') }}</span>
               </button>
-              <button class="quick-button" type="button" :disabled="busyAccountId === item.id" title="测试连接" @click="testAccount(item)">
+              <button class="quick-button" type="button" :disabled="busyAccountId === item.id" :title="t('accountsAdmin.actions.testConnection')" @click="testAccount(item)">
                 <svg viewBox="0 0 18 18" aria-hidden="true"><path d="m3 9 3.2 3.2L15 4.8" /></svg>
-                <span>测试</span>
+                <span>{{ t('accountsAdmin.actions.test') }}</span>
               </button>
-              <button class="quick-button" type="button" title="编辑账户" @click="editAccount(item)">
+              <button class="quick-button" type="button" :title="t('accountsAdmin.actions.editAccount')" @click="editAccount(item)">
                 <svg viewBox="0 0 18 18" aria-hidden="true"><path d="m4 13.8.7-3.3 7.7-7.7 2.8 2.8-7.7 7.7-3.5.5Z" /></svg>
-                <span>编辑</span>
+                <span>{{ t('common.edit') }}</span>
               </button>
-              <button class="expand-button" type="button" :class="{ open: expandedAccountId === item.id }" title="查看详情" @click="toggleExpanded(item.id)">
+              <button class="expand-button" type="button" :class="{ open: expandedAccountId === item.id }" :title="t('accountsAdmin.actions.details')" @click="toggleExpanded(item.id)">
                 <svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" /></svg>
               </button>
             </span>
@@ -690,72 +693,72 @@ onMounted(() => {
           <Transition name="account-detail">
             <div v-if="expandedAccountId === item.id" class="upstream-detail">
               <div class="detail-card detail-intro">
-                <span>账户说明</span>
-                <strong>{{ item.notes || '暂无备注' }}</strong>
+                <span>{{ t('accountsAdmin.detail.notes') }}</span>
+                <strong>{{ item.notes || t('accountsAdmin.detail.noNotes') }}</strong>
               </div>
               <div class="detail-card">
-                <span>上游地址</span>
-                <strong>{{ String(item.credentials?.base_url || '默认官方地址') }}</strong>
+                <span>{{ t('accountsAdmin.detail.baseUrl') }}</span>
+                <strong>{{ String(item.credentials?.base_url || t('accountsAdmin.detail.defaultUrl')) }}</strong>
               </div>
               <div class="detail-card">
-                <span>凭据状态</span>
+                <span>{{ t('accountsAdmin.detail.credentials') }}</span>
                 <strong>{{ credentialsLabel(item) }}</strong>
               </div>
               <div class="detail-card">
-                <span>调度策略</span>
-                <strong>P{{ Number(item.priority || 0) }} · 倍率 ×{{ Number(item.rate_multiplier ?? 1).toFixed(3) }}</strong>
+                <span>{{ t('accountsAdmin.detail.strategy') }}</span>
+                <strong>{{ t('accountsAdmin.detail.strategyValue', { priority: Number(item.priority || 0), rate: Number(item.rate_multiplier ?? 1).toFixed(3) }) }}</strong>
               </div>
               <div class="detail-card">
-                <span>到期时间</span>
+                <span>{{ t('accountsAdmin.detail.expiry') }}</span>
                 <strong>{{ formatExpiry(item.expires_at) }}</strong>
               </div>
               <div class="detail-card">
-                <span>调度分组</span>
-                <strong>{{ item.group_ids?.length ? item.group_ids.map(groupName).join(' · ') : '未分组' }}</strong>
+                <span>{{ t('accountsAdmin.detail.groups') }}</span>
+                <strong>{{ item.group_ids?.length ? item.group_ids.map(groupName).join(' · ') : t('accountsAdmin.ungrouped') }}</strong>
               </div>
               <div class="detail-card test-result" :class="testState[item.id]?.state || 'idle'">
-                <span>连接测试</span>
-                <strong>{{ testState[item.id]?.message || '尚未在本页测试' }}</strong>
+                <span>{{ t('accountsAdmin.detail.test') }}</span>
+                <strong>{{ testState[item.id]?.message || t('accountsAdmin.detail.untested') }}</strong>
               </div>
 
               <section class="models-detail">
                 <header>
                   <div>
-                    <span>模型能力</span>
+                    <span>{{ t('accountsAdmin.detail.capabilities') }}</span>
                     <strong>{{ modelSummary(item) }}</strong>
                   </div>
                   <button type="button" :disabled="busyAccountId === item.id" @click="syncModels(item)">
-                    {{ busyAccountId === item.id ? '处理中…' : '同步模型' }}
+                    {{ busyAccountId === item.id ? t('accountsAdmin.working') : t('accountsAdmin.actions.syncModels') }}
                   </button>
                 </header>
                 <div v-if="mappedModels(item).length" class="model-chips">
                   <span v-for="model in mappedModels(item).slice(0, 12)" :key="model">{{ model }}</span>
                   <span v-if="mappedModels(item).length > 12">+{{ mappedModels(item).length - 12 }}</span>
                 </div>
-                <p v-else>当前还没有已保存的模型映射，可点击“同步模型”从上游读取。</p>
+                <p v-else>{{ t('accountsAdmin.detail.noModels') }}</p>
               </section>
 
               <p v-if="item.error_message" class="account-warning">
-                <span>{{ errorKind(item) || '异常原因' }}</span>
+                <span>{{ errorKind(item) || t('accountsAdmin.detail.errorReason') }}</span>
                 <strong>{{ item.error_message }}</strong>
               </p>
 
               <div class="detail-actions">
                 <button type="button" :disabled="busyAccountId === item.id" @click="setAccountEnabled(item, !(item.status === 'active' && item.schedulable !== false))">
-                  {{ item.status === 'active' && item.schedulable !== false ? '暂停调度' : '启用调度' }}
+                  {{ item.status === 'active' && item.schedulable !== false ? t('accountsAdmin.actions.pauseScheduling') : t('accountsAdmin.actions.enableScheduling') }}
                 </button>
-                <button type="button" :disabled="busyAccountId === item.id" @click="testAccount(item)">测试连接</button>
-                <button type="button" :disabled="busyAccountId === item.id" @click="syncModels(item)">同步模型</button>
-                <button class="edit-account-button" type="button" @click="editAccount(item)">编辑账户</button>
+                <button type="button" :disabled="busyAccountId === item.id" @click="testAccount(item)">{{ t('accountsAdmin.actions.testConnection') }}</button>
+                <button type="button" :disabled="busyAccountId === item.id" @click="syncModels(item)">{{ t('accountsAdmin.actions.syncModels') }}</button>
+                <button class="edit-account-button" type="button" @click="editAccount(item)">{{ t('accountsAdmin.actions.editAccount') }}</button>
               </div>
             </div>
           </Transition>
         </template>
 
         <div v-if="!accounts.length && !loading" class="accounts-empty">
-          <strong>{{ hasFilters ? '没有符合条件的账户' : '暂无上游账户' }}</strong>
-          <span>{{ hasFilters ? '调整筛选条件后再试。' : '账户接入后会在这里显示运行状态和调度信息。' }}</span>
-          <button v-if="hasFilters" type="button" @click="resetFilters">清除筛选</button>
+          <strong>{{ hasFilters ? t('accountsAdmin.empty.filtered') : t('accountsAdmin.empty.none') }}</strong>
+          <span>{{ hasFilters ? t('accountsAdmin.empty.filteredHint') : t('accountsAdmin.empty.noneHint') }}</span>
+          <button v-if="hasFilters" type="button" @click="resetFilters">{{ t('accountsAdmin.filters.clear') }}</button>
         </div>
 
         <div v-if="loading && !accounts.length" class="accounts-loading">
@@ -764,14 +767,14 @@ onMounted(() => {
       </div>
 
       <footer class="accounts-footer">
-        <span>第 {{ page }} / {{ totalPages }} 页</span>
+        <span>{{ t('accountsAdmin.pageOf', { page, pages: totalPages }) }}</span>
         <div>
           <button type="button" :disabled="page <= 1 || loading" @click="page -= 1">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5" /></svg>
-            上一页
+            {{ t('common.prev') }}
           </button>
           <button type="button" :disabled="page >= totalPages || loading" @click="page += 1">
-            下一页
+            {{ t('common.next') }}
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
           </button>
         </div>

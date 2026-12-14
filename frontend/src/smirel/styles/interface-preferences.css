@@ -13,20 +13,8 @@ html[data-theme='light'] body {
 }
 
 html.smirel-app[data-theme='light'] .workspace-root {
-  --ws-bg: #f3f5f7;
-  --ws-sidebar: #ffffff;
-  --ws-surface: #ffffff;
-  --ws-surface-soft: #f8f9fb;
-  --ws-border: #e1e5ea;
-  --ws-border-strong: #d3d8df;
-  --ws-text: #17191d;
-  --ws-text-soft: #3d434b;
-  --ws-muted: #68717c;
-  --ws-subtle: #8b949f;
   --ws-accent: #1877c9;
   --ws-success: #168c66;
-  color: var(--ws-text);
-  background: var(--ws-bg);
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .site-environment,
@@ -35,37 +23,24 @@ html.smirel-app[data-theme='light'] .workspace-root .workspace-main {
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .glass,
-html.smirel-app[data-theme='light'] .workspace-root .account-summary,
 html.smirel-app[data-theme='light'] .workspace-root .metric-card,
-html.smirel-app[data-theme='light'] .workspace-root .action-strip,
 html.smirel-app[data-theme='light'] .workspace-root .table-toolbar,
 html.smirel-app[data-theme='light'] .workspace-root .data-table,
-html.smirel-app[data-theme='light'] .workspace-root .profile-panel,
-html.smirel-app[data-theme='light'] .workspace-root .module-panel,
-html.smirel-app[data-theme='light'] .workspace-root .information-panel {
+html.smirel-app[data-theme='light'] .workspace-root .module-panel {
   border-color: var(--ws-border);
   background: var(--ws-surface);
   box-shadow: none;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .workspace-sidebar {
-  border-color: var(--ws-border);
-  background: var(--ws-sidebar);
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .workspace-brand-row,
-html.smirel-app[data-theme='light'] .workspace-root .workspace-account {
-  border-color: var(--ws-border);
+html.smirel-app[data-theme='light'] .workspace-root .workspace-brand-row {
   background: var(--ws-sidebar);
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .brand-link strong,
 html.smirel-app[data-theme='light'] .workspace-root .page-heading h1,
-html.smirel-app[data-theme='light'] .workspace-root .summary-balance strong,
 html.smirel-app[data-theme='light'] .workspace-root .metric-card strong,
 html.smirel-app[data-theme='light'] .workspace-root .table-toolbar strong,
 html.smirel-app[data-theme='light'] .workspace-root .table-row strong,
-html.smirel-app[data-theme='light'] .workspace-root .profile-panel h2,
 html.smirel-app[data-theme='light'] .workspace-root .module-panel h2 {
   color: #17191d;
 }
@@ -73,54 +48,14 @@ html.smirel-app[data-theme='light'] .workspace-root .module-panel h2 {
 html.smirel-app[data-theme='light'] .workspace-root .brand-link small,
 html.smirel-app[data-theme='light'] .workspace-root .workspace-nav-label,
 html.smirel-app[data-theme='light'] .workspace-root .page-heading p,
-html.smirel-app[data-theme='light'] .workspace-root .summary-balance > span,
-html.smirel-app[data-theme='light'] .workspace-root .summary-meta > span,
-html.smirel-app[data-theme='light'] .workspace-root .summary-balance small,
-html.smirel-app[data-theme='light'] .workspace-root .summary-meta small,
 html.smirel-app[data-theme='light'] .workspace-root .metric-card span,
 html.smirel-app[data-theme='light'] .workspace-root .metric-card small,
 html.smirel-app[data-theme='light'] .workspace-root .usage-total,
 html.smirel-app[data-theme='light'] .workspace-root .table-head,
 html.smirel-app[data-theme='light'] .workspace-root .table-row,
 html.smirel-app[data-theme='light'] .workspace-root .empty-state,
-html.smirel-app[data-theme='light'] .workspace-root .profile-panel p,
 html.smirel-app[data-theme='light'] .workspace-root .module-panel p {
   color: #68717c;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .workspace-nav a {
-  color: #5f6873;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .workspace-nav a:hover {
-  border-color: #dfe4ea;
-  background: #f5f7fa;
-  color: #20242a;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .workspace-nav a.active {
-  border-color: #cdddeb;
-  background: #edf5fb;
-  color: #155e98;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .workspace-topbar,
-html.smirel-app[data-theme='light'] .workspace-root .workspace-topbar.workspace-topbar--contextual {
-  border-color: var(--ws-border);
-  background: rgba(255, 255, 255, .96);
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .workspace-breadcrumb-root,
-html.smirel-app[data-theme='light'] .workspace-root .workspace-breadcrumb-group {
-  color: #7a838e;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .workspace-topbar-title {
-  color: #25292f;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .workspace-topbar-link {
-  color: #66707b;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .workspace-topbar-link:hover {
@@ -136,7 +71,6 @@ html.smirel-app[data-theme='light'] .workspace-root .workspace-topbar-link.activ
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .workspace-topbar-divider,
-html.smirel-app[data-theme='light'] .workspace-root .summary-meta,
 html.smirel-app[data-theme='light'] .workspace-root .table-head,
 html.smirel-app[data-theme='light'] .workspace-root .table-row {
   border-color: var(--ws-border);
@@ -153,7 +87,6 @@ html.smirel-app[data-theme='light'] .workspace-root .workspace-profile-link:hove
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .workspace-profile-copy strong,
-html.smirel-app[data-theme='light'] .workspace-root .summary-meta strong,
 html.smirel-app[data-theme='light'] .workspace-root .table-row code,
 html.smirel-app[data-theme='light'] .workspace-root code {
   color: #30353c;
@@ -163,8 +96,7 @@ html.smirel-app[data-theme='light'] .workspace-root .workspace-profile-copy smal
   color: #7a838d;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .mini-avatar,
-html.smirel-app[data-theme='light'] .workspace-root .account-row > b {
+html.smirel-app[data-theme='light'] .workspace-root .mini-avatar {
   border-color: #d7dde4;
   background: #eef1f4;
   color: #3f464f;
@@ -182,16 +114,6 @@ html.smirel-app[data-theme='light'] .workspace-root .ghost-button:hover {
   border-color: #c7cfd8;
   background: #f5f7f9;
   color: #20242a;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .action-strip input {
-  border-color: #d8dee5;
-  background: #fbfcfd;
-  color: #20242a;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .action-strip input::placeholder {
-  color: #8d96a1;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .data-table .table-head {
@@ -237,18 +159,6 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-manag
   color: #1d2228;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-page-heading p,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-heading-eyebrow,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-metric-head > span:first-child,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-metric-card footer,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-request-context small,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-health-stat > div > span,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-ops-kicker,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-management-head > div span,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-management-copy b {
-  color: #6d7681;
-}
-
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-utility-cluster,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-metric-card,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-metric-requests,
@@ -278,8 +188,6 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-ops-s
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-snapshot-copy strong,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-request-context b,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-management-meta,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-refresh {
   color: #59636e;
 }
@@ -291,28 +199,11 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-manag
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-utility-divider,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-request-context,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-ops-head,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-management-head,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-health-stat + .admin-health-stat,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-management-links > a + a {
-  border-color: #e2e6eb;
   background-color: transparent;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-metric-progress {
-  background: #edf0f3;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-ops-panel::after {
-  background-image: linear-gradient(rgba(24, 31, 39, .025) 1px, transparent 1px), linear-gradient(90deg, rgba(24, 31, 39, .025) 1px, transparent 1px);
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-snapshot-meta.ready .admin-snapshot-icon,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-ops-state.ready {
-  border-color: #c7e5d8;
-  color: #187a5b;
-  background: #edf8f3;
 }
 
 @media (prefers-color-scheme: light) {

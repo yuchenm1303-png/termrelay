@@ -31,10 +31,12 @@ test: test-backend test-frontend
 test-backend:
 	@$(MAKE) -C backend test
 
+# CI entry point: run the whole vitest suite. A whitelist let broken specs
+# (e.g. the Cangyuan paid-POST guards) merge without ever running.
 test-frontend:
 	@pnpm --dir frontend run lint:check
 	@pnpm --dir frontend run typecheck
-	@$(MAKE) test-frontend-critical
+	@pnpm --dir frontend exec vitest run
 
 test-frontend-critical:
 	@pnpm --dir frontend exec vitest run $(FRONTEND_CRITICAL_VITEST)

@@ -17,10 +17,6 @@
   box-shadow:
     0 8px 24px rgba(0, 0, 0, .10),
     inset 0 1px 0 rgba(255, 255, 255, .018);
-  transition:
-    border-color .16s ease,
-    box-shadow .16s ease,
-    background-color .16s ease;
 }
 
 .workspace-root .model-market-card:hover {
@@ -30,10 +26,6 @@
     0 12px 30px rgba(0, 0, 0, .13),
     inset 0 1px 0 rgba(255, 255, 255, .022);
   transform: none;
-}
-
-.workspace-root .model-market-card.is-expanded {
-  border-color: #35414c;
 }
 
 .workspace-root .model-market-card .model-card-head {
@@ -206,19 +198,10 @@
   letter-spacing: 0;
 }
 
-.workspace-root .model-market-card .model-detail-content {
-  padding: 14px 0 0;
-  border-top: 1px solid #242b33;
-  background:
-    linear-gradient(180deg, rgba(84, 154, 200, .018), transparent 110px),
-    rgba(7, 9, 12, .16);
-}
-
 .workspace-root .model-market-card .model-secondary-prices {
   margin: 0 14px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
 }
 
 .workspace-root .model-market-card .model-secondary-prices > div {
@@ -351,9 +334,7 @@
 
 .workspace-root .model-market-card .model-group-section {
   margin-top: 14px;
-  padding: 12px 14px 14px;
   border-top-color: #252c34;
-  background: #0c0f13;
 }
 
 .workspace-root .model-market-card .model-group-title > span {
@@ -372,16 +353,13 @@
 }
 
 .workspace-root .model-market-card .model-group-list {
-  margin-top: 9px;
   gap: 7px;
 }
 
 .workspace-root .model-market-card .model-group-item {
-  min-height: 48px;
   padding: 7px 9px;
   border-color: #252c34;
   border-radius: 8px;
-  background: #101318;
   transition: border-color .15s ease, background-color .15s ease;
 }
 
@@ -434,10 +412,6 @@ html.smirel-app[data-theme='light'] .workspace-root .model-market-card:hover {
   box-shadow:
     0 11px 28px rgba(30, 47, 61, .075),
     0 1px 2px rgba(30, 47, 61, .035);
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .model-market-card.is-expanded {
-  border-color: #c6d9e7;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .model-market-card .provider-mark {
@@ -511,13 +485,6 @@ html.smirel-app[data-theme='light'] .workspace-root .model-market-card .model-se
   color: #778592;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .model-market-card .model-detail-content {
-  border-top-color: #e5eaee;
-  background:
-    linear-gradient(180deg, rgba(55, 126, 176, .025), transparent 110px),
-    #fcfdfe;
-}
-
 html.smirel-app[data-theme='light'] .workspace-root .model-market-card .model-secondary-prices > div,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-card .model-specs > div,
 html.smirel-app[data-theme='light'] .workspace-root .model-market-card .model-access-block {
@@ -577,11 +544,6 @@ html.smirel-app[data-theme='light'] .workspace-root .model-market-card .model-gr
   border-color: #dce4ea;
   color: #687785;
   background: #f1f5f7;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .model-market-card .model-group-item {
-  border-color: #e0e6eb;
-  background: #ffffff;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .model-market-card .model-group-item:hover {

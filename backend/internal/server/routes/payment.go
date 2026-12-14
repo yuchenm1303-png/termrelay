@@ -19,6 +19,7 @@ func RegisterPaymentRoutes(
 	jwtAuth middleware.JWTAuthMiddleware,
 	adminAuth middleware.AdminAuthMiddleware,
 	auditLog middleware.AuditLogMiddleware,
+	stepUpAuth middleware.StepUpAuthMiddleware,
 	settingService *service.SettingService,
 	panelRateLimiter *middleware.PanelRateLimiter,
 ) {
@@ -77,6 +78,9 @@ func RegisterPaymentRoutes(
 	}
 
 	// --- Admin payment endpoints (admin auth) ---
+	// Writes that move money or change how money is collected/split require
+	// step-up 2FA (a no-op while the step_up_enabled setting is off).
+	stepUp := gin.HandlerFunc(stepUpAuth)
 	adminGroup := v1.Group("/admin/payment")
 	adminGroup.Use(gin.HandlerFunc(adminAuth))
 	adminGroup.Use(gin.HandlerFunc(auditLog))
@@ -87,7 +91,7 @@ func RegisterPaymentRoutes(
 
 		// Config
 		adminGroup.GET("/config", adminPaymentHandler.GetConfig)
-		adminGroup.PUT("/config", adminPaymentHandler.UpdateConfig)
+		adminGroup.PUT("/config", stepUp, adminPaymentHandler.UpdateConfig)
 
 		// Orders
 		adminOrders := adminGroup.Group("/orders")
@@ -96,8 +100,8 @@ func RegisterPaymentRoutes(
 			adminOrders.GET("/:id", adminPaymentHandler.GetOrderDetail)
 			adminOrders.POST("/:id/cancel", adminPaymentHandler.CancelOrder)
 			adminOrders.POST("/:id/retry", adminPaymentHandler.RetryFulfillment)
-			adminOrders.POST("/:id/simulate-paid", adminPaymentHandler.SimulatePaid)
-			adminOrders.POST("/:id/refund", adminPaymentHandler.ProcessRefund)
+			adminOrders.POST("/:id/simulate-paid", stepUp, adminPaymentHandler.SimulatePaid)
+			adminOrders.POST("/:id/refund", stepUp, adminPaymentHandler.ProcessRefund)
 			adminOrders.POST("/:id/refund/query", adminPaymentHandler.QueryAndFinalizeRefund)
 			adminOrders.GET("/:id/refund-preview", adminPaymentHandler.GetRefundPreview)
 		}
@@ -106,20 +110,20 @@ func RegisterPaymentRoutes(
 		plans := adminGroup.Group("/plans")
 		{
 			plans.GET("", adminPaymentHandler.ListPlans)
-			plans.POST("", adminPaymentHandler.CreatePlan)
-			plans.PUT("/:id", adminPaymentHandler.UpdatePlan)
+			plans.POST("", stepUp, adminPaymentHandler.CreatePlan)
+			plans.PUT("/:id", stepUp, adminPaymentHandler.UpdatePlan)
 			plans.POST("/:id/bind-group", adminPaymentHandler.BindPlanGroup)
 			plans.POST("/:id/unbind-group", adminPaymentHandler.UnbindPlanGroup)
-			plans.DELETE("/:id", adminPaymentHandler.DeletePlan)
+			plans.DELETE("/:id", stepUp, adminPaymentHandler.DeletePlan)
 		}
 
 		// Provider Instances
 		providers := adminGroup.Group("/providers")
 		{
 			providers.GET("", adminPaymentHandler.ListProviders)
-			providers.POST("", adminPaymentHandler.CreateProvider)
-			providers.PUT("/:id", adminPaymentHandler.UpdateProvider)
-			providers.DELETE("/:id", adminPaymentHandler.DeleteProvider)
+			providers.POST("", stepUp, adminPaymentHandler.CreateProvider)
+			providers.PUT("/:id", stepUp, adminPaymentHandler.UpdateProvider)
+			providers.DELETE("/:id", stepUp, adminPaymentHandler.DeleteProvider)
 		}
 
 		// Revenue Split（共建者分账）
@@ -130,9 +134,9 @@ func RegisterPaymentRoutes(
 		split := adminGroup.Group("/revenue-split")
 		{
 			split.GET("/config", adminPaymentHandler.GetRevenueSplitConfig)
-			split.PUT("/config", adminPaymentHandler.UpdateRevenueSplitConfig)
+			split.PUT("/config", stepUp, adminPaymentHandler.UpdateRevenueSplitConfig)
 			split.GET("/rules", adminPaymentHandler.ListRevenueSplitRules)
-			split.PUT("/rules", adminPaymentHandler.ReplaceRevenueSplitRules)
+			split.PUT("/rules", stepUp, adminPaymentHandler.ReplaceRevenueSplitRules)
 			split.POST("/preview", adminPaymentHandler.PreviewRevenueSplit)
 
 			split.GET("/entries", adminPaymentHandler.ListRevenueSplitEntries)
@@ -141,7 +145,7 @@ func RegisterPaymentRoutes(
 			split.GET("/settlements", adminPaymentHandler.ListRevenueSplitSettlements)
 			split.POST("/settlements", adminPaymentHandler.CreateRevenueSplitSettlement)
 			split.GET("/settlements/:id", adminPaymentHandler.GetRevenueSplitSettlement)
-			split.POST("/settlements/:id/pay", adminPaymentHandler.MarkRevenueSplitSettlementPaid)
+			split.POST("/settlements/:id/pay", stepUp, adminPaymentHandler.MarkRevenueSplitSettlementPaid)
 			split.POST("/settlements/:id/cancel", adminPaymentHandler.CancelRevenueSplitSettlement)
 
 			// 历史订单补计提（幂等）

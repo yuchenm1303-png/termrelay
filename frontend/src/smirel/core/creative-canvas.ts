@@ -1,6 +1,7 @@
 // Creation canvas project format v1. Documents are intentionally local to the
 // signed-in browser/user until an authenticated cloud persistence API exists.
 // Never put access tokens or API key material into a canvas document.
+import i18n from './i18n'
 export type CanvasNodeKind = 'prompt' | 'image' | 'video' | 'note'
 export type CanvasTaskStatus = 'idle' | 'reserved' | 'queued' | 'in_progress' | 'submitting' | 'submit_unknown' | 'completed' | 'failed'
 
@@ -61,10 +62,9 @@ export function creativeId(): string {
 }
 
 export function makeNode(kind: CanvasNodeKind, x: number, y: number): CreativeNode {
-  const titles = { prompt: '提示词', image: '图片生成', video: '视频生成', note: '便签' }
-  return {
+    return {
     id: creativeId(), kind, x: coOrd(x, 100), y: coOrd(y, 120),
-    title: titles[kind], prompt: '', model: kind === 'image' ? 'gpt-image-2.6' : kind === 'video' ? 'omni-fast' : '',
+    title: i18n.global.t(`canvas.kinds.${kind}`), prompt: '', model: kind === 'image' ? 'gpt-image-2.6' : kind === 'video' ? 'omni-fast' : '',
     options: kind === 'image' ? '{"n":1}' : '{}',
     resultUrl: '', assetId: '', taskId: '', taskKeyId: null, status: 'idle',
   }
@@ -73,17 +73,17 @@ export function makeNode(kind: CanvasNodeKind, x: number, y: number): CreativeNo
 export function starterProject(): CreativeProject {
   const now = new Date().toISOString()
   const prompt = makeNode('prompt', 80, 170)
-  prompt.prompt = '一只漫步在未来城市的橘猫，电影质感，柔和光影'
+  prompt.prompt = i18n.global.t('canvasCore.starter.prompt')
   const image = makeNode('image', 430, 170)
   const video = makeNode('video', 780, 170)
   return {
-    version: 1, id: creativeId(), title: '我的第一张创作画布',
+    version: 1, id: creativeId(), title: i18n.global.t('canvasCore.starter.title'),
     createdAt: now, updatedAt: now,
     nodes: [prompt, image, video],
     links: [{ id: creativeId(), from: prompt.id, to: image.id }, { id: creativeId(), from: image.id, to: video.id }],
   }
 }
-export function blankProject(title = '未命名画布'): CreativeProject {
+export function blankProject(title = i18n.global.t('canvas.workspace.untitled')): CreativeProject {
   const now = new Date().toISOString()
   return { version: 1, id: creativeId(), title: title.slice(0, 90), createdAt: now, updatedAt: now, nodes: [], links: [] }
 }
@@ -126,7 +126,7 @@ export function normalizeProject(raw: unknown): CreativeProject | null {
   }
   return {
     version: 1, id: source.id as string,
-    title: clipped(source.title, 90) || '未命名画布',
+    title: clipped(source.title, 90) || i18n.global.t('canvas.workspace.untitled'),
     createdAt: clipped(source.createdAt, 40) || new Date().toISOString(),
     updatedAt: clipped(source.updatedAt, 40) || new Date().toISOString(),
     nodes, links,
@@ -173,20 +173,20 @@ export function loadCreativeShelf(userId: number | string, storage: Pick<Storage
 
 export function saveCreativeShelf(userId: number | string, shelf: CreativeShelf, storage: Pick<Storage, 'setItem'> = localStorage): void {
   const projects = shelf.projects.slice(0, 24)
-  if (!projects.length || projects.some(item => !normalizeProject(item))) throw Error('画布数据无效，未写入本地储存')
+  if (!projects.length || projects.some(item => !normalizeProject(item))) throw Error(i18n.global.t('canvasCore.data.invalid'))
   const serialized = JSON.stringify({ activeId: shelf.activeId, projects })
-  if (serialized.length > 750_000) throw Error('本地画布容量已满，请导出备份或减少项目')
+  if (serialized.length > 750_000) throw Error(i18n.global.t('canvasCore.data.full'))
   storage.setItem(storageKey(userId), serialized)
 }
 
 export function importCreativeProject(input: string): CreativeProject {
-  if (input.length > 500_000) throw Error('文件太大，无法安全导入')
+  if (input.length > 500_000) throw Error(i18n.global.t('canvasCore.data.tooLarge'))
   let parsed: unknown
-  try { parsed = JSON.parse(input) } catch { throw Error('不是有效的画布 JSON 文件') }
+  try { parsed = JSON.parse(input) } catch { throw Error(i18n.global.t('canvasCore.data.notJson')) }
   const doc = normalizeProject(parsed)
-  if (!doc) throw Error('文件格式不受支持或数据不完整')
+  if (!doc) throw Error(i18n.global.t('canvasCore.data.unsupported'))
   const now = new Date().toISOString()
-  return { ...doc, id: creativeId(), title: doc.title + ' · 导入', createdAt: now, updatedAt: now,
+  return { ...doc, id: creativeId(), title: doc.title + i18n.global.t('canvasCore.data.importSuffix'), createdAt: now, updatedAt: now,
     // Imported projects cannot take over another user's private media job or
     // local IndexedDB asset ID. Keep prompt/model history and HTTPS results.
     nodes: doc.nodes.map(node => ({ ...node, status: 'idle', taskId: '', taskKeyId: null, assetId: '' })),

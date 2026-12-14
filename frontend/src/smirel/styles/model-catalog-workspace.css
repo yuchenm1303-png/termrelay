@@ -211,41 +211,11 @@
 }
 
 .workspace-root .market-filter-meta {
-  min-height: 54px;
-  padding: 0 14px;
   border-top: 1px solid var(--ws-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-}
-
-.workspace-root .capability-filter {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.workspace-root .capability-filter button {
-  min-height: 29px;
-  padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  color: #727983;
-  background: transparent;
-  font-size: .66rem;
-  cursor: pointer;
-}
-
-.workspace-root .capability-filter button:hover {
-  color: #b6bcc4;
-  background: #13151a;
-}
-
-.workspace-root .capability-filter button.active {
-  border-color: #2d3239;
-  color: #cdd2d8;
-  background: #17191e;
 }
 
 .workspace-root .catalog-state {
@@ -313,22 +283,12 @@
 .workspace-root .model-market-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
 }
 
 .workspace-root .model-market-card {
   min-width: 0;
   border: 1px solid #252930;
-  border-radius: 12px;
-  background: #101216;
   overflow: hidden;
-  transition: border-color .15s ease, transform .15s ease, background-color .15s ease;
-}
-
-.workspace-root .model-market-card:hover {
-  border-color: #343941;
-  background: #111318;
-  transform: translateY(-1px);
 }
 
 .workspace-root .model-card-head {
@@ -425,51 +385,6 @@
 .workspace-root .model-rank {
   color: #515861;
   font: .62rem/1 var(--font-mono);
-}
-
-.workspace-root .model-price-grid {
-  margin: 0 12px;
-  border: 1px solid #1f2329;
-  border-radius: 9px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  background: #0b0d10;
-  overflow: hidden;
-}
-
-.workspace-root .model-price-grid > div {
-  min-height: 66px;
-  padding: 12px 13px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.workspace-root .model-price-grid > div:nth-child(even) {
-  border-left: 1px solid #1f2329;
-}
-
-.workspace-root .model-price-grid > div:nth-child(n+3) {
-  border-top: 1px solid #1f2329;
-}
-
-.workspace-root .model-price-grid span {
-  color: #69717b;
-  font-size: .63rem;
-}
-
-.workspace-root .model-price-grid strong {
-  margin-top: 6px;
-  color: #e4e7eb;
-  font-size: .84rem;
-  font-weight: 680;
-}
-
-.workspace-root .model-price-grid small {
-  margin-left: 4px;
-  color: #69717b;
-  font-size: .57rem;
-  font-weight: 520;
 }
 
 .workspace-root .model-specs {
@@ -584,62 +499,6 @@
   font-weight: 580;
 }
 
-.workspace-root .model-health {
-  padding: 13px 14px 14px;
-  border-top: 1px solid #22262c;
-}
-
-.workspace-root .health-label,
-.workspace-root .health-latency {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.workspace-root .health-label span,
-.workspace-root .health-latency span {
-  min-width: 0;
-  overflow: hidden;
-  color: #666e78;
-  font-size: .61rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.workspace-root .health-label strong {
-  color: #9ad9c6;
-  font-size: .67rem;
-  font-weight: 680;
-}
-
-.workspace-root .health-track {
-  height: 13px;
-  margin: 8px 0 7px;
-  display: grid;
-  grid-template-columns: repeat(30, minmax(2px, 1fr));
-  gap: 2px;
-}
-
-.workspace-root .health-track i {
-  border-radius: 2px;
-  background: #262a30;
-}
-
-.workspace-root .health-track i.good {
-  background: #2acb8d;
-}
-
-.workspace-root .health-track i.bad {
-  background: #f06d7a;
-}
-
-.workspace-root .health-latency strong {
-  color: #92c3fa;
-  font-size: .64rem;
-  font-weight: 680;
-}
-
 .workspace-root .market-empty {
   min-height: 260px;
   border: 1px solid var(--ws-border);
@@ -720,11 +579,6 @@
     grid-template-columns: 1fr;
   }
 
-  .workspace-root .capability-filter {
-    width: 100%;
-    overflow-x: auto;
-  }
-
   .workspace-root .model-card-head {
     padding: 14px;
   }
@@ -738,23 +592,7 @@
     height: 38px;
   }
 
-  .workspace-root .model-price-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .workspace-root .model-price-grid > div:nth-child(even) {
-    border-left: 0;
-  }
-
-  .workspace-root .model-price-grid > div + div {
-    border-top: 1px solid #1f2329;
-  }
-
   .workspace-root .model-id-row {
     grid-template-columns: 58px minmax(0, 1fr) auto;
-  }
-
-  .workspace-root .health-track {
-    gap: 1px;
   }
 }

@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, getErrorMessage, sanitizeOAuthRedirect, type OAuthProvider } from '../core/api'
 import { completeOAuthTokenLogin, isAdmin, type OAuthTokenResult } from '../core/session'
+
+const { t } = useI18n()
 
 interface PendingOAuthPayload extends OAuthTokenResult {
   auth_result?: string
@@ -100,7 +103,7 @@ async function initialize() {
       return
     }
 
-    throw new Error(data?.error || 'OAuth 登录未完成，请返回登录页重试')
+    throw new Error(data?.error || t('oauthCallback.errors.incomplete'))
   } catch (caught) {
     errorMessage.value = getErrorMessage(caught)
     phase.value = 'error'
@@ -110,15 +113,15 @@ async function initialize() {
 async function submitRegistration() {
   errorMessage.value = ''
   if (!provider.value) {
-    errorMessage.value = '登录来源无效，请重新发起登录'
+    errorMessage.value = t('oauthCallback.errors.invalidSource')
     return
   }
   if (password.value.length < 6) {
-    errorMessage.value = '密码至少需要 6 位'
+    errorMessage.value = t('oauthCallback.errors.passwordTooShort')
     return
   }
   if (password.value !== confirmPassword.value) {
-    errorMessage.value = '两次输入的密码不一致'
+    errorMessage.value = t('oauthCallback.errors.mismatch')
     return
   }
 
@@ -154,7 +157,7 @@ onMounted(initialize)
       <img :src="logoUrl" alt="Muxway" />
       <span>
         <strong>Muxway</strong>
-        <small>模枢 · API SERVICE</small>
+        <small>{{ t('oauthCallback.brand') }}</small>
       </span>
     </RouterLink>
 
@@ -166,62 +169,62 @@ onMounted(initialize)
 
       <section v-if="phase === 'loading'" class="oauth-state" aria-live="polite">
         <span class="oauth-spinner" aria-hidden="true"></span>
-        <h1>正在完成登录</h1>
-        <p>正在验证第三方账户并建立 Muxway 会话。</p>
+        <h1>{{ t('oauthCallback.pending.title') }}</h1>
+        <p>{{ t('oauthCallback.pending.text') }}</p>
       </section>
 
       <section v-else-if="phase === 'registration'" class="oauth-registration">
         <header>
           <span class="provider-badge">{{ providerName }}</span>
-          <h1>完成账户创建</h1>
-          <p>第三方身份已验证。设置一个 Muxway 密码，用于后续账户管理与备用登录。</p>
+          <h1>{{ t('oauthCallback.complete.title') }}</h1>
+          <p>{{ t('oauthCallback.complete.text') }}</p>
         </header>
 
         <div v-if="accountEmail" class="verified-email">
-          <span>已验证邮箱</span>
+          <span>{{ t('oauthCallback.complete.email') }}</span>
           <strong>{{ accountEmail }}</strong>
         </div>
 
         <form @submit.prevent="submitRegistration">
           <label>
-            <span>设置密码</span>
+            <span>{{ t('oauthCallback.complete.password') }}</span>
             <input
               v-model="password"
               type="password"
               autocomplete="new-password"
               minlength="6"
               required
-              placeholder="至少 6 位"
+              :placeholder="t('oauthCallback.complete.passwordPlaceholder')"
             />
           </label>
 
           <label>
-            <span>确认密码</span>
+            <span>{{ t('oauthCallback.complete.confirm') }}</span>
             <input
               v-model="confirmPassword"
               type="password"
               autocomplete="new-password"
               minlength="6"
               required
-              placeholder="再次输入密码"
+              :placeholder="t('oauthCallback.complete.confirmPlaceholder')"
             />
           </label>
 
           <label v-if="pending?.invitation_required">
-            <span>邀请码</span>
+            <span>{{ t('oauthCallback.complete.invite') }}</span>
             <input
               v-model="invitationCode"
               type="text"
               autocomplete="off"
               required
-              placeholder="输入邀请码"
+              :placeholder="t('oauthCallback.complete.invitePlaceholder')"
             />
           </label>
 
           <p v-if="errorMessage" class="oauth-error">{{ errorMessage }}</p>
 
           <button class="oauth-submit" type="submit" :disabled="submitting">
-            {{ submitting ? '正在创建账户…' : '创建账户并继续' }}
+            {{ submitting ? t('oauthCallback.complete.creating') : t('oauthCallback.complete.submit') }}
             <b aria-hidden="true">→</b>
           </button>
         </form>
@@ -229,11 +232,11 @@ onMounted(initialize)
 
       <section v-else class="oauth-state oauth-state-error">
         <span class="oauth-error-mark" aria-hidden="true">!</span>
-        <h1>登录未完成</h1>
-        <p>{{ errorMessage || '第三方登录失败，请重新尝试。' }}</p>
+        <h1>{{ t('oauthCallback.failed.title') }}</h1>
+        <p>{{ errorMessage || t('oauthCallback.errors.failed') }}</p>
         <div class="oauth-error-actions">
-          <button type="button" @click="initialize">重试</button>
-          <button type="button" class="secondary" @click="backToLogin">返回登录</button>
+          <button type="button" @click="initialize">{{ t('oauthCallback.failed.retry') }}</button>
+          <button type="button" class="secondary" @click="backToLogin">{{ t('oauthCallback.failed.back') }}</button>
         </div>
       </section>
     </main>

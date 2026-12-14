@@ -41,13 +41,13 @@
 /* Standalone triggers. Composite .select-control fields are reset below. */
 .smirel-app select:not([multiple]) {
   min-height: 40px;
-  border: 1px solid var(--select-border) !important;
-  border-radius: 9px !important;
-  background-color: var(--select-bg) !important;
-  color: var(--select-text) !important;
+  border: 1px solid var(--select-border);
+  border-radius: 9px;
+  background-color: var(--select-bg);
+  color: var(--select-text);
   box-shadow: inset 0 1px rgba(255, 255, 255, .015);
   outline: none;
-  font-size: .76rem !important;
+  font-size: .76rem;
   font-weight: 560;
   letter-spacing: -.005em;
   cursor: pointer;
@@ -60,16 +60,16 @@
 }
 
 .smirel-app select:not([multiple]):hover:not(:disabled) {
-  border-color: var(--select-border-hover) !important;
-  background-color: var(--select-bg-hover) !important;
-  color: #eef2f5 !important;
+  border-color: var(--select-border-hover);
+  background-color: var(--select-bg-hover);
+  color: #eef2f5;
 }
 
 .smirel-app select:not([multiple]):focus-visible,
 .smirel-app select:not([multiple]):open {
-  border-color: var(--select-border-focus) !important;
-  background-color: var(--select-bg-open) !important;
-  box-shadow: 0 0 0 3px var(--select-focus-ring), inset 0 1px rgba(255, 255, 255, .02) !important;
+  border-color: var(--select-border-focus);
+  background-color: var(--select-bg-open);
+  box-shadow: 0 0 0 3px var(--select-focus-ring), inset 0 1px rgba(255, 255, 255, .02);
 }
 
 .smirel-app select:disabled {
@@ -338,7 +338,7 @@ html.smirel-app[data-theme='light'] select {
 }
 
 html.smirel-app[data-theme='light'] select:not([multiple]):hover:not(:disabled) {
-  color: #1f2b36 !important;
+  color: #1f2b36;
 }
 
 html.smirel-app[data-theme='light'] .select-control:hover > svg,
@@ -367,7 +367,7 @@ html.smirel-app[data-theme='light'] .select-control:has(select:open) > svg {
  */
 html.smirel-app[data-theme='light'] select,
 html.smirel-app[data-theme='light'] select::picker(select) {
-  color-scheme: light !important;
+  color-scheme: light;
 }
 
 @supports (appearance: base-select) {

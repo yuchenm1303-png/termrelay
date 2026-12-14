@@ -1,3 +1,4 @@
+/* ---- from provider-logos.css ---- */
 /* Provider and capability marks for the Smirel model marketplace.
  * Brand vectors are vendored from lobehub/lobe-icons static SVG assets.
  * CSS masks keep them crisp on dark surfaces without runtime image requests.
@@ -127,8 +128,7 @@
 
   /* Provider filter buttons now come from live data, so bind icons by the
    * provider key rather than by nth-child position. */
-  .workspace-root .provider-filter button::before,
-  .workspace-root .capability-filter button::before {
+  .workspace-root .provider-filter button::before {
     content: "";
     width: 16px;
     height: 16px;
@@ -153,8 +153,7 @@
   }
 
   .workspace-root .provider-filter button > span,
-  .workspace-root .provider-filter button > b,
-  .workspace-root .capability-filter button {
+.workspace-root .provider-filter button > b {
     line-height: 1;
   }
 
@@ -192,45 +191,6 @@
 
   /* Capability filters are still supported by the shared visual system even
    * when a particular catalogue view does not expose capability metadata. */
-  .workspace-root .capability-filter button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-  }
-
-  .workspace-root .capability-filter button::before {
-    width: 14px;
-    height: 14px;
-    flex-basis: 14px;
-    background: currentColor;
-    opacity: .9;
-  }
-
-  .workspace-root .capability-filter button:nth-child(1)::before {
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h6v6h-6v-6z'/%3E%3C/svg%3E");
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h6v6h-6v-6z'/%3E%3C/svg%3E");
-  }
-
-  .workspace-root .capability-filter button:nth-child(2)::before {
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5h14v2H5V5zm0 6h11v2H5v-2zm0 6h13v2H5v-2z'/%3E%3C/svg%3E");
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5h14v2H5V5zm0 6h11v2H5v-2zm0 6h13v2H5v-2z'/%3E%3C/svg%3E");
-  }
-
-  .workspace-root .capability-filter button:nth-child(3)::before {
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M3 4h18v16H3V4zm2 2v9.1l3.6-3.6 3.1 3.1 2.4-2.4L19 17.1V6H5zm10 2.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0z'/%3E%3C/svg%3E");
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M3 4h18v16H3V4zm2 2v9.1l3.6-3.6 3.1 3.1 2.4-2.4L19 17.1V6H5zm10 2.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0z'/%3E%3C/svg%3E");
-  }
-
-  .workspace-root .capability-filter button:nth-child(4)::before {
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a4 4 0 0 1 3.85 2.92A4 4 0 0 1 19 8.82 4 4 0 0 1 20 16a4 4 0 0 1-4.15 3.08A4 4 0 0 1 8.15 19.08 4 4 0 0 1 4 16a4 4 0 0 1 1-7.18 4 4 0 0 1 3.15-3.9A4 4 0 0 1 12 2zm-1 4v5H7v2h4v5h2v-5h4v-2h-4V6h-2z'/%3E%3C/svg%3E");
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a4 4 0 0 1 3.85 2.92A4 4 0 0 1 19 8.82 4 4 0 0 1 20 16a4 4 0 0 1-4.15 3.08A4 4 0 0 1 8.15 19.08 4 4 0 0 1 4 16a4 4 0 0 1 1-7.18 4 4 0 0 1 3.15-3.9A4 4 0 0 1 12 2zm-1 4v5H7v2h4v5h2v-5h4v-2h-4V6h-2z'/%3E%3C/svg%3E");
-  }
-
-  .workspace-root .capability-filter button:nth-child(5)::before {
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.6 5 2 12l6.6 7 1.5-1.4L4.9 12l5.2-5.6L8.6 5zm6.8 0-1.5 1.4 5.2 5.6-5.2 5.6 1.5 1.4L22 12l-6.6-7z'/%3E%3C/svg%3E");
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.6 5 2 12l6.6 7 1.5-1.4L4.9 12l5.2-5.6L8.6 5zm6.8 0-1.5 1.4 5.2 5.6-5.2 5.6 1.5 1.4L22 12l-6.6-7z'/%3E%3C/svg%3E");
-  }
 
   .workspace-root .model-identity {
     align-items: center;
@@ -264,3 +224,264 @@
     }
   }
 }
+
+/* ---- from provider-logos-live.css ---- */
+/* Runtime-safe provider marks for the live model marketplace.
+ * Deliberately avoids @supports(url()) because CSS minification can turn
+ * url("") into url(), causing Safari to reject the whole feature query.
+ */
+
+.workspace-root .provider-mark,
+.workspace-root .provider-mini-mark {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0 !important;
+  line-height: 0;
+}
+
+.workspace-root .provider-mark::before,
+.workspace-root .provider-mini-mark::before,
+.workspace-root .provider-filter button::before {
+  content: "";
+  display: block;
+  flex: 0 0 auto;
+  background: currentColor;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h6v6h-6v-6z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h6v6H4V4zm10 0h6v6H4V4zM4 14h6v6H4v-6zm10 0h6v6h-6v-6z'/%3E%3C/svg%3E");
+}
+
+.workspace-root .provider-mark::before {
+  width: 23px;
+  height: 23px;
+}
+
+.workspace-root .provider-mini-mark::before {
+  width: 12px;
+  height: 12px;
+}
+
+.workspace-root .provider-filter button::before {
+  width: 16px;
+  height: 16px;
+}
+
+.workspace-root .provider-mark[data-provider="openai"]::before,
+.workspace-root .provider-mini-mark[data-provider="openai"]::before,
+.workspace-root .provider-filter button[data-provider="openai"]::before {
+  -webkit-mask-image: url('../assets/providers/openai.svg');
+  mask-image: url('../assets/providers/openai.svg');
+}
+
+.workspace-root .provider-mark[data-provider="anthropic"]::before,
+.workspace-root .provider-mini-mark[data-provider="anthropic"]::before,
+.workspace-root .provider-filter button[data-provider="anthropic"]::before {
+  -webkit-mask-image: url('../assets/providers/claude.svg');
+  mask-image: url('../assets/providers/claude.svg');
+}
+
+.workspace-root .provider-mark[data-provider="google"]::before,
+.workspace-root .provider-mini-mark[data-provider="google"]::before,
+.workspace-root .provider-filter button[data-provider="google"]::before {
+  -webkit-mask-image: url('../assets/providers/gemini.svg');
+  mask-image: url('../assets/providers/gemini.svg');
+}
+
+.workspace-root .provider-mark[data-provider="xai"]::before,
+.workspace-root .provider-mini-mark[data-provider="xai"]::before,
+.workspace-root .provider-filter button[data-provider="xai"]::before {
+  -webkit-mask-image: url('../assets/providers/grok.svg');
+  mask-image: url('../assets/providers/grok.svg');
+}
+
+.workspace-root .provider-mark[data-provider="openai"],
+.workspace-root .provider-mini-mark[data-provider="openai"],
+.workspace-root .provider-filter button[data-provider="openai"]::before { color: #eef1f4; }
+
+.workspace-root .provider-mark[data-provider="anthropic"],
+.workspace-root .provider-mini-mark[data-provider="anthropic"],
+.workspace-root .provider-filter button[data-provider="anthropic"]::before { color: #d98b68; }
+
+.workspace-root .provider-mark[data-provider="google"],
+.workspace-root .provider-mini-mark[data-provider="google"],
+.workspace-root .provider-filter button[data-provider="google"]::before { color: #8fb5ff; }
+
+.workspace-root .provider-mark[data-provider="xai"],
+.workspace-root .provider-mini-mark[data-provider="xai"],
+.workspace-root .provider-filter button[data-provider="xai"]::before { color: #eef1f4; }
+
+.workspace-root .provider-mark[data-provider="deepseek"],
+.workspace-root .provider-mini-mark[data-provider="deepseek"],
+.workspace-root .provider-filter button[data-provider="deepseek"]::before { color: #8fb8ff; }
+
+.workspace-root .provider-mark[data-provider="qwen"],
+.workspace-root .provider-mini-mark[data-provider="qwen"],
+.workspace-root .provider-filter button[data-provider="qwen"]::before { color: #b4a5ff; }
+
+.workspace-root .provider-mark[data-provider="zhipu"],
+.workspace-root .provider-mini-mark[data-provider="zhipu"],
+.workspace-root .provider-filter button[data-provider="zhipu"]::before { color: #8fc2ff; }
+
+/* "All models" — atomic-orbit mark.
+ * Kept as a single monochrome glyph so it aligns visually with provider logos
+ * instead of reading like a nested control. */
+.workspace-root .provider-filter button[data-provider="all"]::before {
+  width: 19px;
+  height: 19px;
+  flex-basis: 19px;
+  color: #7898b8;
+  background: currentColor;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='12' rx='9' ry='3.8' fill='none' stroke='black' stroke-width='1.65'/%3E%3Cellipse cx='12' cy='12' rx='9' ry='3.8' transform='rotate(60 12 12)' fill='none' stroke='black' stroke-width='1.65'/%3E%3Cellipse cx='12' cy='12' rx='9' ry='3.8' transform='rotate(120 12 12)' fill='none' stroke='black' stroke-width='1.65'/%3E%3Ccircle cx='12' cy='12' r='2.1' fill='black'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='12' rx='9' ry='3.8' fill='none' stroke='black' stroke-width='1.65'/%3E%3Cellipse cx='12' cy='12' rx='9' ry='3.8' transform='rotate(60 12 12)' fill='none' stroke='black' stroke-width='1.65'/%3E%3Cellipse cx='12' cy='12' rx='9' ry='3.8' transform='rotate(120 12 12)' fill='none' stroke='black' stroke-width='1.65'/%3E%3Ccircle cx='12' cy='12' r='2.1' fill='black'/%3E%3C/svg%3E");
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.workspace-root .provider-filter button[data-provider="all"].active::before {
+  color: #4a88bb;
+  background: currentColor;
+  box-shadow: none;
+}
+
+@media (max-width: 640px) {
+  .workspace-root .provider-mark::before { width: 20px; height: 20px; }
+  .workspace-root .provider-filter button::before { width: 15px; height: 15px; }
+}
+
+/* Complete vendor mark set. All vectors are vendored from Lobe Icons so the
+ * marketplace never depends on a runtime CDN request. */
+.workspace-root .provider-mark[data-provider=deepseek]::before,
+.workspace-root .provider-mini-mark[data-provider=deepseek]::before,
+.workspace-root .provider-filter button[data-provider=deepseek]::before {
+  -webkit-mask-image: url('../assets/providers/deepseek.svg');
+  mask-image: url('../assets/providers/deepseek.svg');
+}
+
+.workspace-root .provider-mark[data-provider=qwen]::before,
+.workspace-root .provider-mini-mark[data-provider=qwen]::before,
+.workspace-root .provider-filter button[data-provider=qwen]::before {
+  -webkit-mask-image: url('../assets/providers/qwen.svg');
+  mask-image: url('../assets/providers/qwen.svg');
+}
+
+.workspace-root .provider-mark[data-provider=zhipu]::before,
+.workspace-root .provider-mini-mark[data-provider=zhipu]::before,
+.workspace-root .provider-filter button[data-provider=zhipu]::before {
+  -webkit-mask-image: url('../assets/providers/zhipu.svg');
+  mask-image: url('../assets/providers/zhipu.svg');
+}
+
+.workspace-root .provider-mark[data-provider=moonshot]::before,
+.workspace-root .provider-mini-mark[data-provider=moonshot]::before,
+.workspace-root .provider-filter button[data-provider=moonshot]::before {
+  -webkit-mask-image: url('../assets/providers/kimi.svg');
+  mask-image: url('../assets/providers/kimi.svg');
+}
+
+.workspace-root .provider-mark[data-provider=minimax]::before,
+.workspace-root .provider-mini-mark[data-provider=minimax]::before,
+.workspace-root .provider-filter button[data-provider=minimax]::before {
+  -webkit-mask-image: url('../assets/providers/minimax.svg');
+  mask-image: url('../assets/providers/minimax.svg');
+}
+
+.workspace-root .provider-mark[data-provider=xiaomimimo]::before,
+.workspace-root .provider-mini-mark[data-provider=xiaomimimo]::before,
+.workspace-root .provider-filter button[data-provider=xiaomimimo]::before {
+  -webkit-mask-image: url('../assets/providers/xiaomimimo.svg');
+  mask-image: url('../assets/providers/xiaomimimo.svg');
+}
+
+.workspace-root .provider-mark[data-provider=hunyuan]::before,
+.workspace-root .provider-mini-mark[data-provider=hunyuan]::before,
+.workspace-root .provider-filter button[data-provider=hunyuan]::before {
+  -webkit-mask-image: url('../assets/providers/hunyuan.svg');
+  mask-image: url('../assets/providers/hunyuan.svg');
+}
+
+.workspace-root .provider-mark[data-provider=mistral]::before,
+.workspace-root .provider-mini-mark[data-provider=mistral]::before,
+.workspace-root .provider-filter button[data-provider=mistral]::before {
+  -webkit-mask-image: url('../assets/providers/mistral.svg');
+  mask-image: url('../assets/providers/mistral.svg');
+}
+
+.workspace-root .provider-mark[data-provider=meta]::before,
+.workspace-root .provider-mini-mark[data-provider=meta]::before,
+.workspace-root .provider-filter button[data-provider=meta]::before {
+  -webkit-mask-image: url('../assets/providers/meta.svg');
+  mask-image: url('../assets/providers/meta.svg');
+}
+
+.workspace-root .provider-mark[data-provider=antigravity]::before,
+.workspace-root .provider-mini-mark[data-provider=antigravity]::before,
+.workspace-root .provider-filter button[data-provider=antigravity]::before {
+  -webkit-mask-image: url('../assets/providers/antigravity.svg');
+  mask-image: url('../assets/providers/antigravity.svg');
+}
+
+.workspace-root .provider-mark[data-provider=composite]::before,
+.workspace-root .provider-mini-mark[data-provider=composite]::before,
+.workspace-root .provider-filter button[data-provider=composite]::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h5v5H4V4zm11 0h5v5h-5V4zM4 15h5v5H4v-5zm11 0h5v5h-5v-5zM9 6h6v1.5H9V6zm-2 3h1.5v6H7V9zm8.5 0H17v6h-1.5V9zM9 16.5h6V18H9v-1.5z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h5v5H4V4zm11 0h5v5h-5V4zM4 15h5v5H4v-5zm11 0h5v5h-5v-5zM9 6h6v1.5H9V6zm-2 3h1.5v6H7V9zm8.5 0H17v6h-1.5V9zM9 16.5h6V18H9v-1.5z'/%3E%3C/svg%3E");
+}
+
+.workspace-root .provider-mark[data-provider=deepseek],
+.workspace-root .provider-mini-mark[data-provider=deepseek],
+.workspace-root .provider-filter button[data-provider=deepseek]::before { color: #6f9cff; }
+
+.workspace-root .provider-mark[data-provider=qwen],
+.workspace-root .provider-mini-mark[data-provider=qwen],
+.workspace-root .provider-filter button[data-provider=qwen]::before { color: #9d8cff; }
+
+.workspace-root .provider-mark[data-provider=zhipu],
+.workspace-root .provider-mini-mark[data-provider=zhipu],
+.workspace-root .provider-filter button[data-provider=zhipu]::before { color: #66a3ff; }
+
+.workspace-root .provider-mark[data-provider=moonshot],
+.workspace-root .provider-mini-mark[data-provider=moonshot],
+.workspace-root .provider-filter button[data-provider=moonshot]::before { color: #8ea0ff; }
+
+.workspace-root .provider-mark[data-provider=minimax],
+.workspace-root .provider-mini-mark[data-provider=minimax],
+.workspace-root .provider-filter button[data-provider=minimax]::before { color: #ff897c; }
+
+.workspace-root .provider-mark[data-provider=xiaomimimo],
+.workspace-root .provider-mini-mark[data-provider=xiaomimimo],
+.workspace-root .provider-filter button[data-provider=xiaomimimo]::before { color: #ff8a3d; }
+
+.workspace-root .provider-mark[data-provider=hunyuan],
+.workspace-root .provider-mini-mark[data-provider=hunyuan],
+.workspace-root .provider-filter button[data-provider=hunyuan]::before { color: #6aa8ff; }
+
+.workspace-root .provider-mark[data-provider=mistral],
+.workspace-root .provider-mini-mark[data-provider=mistral],
+.workspace-root .provider-filter button[data-provider=mistral]::before { color: #ff8a45; }
+
+.workspace-root .provider-mark[data-provider=meta],
+.workspace-root .provider-mini-mark[data-provider=meta],
+.workspace-root .provider-filter button[data-provider=meta]::before { color: #7eb2ff; }
+
+.workspace-root .provider-mark[data-provider=antigravity],
+.workspace-root .provider-mini-mark[data-provider=antigravity],
+.workspace-root .provider-filter button[data-provider=antigravity]::before { color: #d8dde5; }
+
+.workspace-root .provider-mark[data-provider=composite],
+.workspace-root .provider-mini-mark[data-provider=composite],
+.workspace-root .provider-filter button[data-provider=composite]::before { color: #79b9e8; }
+

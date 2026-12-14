@@ -2,13 +2,16 @@ package handler
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/Wei-Shaw/sub2api/internal/service"
+	coderws "github.com/coder/websocket"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"
 )
@@ -115,4 +118,26 @@ func jsonPathString(t *testing.T, raw json.RawMessage, keys ...string) string {
 	result, ok := current.(string)
 	require.True(t, ok)
 	return result
+}
+
+func TestAcceptLiveSidebandRejectsCrossOriginBrowsers(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		conn, err := acceptLiveSideband(w, r)
+		if err != nil {
+			return
+		}
+		_ = conn.Close(coderws.StatusNormalClosure, "")
+	}))
+	defer server.Close()
+	url := "ws" + strings.TrimPrefix(server.URL, "http")
+
+	cross := http.Header{"Origin": []string{"https://evil.example"}}
+	_, resp, err := coderws.Dial(context.Background(), url, &coderws.DialOptions{HTTPHeader: cross})
+	require.Error(t, err)
+	require.NotNil(t, resp)
+	require.Equal(t, http.StatusForbidden, resp.StatusCode)
+
+	conn, _, err := coderws.Dial(context.Background(), url, nil)
+	require.NoError(t, err)
+	_ = conn.CloseNow()
 }

@@ -1,5 +1,6 @@
 import { computed, readonly, reactive } from 'vue'
 import { api, previewMode } from './api'
+import i18n from './i18n'
 
 export interface SmirelUser {
   id: number
@@ -47,7 +48,7 @@ function previewUser(): SmirelUser {
 }
 
 function persist(result: AuthResult) {
-  if (!result.access_token || !result.user) throw new Error('登录响应缺少账户信息')
+  if (!result.access_token || !result.user) throw new Error(i18n.global.t('errors.loginMissingAccount'))
   state.token = result.access_token
   state.user = result.user
   localStorage.setItem('auth_token', result.access_token)
@@ -99,24 +100,25 @@ export async function login(email: string, password: string, turnstileToken = ''
     turnstile_token: turnstileToken,
   })
   if (data.requires_2fa) {
-    throw new Error('该账户启用了两步验证，请在完整账户流程中继续验证')
+    throw new Error(i18n.global.t('errors.loginNeedsTotp'))
   }
   persist(data)
 }
 
-export async function register(email: string, password: string, turnstileToken = '') {
+export async function register(email: string, password: string, turnstileToken = '', affCode = '') {
   if (previewMode) return
   const { data } = await api.post<AuthResult>('/auth/register', {
     email,
     password,
     turnstile_token: turnstileToken,
+    ...(affCode ? { aff_code: affCode } : {}),
   })
   persist(data)
 }
 
 export async function completeOAuthTokenLogin(result: OAuthTokenResult) {
   if (previewMode) return
-  if (!result.access_token) throw new Error('OAuth 登录响应缺少访问令牌')
+  if (!result.access_token) throw new Error(i18n.global.t('errors.oauthMissingToken'))
 
   const { data } = await api.get<SmirelUser | { user: SmirelUser }>('/auth/me', {
     headers: { Authorization: `Bearer ${result.access_token}` },

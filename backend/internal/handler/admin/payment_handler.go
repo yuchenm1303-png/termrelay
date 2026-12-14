@@ -6,6 +6,7 @@ import (
 
 	dbent "github.com/Wei-Shaw/sub2api/ent"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/response"
+	"github.com/Wei-Shaw/sub2api/internal/server/middleware"
 	"github.com/Wei-Shaw/sub2api/internal/service"
 
 	"github.com/gin-gonic/gin"
@@ -147,7 +148,19 @@ func (h *PaymentHandler) SimulatePaid(c *gin.Context) {
 	if !ok {
 		return
 	}
-	tradeNo, err := h.paymentService.SimulateOrderPaid(c.Request.Context(), orderID)
+	var req struct {
+		Reason string `json:"reason"`
+	}
+	// 缺少 body 时按空原因处理，由 service 统一返回 SIMULATE_REASON_REQUIRED。
+	_ = c.ShouldBindJSON(&req)
+	var actorID int64
+	if subject, ok := middleware.GetAuthSubjectFromContext(c); ok {
+		actorID = subject.UserID
+	}
+	tradeNo, err := h.paymentService.SimulateOrderPaid(c.Request.Context(), orderID, service.SimulatePaidInput{
+		Reason:      req.Reason,
+		ActorUserID: actorID,
+	})
 	if err != nil {
 		response.ErrorFrom(c, err)
 		return

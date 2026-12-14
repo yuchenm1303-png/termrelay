@@ -214,9 +214,7 @@ func (h *OpenAIGatewayHandler) LiveSideband(c *gin.Context) {
 		h.errorResponse(c, http.StatusNotFound, "not_found_error", "Live call not found")
 		return
 	}
-	downstream, err := coderws.Accept(c.Writer, c.Request, &coderws.AcceptOptions{
-		InsecureSkipVerify: true,
-	})
+	downstream, err := acceptLiveSideband(c.Writer, c.Request)
 	if err != nil {
 		return
 	}
@@ -226,6 +224,15 @@ func (h *OpenAIGatewayHandler) LiveSideband(c *gin.Context) {
 		return
 	}
 	_ = downstream.Close(coderws.StatusNormalClosure, "")
+}
+
+// acceptLiveSideband upgrades the sideband socket with the library's default
+// Origin check (same as the Responses WebSocket endpoint): a cross-origin
+// browser handshake is refused, while non-browser clients, which send no
+// Origin header, are unaffected. Auth is header-only, so this is defence in
+// depth rather than the only barrier.
+func acceptLiveSideband(w http.ResponseWriter, r *http.Request) (*coderws.Conn, error) {
+	return coderws.Accept(w, r, nil)
 }
 
 func liveEnabledForAPIKey(apiKey *service.APIKey) bool {

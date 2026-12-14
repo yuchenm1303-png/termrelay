@@ -1,0 +1,31 @@
+# Vue files fully translated through vue-i18n (checked by __tests__/locales.spec.ts).
+# Paths are relative to src/smirel.
+pages/UserRedeemPage.vue
+pages/UserAnnouncementsPage.vue
+pages/NotFoundPage.vue
+components/HomeAccountMenu.vue
+pages/UserAffiliatePage.vue
+components/AccountSettingsPage.vue
+components/TotpSecurityCard.vue
+components/StepUpDialog.vue
+pages/UserUsagePage.vue
+pages/AuthPage.vue
+pages/PublicPage.vue
+pages/OAuthCallbackPage.vue
+pages/CreativeCanvasPage.vue
+pages/AdminAuditLogsPage.vue
+pages/AdminAnnouncementsPage.vue
+pages/AdminRedeemCodesPage.vue
+pages/AdminSubscriptionsPage.vue
+pages/AdminAffiliateRecordsPage.vue
+pages/AdminUsagePage.vue
+pages/AdminGroupsPage.vue
+pages/AdminChannelsPage.vue
+components/AdminOpsPage.vue
+pages/AdminAccountsPage.vue
+components/EditUpstreamAccountModal.vue
+components/CreateUpstreamAccountModal.vue
+components/CangyuanMediaPricesModal.vue
+components/CangyuanVideoSmokeTest.vue
+components/CangyuanMediaSmokeTest.vue
+pages/AdminCompliancePage.vue

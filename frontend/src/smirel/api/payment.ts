@@ -603,8 +603,8 @@ export const paymentAdminApi = {
    * 用于在真实商户凭据到位前跑通「下单 → 支付 → 履约 → 余额/订阅到账」全链路，
    * 或为场外已确认收款的订单补记账。后端复用真实回调的渠道/金额/幂等校验。
    */
-  simulatePaid: (id: string | number) =>
-    ok<AdminPaymentSimulationResult>(api.post('/admin/payment/orders/' + id + '/simulate-paid', {})),
+  simulatePaid: (id: string | number, reason: string) =>
+    ok<AdminPaymentSimulationResult>(api.post('/admin/payment/orders/' + id + '/simulate-paid', { reason })),
   refund: (id: string | number, body: any) => ok<AdminPaymentOrder>(api.post('/admin/payment/orders/' + id + '/refund', body)),
   /** 管理员退款预览；force=true 预览强制退款（平台故障/重复扣款）路径 */
   /**

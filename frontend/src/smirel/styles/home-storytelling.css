@@ -16,7 +16,7 @@
 }
 .home-page main {
   width: min(1180px, calc(100% - 64px));
-  background: transparent !important;
+  background: transparent;
 }
 .home-page .home-topbar {
   box-shadow: 0 9px 32px rgba(55, 78, 119, .035);
@@ -142,7 +142,7 @@
   /* The section headings, not hard horizontal rules, divide the chapters. */
   border: 0 !important;
   padding-inline: 0 !important;
-  background: transparent !important;
+  background: transparent;
 }
 .home-page .home-heading {
   margin-bottom: clamp(32px, 4.3vw, 54px);
@@ -171,15 +171,15 @@
   padding-top: 126px;
 }
 .home-page .home-hero + .home-pain {
-  border-top: 0 !important;
+  border-top: 0;
   z-index: 3;
 }
 /* The legacy white mist sat ON TOP of the original aurora tail, creating
    another unmistakable horizontal band. The now-matching hero and canvas
    need no occluding seam layer. */
 .home-page .home-hero + .home-pain::before {
-  content: none !important;
-  display: none !important;
+  content: none;
+  display: none;
 }
 .home-page .home-pain .home-heading {
   margin: 5px 0 0;
@@ -208,11 +208,11 @@
    leaving edge offsets. Only the masked wash is allowed to span the viewport. */
 .home-page .home-capabilities {
   margin-inline: 0 !important;
-  padding-inline: 0 !important;
-  overflow: visible !important;
+  padding-inline: 0;
+  overflow: visible;
   isolation: isolate;
   z-index: 0;
-  background: transparent !important;
+  background: transparent;
 }
 .home-page .home-capabilities::before {
   content: '';
@@ -225,10 +225,10 @@
   right: auto;
   width: 100vw;
   height: auto;
-  border-radius: 0 !important;
+  border-radius: 0;
   transform: translateX(-50%);
-  filter: none !important;
-  opacity: 1 !important;
+  filter: none;
+  opacity: 1;
   pointer-events: none;
   background:
     radial-gradient(ellipse 42% 58% at 0% 38%, rgba(91, 191, 247, .085), transparent 80%),
@@ -242,8 +242,8 @@
 /* The legacy independent blurred blobs caused clipping at both ends. All
    color now lives in the continuous masked section atmosphere above. */
 .home-page .home-capabilities::after {
-  content: none !important;
-  display: none !important;
+  content: none;
+  display: none;
 }
 .home-page .home-capabilities .home-card-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -411,7 +411,7 @@
   position: relative;
   width: min(1180px, calc(100% - 64px));
   border-top: 0 !important;
-  padding-inline: 0 !important;
+  padding-inline: 0;
   background: transparent !important;
 }
 .home-page .home-footer::before {
@@ -533,10 +533,10 @@ html.smirel-app[data-theme='dark'] .home-page main,
 html.smirel-app[data-theme='dark'] .home-page .home-footer {
   width: min(1180px, calc(100% - 64px)) !important;
   max-width: none;
-  padding-inline: 0 !important;
+  padding-inline: 0;
 }
 html.smirel-app[data-theme='dark'] .home-page .home-closing {
-  margin-inline: 0 !important;
+  margin-inline: 0;
 }
 @media (max-width: 820px) {
   html.smirel-app[data-theme='dark'] .home-page main,
@@ -544,10 +544,10 @@ html.smirel-app[data-theme='dark'] .home-page .home-closing {
     width: min(100% - 36px, 690px) !important;
   }
 }
-html.smirel-app[data-theme='dark'] .home-page main { background: transparent !important; }
-html.smirel-app[data-theme='dark'] .home-page .home-section { background: transparent !important; }
+html.smirel-app[data-theme='dark'] .home-page main { background: transparent; }
+html.smirel-app[data-theme='dark'] .home-page .home-section { background: transparent; }
 html.smirel-app[data-theme='dark'] .home-page .home-capabilities {
-  background: transparent !important;
+  background: transparent;
 }
 /* The legacy dark rules give the hero width:100% and oversized left/right
    padding, but the shared full-bleed rule adds negative viewport margins.

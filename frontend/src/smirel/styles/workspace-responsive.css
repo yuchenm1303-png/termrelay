@@ -22,20 +22,18 @@
   overflow-wrap: anywhere;
 }
 
-.workspace-root .data-table,
-.workspace-root .table-shell,
-.workspace-root .table-wrap {
+.workspace-root .data-table {
   max-width: 100%;
   -webkit-overflow-scrolling: touch;
 }
 
 @media (max-width: 1279px), (max-width: 1366px) and (pointer: coarse) {
   .workspace-root {
-    display: block !important;
-    grid-template-columns: minmax(0, 1fr) !important;
+    display: block;
+    grid-template-columns: minmax(0, 1fr);
     /* Legacy app.css pads the root (8-10px); the compact bar must run edge
      * to edge, and the canvas already carries its own gutter. */
-    padding: 0 !important;
+    padding: 0;
     width: 100%;
     min-height: 100vh;
     min-height: 100dvh;
@@ -43,31 +41,31 @@
   }
 
   .workspace-root .workspace-main {
-    grid-column: auto !important;
-    width: 100% !important;
+    grid-column: auto;
+    width: 100%;
     min-width: 0;
-    margin-left: 0 !important;
-    overflow: visible !important;
+    margin-left: 0;
+    overflow: visible;
   }
 
   .workspace-root .workspace-sidebar {
-    position: fixed !important;
-    inset: 0 auto 0 0 !important;
-    z-index: 70 !important;
-    width: min(312px, 88vw) !important;
-    height: 100vh !important;
-    height: 100dvh !important;
-    max-height: 100dvh !important;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 70;
+    width: min(312px, 88vw);
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
     padding-top: max(16px, env(safe-area-inset-top));
     padding-bottom: max(12px, env(safe-area-inset-bottom));
-    transform: translate3d(-104%, 0, 0) !important;
+    transform: translate3d(-104%, 0, 0);
     visibility: hidden;
     pointer-events: none;
-    animation: none !important;
+    animation: none;
     box-shadow: 24px 0 70px rgba(0, 0, 0, .24);
     transition:
       transform .24s cubic-bezier(.22, .72, .25, 1),
-      visibility 0s linear .24s !important;
+      visibility 0s linear .24s;
     will-change: transform;
   }
 
@@ -92,12 +90,12 @@
   }
 
   .workspace-root .mobile-menu {
-    width: 38px !important;
-    height: 38px !important;
-    padding: 0 9px !important;
+    width: 38px;
+    height: 38px;
+    padding: 0 9px;
     flex: 0 0 38px;
-    border-radius: 10px !important;
-    display: flex !important;
+    border-radius: 10px;
+    display: flex;
     flex-direction: column;
     justify-content: center;
     gap: 4px;
@@ -105,20 +103,20 @@
   }
 
   .workspace-root .mobile-close {
-    width: 38px !important;
-    height: 38px !important;
+    width: 38px;
+    height: 38px;
     flex: 0 0 38px;
-    display: grid !important;
+    display: grid;
     place-items: center;
   }
 
   .workspace-root .workspace-topbar.workspace-topbar--contextual {
-    position: sticky !important;
-    top: 0 !important;
-    left: auto !important;
-    right: auto !important;
+    position: sticky;
+    top: 0;
+    left: auto;
+    right: auto;
     z-index: 55 !important;
-    width: 100% !important;
+    width: 100%;
     height: 60px !important;
     padding: 0 22px !important;
   }
@@ -155,20 +153,20 @@
 
   .workspace-root .workspace-profile-copy,
   .workspace-root .workspace-profile-chevron {
-    display: none !important;
+    display: none;
   }
 
   .workspace-root .workspace-profile-link {
     min-width: 38px !important;
     min-height: 38px !important;
-    padding: 3px !important;
+    padding: 3px;
     justify-content: center;
   }
 
   .workspace-root .workspace-canvas {
     width: 100%;
-    max-width: 100% !important;
-    padding: 28px 24px 46px !important;
+    max-width: 100%;
+    padding: 28px 24px 46px;
     overflow-x: clip;
   }
 
@@ -187,28 +185,6 @@
     font-size: clamp(1.65rem, 3vw, 1.9rem);
   }
 
-  .workspace-root .metric-grid,
-  .workspace-root .metric-grid-three {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .workspace-root .account-summary {
-    grid-template-columns: minmax(180px, .85fr) minmax(0, 1.15fr);
-    gap: 22px;
-  }
-
-  .workspace-root .account-summary > .primary-button,
-  .workspace-root .account-summary > .secondary-button,
-  .workspace-root .account-summary > .ghost-button {
-    grid-column: 1 / -1;
-    justify-self: start;
-  }
-
-  .workspace-root .summary-meta {
-    min-width: 0;
-  }
-
-  .workspace-root .action-strip,
   .workspace-root .table-toolbar {
     max-width: 100%;
   }
@@ -237,31 +213,25 @@
   }
 
   .workspace-root .groups-page,
-  .workspace-root .accounts-page,
-  .workspace-root .channels-page,
-  .workspace-root .model-catalog-page,
-  .workspace-root .usage-page,
-  .workspace-root .orders-page,
-  .workspace-root .users-page {
+.workspace-root .channels-page,
+.workspace-root .orders-page {
     min-width: 0;
     max-width: 100%;
   }
 
   .workspace-root .groups-page .panel,
-  .workspace-root .accounts-page .panel,
-  .workspace-root .channels-page .panel,
-  .workspace-root .model-catalog-page .panel {
+.workspace-root .channels-page .panel {
     max-width: 100%;
   }
 }
 
 @media (max-width: 900px) {
   .workspace-root .workspace-topbar.workspace-topbar--contextual {
-    padding: 0 16px !important;
+    padding: 0 16px;
   }
 
   .workspace-root .workspace-canvas {
-    padding: 24px 18px 40px !important;
+    padding: 24px 18px 40px;
   }
 
   .workspace-root .page-heading {
@@ -272,10 +242,6 @@
     max-width: 100%;
   }
 
-  .workspace-root .action-strip {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
   .workspace-root .workspace-notifications-panel,
   .workspace-root .workspace-choice-panel {
     right: 0;
@@ -284,7 +250,7 @@
 
 @media (max-width: 720px) {
   .workspace-root .workspace-sidebar {
-    width: min(300px, 90vw) !important;
+    width: min(300px, 90vw);
   }
 
   .workspace-root .workspace-topbar.workspace-topbar--contextual {
@@ -307,24 +273,24 @@
   }
 
   .workspace-root .workspace-topbar-title {
-    font-size: .77rem !important;
+    font-size: .77rem;
   }
 
   .workspace-root .workspace-mode-switch {
-    width: 84px !important;
-    height: 34px !important;
+    width: 84px;
+    height: 34px;
   }
 
   .workspace-root .workspace-mode-indicator {
-    height: 26px !important;
+    height: 26px;
   }
 
   .workspace-root .workspace-mode-long {
-    display: none !important;
+    display: none;
   }
 
   .workspace-root .workspace-mode-short {
-    display: inline !important;
+    display: inline;
   }
 
   .workspace-root .workspace-utility-button {
@@ -337,7 +303,7 @@
   .workspace-root .workspace-language-button span,
   .workspace-root .workspace-profile-copy,
   .workspace-root .workspace-profile-chevron {
-    display: none !important;
+    display: none;
   }
 
   .workspace-root .workspace-profile-link {
@@ -354,7 +320,7 @@
   }
 
   .workspace-root .workspace-canvas {
-    padding: 20px 14px 34px !important;
+    padding: 20px 14px 34px;
   }
 
   .workspace-root .page-heading {
@@ -376,31 +342,6 @@
   .workspace-root .page-heading .secondary-button,
   .workspace-root .page-heading .ghost-button {
     width: 100%;
-  }
-
-  .workspace-root .account-summary {
-    grid-template-columns: 1fr;
-    padding: 20px;
-  }
-
-  .workspace-root .summary-meta {
-    grid-column: auto;
-    min-height: auto;
-    padding: 16px 0 0;
-    border-left: 0;
-    border-top: 1px solid var(--ws-border, #292d34);
-  }
-
-  .workspace-root .action-strip {
-    grid-template-columns: 1fr;
-  }
-
-  .workspace-root .action-strip > *,
-  .workspace-root .action-strip .primary-button,
-  .workspace-root .action-strip .secondary-button,
-  .workspace-root .action-strip .ghost-button {
-    width: 100%;
-    min-width: 0;
   }
 
   .workspace-root .table-toolbar {
@@ -466,20 +407,15 @@
   }
 
   .workspace-root .workspace-mode-switch {
-    width: 78px !important;
+    width: 78px;
   }
 
   .workspace-root .workspace-mode-switch button {
-    font-size: .6rem !important;
+    font-size: .6rem;
   }
 
   .workspace-root .workspace-profile-link {
-    display: none !important;
-  }
-
-  .workspace-root .metric-grid,
-  .workspace-root .metric-grid-three {
-    grid-template-columns: 1fr;
+    display: none;
   }
 
   .workspace-root .metric-card {

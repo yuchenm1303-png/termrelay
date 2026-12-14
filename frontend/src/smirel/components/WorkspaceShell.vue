@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { featureVisible, loadPublicFlags } from '../core/feature-flags'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -9,6 +10,7 @@ import {
   neutralWorkspacePaths,
   userNavigation,
   userNavigationGroups,
+  navLabelKey,
   type NavItem,
 } from '../core/navigation'
 import { type SmirelLocale } from '../core/i18n'
@@ -35,6 +37,7 @@ function onCanvasAnimationEnd(event: AnimationEvent) {
   }
 }
 onMounted(() => {
+  void loadPublicFlags()
   // Reduced-motion users never receive animationend, so unblock immediately.
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) emit('canvas-entered')
 })
@@ -122,7 +125,7 @@ const navIconByFeature: Record<string, string> = {
   subscriptions: 'credit-card',
   purchase: 'wallet',
   orders: 'receipt',
-  redeem: 'receipt',
+  redeem: 'gift',
   affiliate: 'gift',
   profile: 'user-cog',
   announcements: 'bell',
@@ -136,50 +139,26 @@ const navIconByFeature: Record<string, string> = {
   'admin-channels': 'network',
   'admin-usage': 'chart',
   'admin-ops': 'activity',
+  'admin-audit': 'shield',
   'admin-payment-dashboard': 'credit-card',
   'admin-orders': 'receipt',
   'admin-plans': 'credit-card',
+  'admin-redeem': 'gift',
+  'admin-subscriptions': 'user-check',
+  'admin-affiliate-invites': 'user-plus',
+  'admin-announcements': 'bell',
   'admin-settings': 'settings',
 }
 
-const navLabelKeyByFeature: Record<string, string> = {
-  dashboard: 'nav.dashboard',
-  keys: 'nav.keys',
-  usage: 'nav.usage',
-  'usage-records': 'nav.usageRecords',
-  experience: 'nav.experience',
-  'creative-canvas': 'nav.createCanvas',
-  monitor: 'nav.monitor',
-  wallet: 'nav.wallet',
-  subscriptions: 'nav.subscriptions',
-  purchase: 'nav.purchase',
-  orders: 'nav.orders',
-  redeem: 'nav.redeem',
-  affiliate: 'nav.affiliate',
-  profile: 'nav.profile',
-  announcements: 'nav.announcements',
-  support: 'nav.support',
-  tickets: 'nav.tickets',
-  'admin-dashboard': 'nav.adminDashboard',
-  'admin-users': 'nav.adminUsers',
-  'admin-accounts': 'nav.adminAccounts',
-  'admin-groups': 'nav.adminGroups',
-  'admin-channels': 'nav.adminChannels',
-  'admin-usage': 'nav.adminUsage',
-  'admin-ops': 'nav.adminOps',
-  'admin-payment-dashboard': 'nav.adminPayment',
-  'admin-orders': 'nav.adminOrders',
-  'admin-plans': 'nav.adminPaymentPlans',
-  'admin-settings': 'nav.adminSettings',
-}
-
 function navLabel(item: NavItem) {
-  const key = navLabelKeyByFeature[item.feature]
+  const key = navLabelKey(item.feature)
   return key ? t(key) : item.label
 }
 
 function take(items: NavItem[], features: string[]) {
-  return features.flatMap((feature) => items.filter((item) => item.feature === feature))
+  return features
+    .filter(featureVisible)
+    .flatMap((feature) => items.filter((item) => item.feature === feature))
 }
 
 const navigationGroups = computed<NavGroup[]>(() => {
@@ -217,7 +196,7 @@ const topbarLinks = computed<TopbarLink[]>(() => isAdminWorkspace.value
   : [
       { label: t('quick.model'), path: '/model-plaza', icon: 'layers' },
       { label: t('quick.keys'), path: '/keys', icon: 'key' },
-      { label: t('quick.status'), path: '/monitor', icon: 'activity' },
+      { label: t('quick.usage'), path: '/usage', icon: 'chart' },
     ])
 
 const languageOptions = computed(() => [
@@ -950,6 +929,7 @@ defineExpose({ resetScroll })
 
 .workspace-mode-switch {
   position: relative;
+  flex: 0 0 auto;
   width: 122px;
   height: 36px;
   padding: 3px;

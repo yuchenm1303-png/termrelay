@@ -32,8 +32,8 @@ html.smirel-app .oauth-page .oauth-brand:hover {
 }
 
 html.smirel-app .oauth-page .oauth-brand img {
-  width: 39px !important;
-  height: 39px !important;
+  width: 39px;
+  height: 39px;
   display: block;
   object-fit: contain;
   object-position: left center;
@@ -222,7 +222,7 @@ html.smirel-app .oauth-page .oauth-registration input {
   }
 
   html.smirel-app .oauth-page .oauth-brand img {
-    width: 108px !important;
+    width: 108px;
     max-height: 36px;
   }
 

@@ -14,7 +14,7 @@ import (
 )
 
 // AuditLogHandler 操作审计日志管理接口。
-// 审计日志仅管理员可见；不提供单条删除，仅支持带 TOTP 验证的全量清空。
+// 审计日志仅管理员可见；不提供单条删除，仅支持带 TOTP 验证的批量清理（始终保留最近 30 天）。
 type AuditLogHandler struct {
 	auditService *service.AuditLogService
 	totpService  *service.TotpService
@@ -104,7 +104,7 @@ type auditLogClearRequest struct {
 	TotpCode string `json:"totp_code" binding:"required"`
 }
 
-// Clear 全量清空审计日志。
+// Clear 清空审计日志中早于最近 service.AuditClearProtectedDays 天的记录。
 // POST /api/v1/admin/audit-logs/clear
 //
 // 安全要求（与需求对齐）：
@@ -165,5 +165,5 @@ func (h *AuditLogHandler) Clear(c *gin.Context) {
 
 	// 留痕记录已同步落库，跳过异步审计中间件的重复记录。
 	middleware.SkipAudit(c)
-	response.Success(c, gin.H{"deleted": deleted})
+	response.Success(c, gin.H{"deleted": deleted, "kept_recent_days": service.AuditClearProtectedDays})
 }

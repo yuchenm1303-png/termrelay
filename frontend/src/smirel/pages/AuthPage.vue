@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { clearReferral, storedReferral } from '../core/referral'
 import {
   api,
   buildOAuthStartUrl,
@@ -12,6 +14,8 @@ import {
 import { useSession } from '../core/session'
 import { interfacePreferences } from '../core/preferences'
 import { estimatePasswordStrength } from '../core/password-strength'
+
+const { t } = useI18n()
 
 const route = useRoute()
 const router = useRouter()
@@ -61,27 +65,11 @@ const needsTurnstile = computed(() =>
 )
 const turnstilePending = computed(() => needsTurnstile.value && !turnstileToken.value && !turnstileLoadError.value)
 const turnstileTheme = computed(() => interfacePreferences.resolvedTheme === 'light' ? 'light' : 'dark')
-const titles: Record<string, string> = {
-  login: '登录 Muxway 模枢',
-  register: '创建 Muxway 账户',
-  forgot: '找回密码',
-  reset: '设置新密码',
-}
-const subtitles: Record<string, string> = {
-  login: '继续进入你的 API 工作区。',
-  register: '一个账户管理密钥、用量和服务。',
-  forgot: '输入邮箱，我们会发送重置链接。',
-  reset: '为你的账户设置新的密码。',
-}
-const submitLabels: Record<string, string> = {
-  login: '登录',
-  register: '创建账户',
-  forgot: '发送重置链接',
-  reset: '更新密码',
-}
-const title = computed(() => titles[kind.value] || titles.login)
-const subtitle = computed(() => subtitles[kind.value] || '')
-const submitLabel = computed(() => submitLabels[kind.value] || submitLabels.login)
+const authKinds = ['login', 'register', 'forgot', 'reset']
+const knownKind = computed(() => authKinds.includes(kind.value))
+const title = computed(() => t(`auth.titles.${knownKind.value ? kind.value : 'login'}`))
+const subtitle = computed(() => knownKind.value ? t(`auth.subtitles.${kind.value}`) : '')
+const submitLabel = computed(() => t(`auth.submit.${knownKind.value ? kind.value : 'login'}`))
 const passwordStrength = computed(() => estimatePasswordStrength(password.value, email.value))
 
 function loadTurnstileScript(): Promise<void> {
@@ -170,11 +158,11 @@ async function renderTurnstile() {
       },
       'error-callback': () => {
         turnstileToken.value = ''
-        turnstileLoadError.value = '安全验证暂时不可用，请稍后重试。'
+        turnstileLoadError.value = t('auth.turnstile.unavailable')
       },
     })
   } catch {
-    turnstileLoadError.value = '安全验证加载失败，请刷新页面后重试。'
+    turnstileLoadError.value = t('auth.turnstile.loadFailed')
   }
 }
 
@@ -185,7 +173,7 @@ async function loadPublicAuthSettings() {
     turnstileEnabled.value = Boolean(data.turnstile_enabled)
     turnstileSiteKey.value = String(data.turnstile_site_key || '').trim()
     if (turnstileEnabled.value && !turnstileSiteKey.value) {
-      turnstileLoadError.value = '安全验证尚未完成配置，请联系管理员。'
+      turnstileLoadError.value = t('auth.turnstile.notConfigured')
     }
   } catch {
     // Keep authentication available when public settings cannot be loaded.
@@ -224,11 +212,11 @@ async function submit() {
   error.value = ''
   message.value = ''
   if (kind.value === 'register' && password.value !== confirmPassword.value) {
-    error.value = '两次输入的密码不一致'
+    error.value = t('auth.errors.mismatch')
     return
   }
   if (needsTurnstile.value && !turnstileToken.value) {
-    error.value = turnstileLoadError.value || '请先完成人机验证。'
+    error.value = turnstileLoadError.value || t('auth.turnstile.required')
     return
   }
 
@@ -247,7 +235,8 @@ async function submit() {
         : (isAdmin.value ? '/admin/dashboard' : '/dashboard')
       await router.push(redirect)
     } else if (kind.value === 'register') {
-      await register(email.value.trim(), password.value, turnstileTokenForRequest)
+      await register(email.value.trim(), password.value, turnstileTokenForRequest, storedReferral())
+      clearReferral()
       const redirect = typeof route.query.redirect === 'string'
         ? route.query.redirect
         : (isAdmin.value ? '/admin/dashboard' : '/dashboard')
@@ -257,14 +246,14 @@ async function submit() {
         email: email.value.trim(),
         turnstile_token: turnstileTokenForRequest,
       })
-      message.value = '重置链接已发送，请检查邮箱。'
+      message.value = t('auth.messages.resetSent')
     } else {
       await api.post('/auth/reset-password', {
         email: email.value.trim(),
         token: token.value.trim(),
         new_password: password.value,
       })
-      message.value = '密码已更新，现在可以登录。'
+      message.value = t('auth.messages.passwordUpdated')
     }
   } catch (caught) {
     error.value = getErrorMessage(caught)
@@ -281,36 +270,36 @@ async function submit() {
       <img :src="logoUrl" alt="Muxway" />
       <span>
         <strong>Muxway</strong>
-        <small>模枢 · API SERVICE</small>
+        <small>{{ t('auth.brand') }}</small>
       </span>
     </RouterLink>
 
     <main class="auth-layout">
       <section class="auth-intro" aria-label="Muxway Console">
         <span class="auth-kicker">MUXWAY CONSOLE</span>
-        <h2>统一管理你的<br /><em>API</em> 工作区。</h2>
-        <p>密钥、模型、用量与账单，集中在一个清晰、稳定的控制台。</p>
+        <h2>{{ t('auth.hero.before') }}<br /><em>API</em> {{ t('auth.hero.after') }}</h2>
+        <p>{{ t('auth.hero.lead') }}</p>
 
         <div class="auth-capabilities">
           <div>
             <b>01</b>
             <span>
-              <strong>统一入口</strong>
-              <small>一个账户管理 API Keys 与服务</small>
+              <strong>{{ t('auth.features.entry') }}</strong>
+              <small>{{ t('auth.features.entryHint') }}</small>
             </span>
           </div>
           <div>
             <b>02</b>
             <span>
-              <strong>清晰用量</strong>
-              <small>调用、余额与订单状态集中查看</small>
+              <strong>{{ t('auth.features.usage') }}</strong>
+              <small>{{ t('auth.features.usageHint') }}</small>
             </span>
           </div>
           <div>
             <b>03</b>
             <span>
-              <strong>账户管理</strong>
-              <small>工作区与账户信息统一维护</small>
+              <strong>{{ t('auth.features.account') }}</strong>
+              <small>{{ t('auth.features.accountHint') }}</small>
             </span>
           </div>
         </div>
@@ -338,7 +327,7 @@ async function submit() {
                   <path fill="#EA4335" d="M9 3.58c1.322 0 2.508.455 3.441 1.346l2.582-2.582C13.463.892 11.426 0 9 0A9 9 0 0 0 .957 4.962l3.006 2.332C4.672 5.165 6.656 3.58 9 3.58Z" />
                 </svg>
               </span>
-              <span>使用 Google 继续</span>
+              <span>{{ t('auth.oauth.google') }}</span>
             </button>
             <button type="button" class="oauth-button" @click="startOAuth('github')">
               <span class="oauth-provider-mark github" aria-hidden="true">
@@ -346,15 +335,15 @@ async function submit() {
                   <path fill="currentColor" d="M12 .5C5.648.5.5 5.648.5 12c0 5.08 3.292 9.387 7.86 10.907.575.105.785-.25.785-.555 0-.274-.01-1-.016-1.962-3.197.695-3.872-1.54-3.872-1.54-.523-1.33-1.278-1.684-1.278-1.684-1.045-.714.079-.7.079-.7 1.155.081 1.762 1.186 1.762 1.186 1.027 1.76 2.695 1.252 3.352.957.104-.744.402-1.252.732-1.54-2.552-.291-5.236-1.276-5.236-5.68 0-1.255.449-2.281 1.184-3.085-.118-.291-.513-1.462.113-3.048 0 0 .966-.309 3.165 1.178A10.98 10.98 0 0 1 12 6.096c.977.004 1.96.132 2.88.387 2.198-1.487 3.162-1.178 3.162-1.178.627 1.586.232 2.757.114 3.048.737.804 1.183 1.83 1.183 3.085 0 4.415-2.688 5.386-5.248 5.67.413.355.781 1.057.781 2.13 0 1.538-.014 2.779-.014 3.157 0 .308.207.666.79.553C20.21 21.383 23.5 17.078 23.5 12 23.5 5.648 18.352.5 12 .5Z" />
                 </svg>
               </span>
-              <span>使用 GitHub 继续</span>
+              <span>{{ t('auth.oauth.github') }}</span>
             </button>
           </div>
-          <div class="oauth-divider"><span>或使用邮箱</span></div>
+          <div class="oauth-divider"><span>{{ t('auth.oauth.divider') }}</span></div>
         </div>
 
         <form :class="{ 'with-oauth': showOAuth }" @submit.prevent="submit">
           <div class="auth-field">
-            <label for="auth-email">邮箱</label>
+            <label for="auth-email">{{ t('auth.fields.email') }}</label>
             <span class="auth-field-control">
               <svg class="auth-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7 7.5 6 7.5-6"/></svg>
               <input
@@ -369,7 +358,7 @@ async function submit() {
           </div>
 
           <div v-if="kind !== 'forgot'" class="auth-field">
-            <label for="auth-password">密码</label>
+            <label for="auth-password">{{ t('auth.fields.password') }}</label>
             <span class="auth-field-control">
               <svg class="auth-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
               <input
@@ -380,24 +369,24 @@ async function submit() {
                 required
                 placeholder="••••••••"
               />
-              <button type="button" class="auth-reveal" :aria-label="showPassword ? '隐藏密码' : '显示密码'" :aria-pressed="showPassword" @click.prevent="showPassword = !showPassword">
+              <button type="button" class="auth-reveal" :aria-label="showPassword ? t('auth.reveal.hide') : t('auth.reveal.show')" :aria-pressed="showPassword" @click.prevent="showPassword = !showPassword">
                 <svg v-if="!showPassword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="3"/></svg>
                 <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4 20 20M10.7 6.1A11 11 0 0 1 12 6c6 0 9.5 6 9.5 6a15.8 15.8 0 0 1-3.1 3.5M6.8 7.8C4.1 9.4 2.5 12 2.5 12s3.5 6 9.5 6c1.5 0 2.8-.4 4-1"/><path d="M10 10a3 3 0 0 0 4 4"/></svg>
               </button>
             </span>
             <div v-if="kind === 'register'" class="auth-strength" :class="`level-${passwordStrength.level}`">
               <div class="auth-strength-head">
-                <span>密码强度 <small>仅供参考</small></span>
-                <strong aria-live="polite" aria-atomic="true">{{ passwordStrength.label }}</strong>
+                <span>{{ t('auth.strength.title') }} <small>{{ t('auth.strength.note') }}</small></span>
+                <strong aria-live="polite" aria-atomic="true">{{ t(`auth.strength.labels.${passwordStrength.label}`) }}</strong>
               </div>
               <div
                 class="auth-strength-track"
                 role="meter"
-                aria-label="密码强度估算"
+                :aria-label="t('auth.strength.aria')"
                 aria-valuemin="0"
                 aria-valuemax="4"
                 :aria-valuenow="passwordStrength.level"
-                :aria-valuetext="passwordStrength.label"
+                :aria-valuetext="t(`auth.strength.labels.${passwordStrength.label}`)"
               >
                 <span
                   v-for="step in 4"
@@ -407,12 +396,12 @@ async function submit() {
                   aria-hidden="true"
                 ></span>
               </div>
-              <p class="auth-strength-hint">{{ passwordStrength.hint }}</p>
+              <p class="auth-strength-hint">{{ t(`auth.strength.hints.${passwordStrength.hint}`) }}</p>
             </div>
           </div>
 
           <div v-if="kind === 'register'" class="auth-field">
-            <label for="auth-confirm-password">确认密码</label>
+            <label for="auth-confirm-password">{{ t('auth.fields.confirm') }}</label>
             <span class="auth-field-control">
               <svg class="auth-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
               <input
@@ -423,7 +412,7 @@ async function submit() {
                 required
                 placeholder="••••••••"
               />
-              <button type="button" class="auth-reveal" :aria-label="showConfirmPassword ? '隐藏确认密码' : '显示确认密码'" :aria-pressed="showConfirmPassword" @click.prevent="showConfirmPassword = !showConfirmPassword">
+              <button type="button" class="auth-reveal" :aria-label="showConfirmPassword ? t('auth.reveal.hideConfirm') : t('auth.reveal.showConfirm')" :aria-pressed="showConfirmPassword" @click.prevent="showConfirmPassword = !showConfirmPassword">
                 <svg v-if="!showConfirmPassword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="3"/></svg>
                 <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4 20 20M10.7 6.1A11 11 0 0 1 12 6c6 0 9.5 6 9.5 6a15.8 15.8 0 0 1-3.1 3.5M6.8 7.8C4.1 9.4 2.5 12 2.5 12s3.5 6 9.5 6c1.5 0 2.8-.4 4-1"/><path d="M10 10a3 3 0 0 0 4 4"/></svg>
               </button>
@@ -431,7 +420,7 @@ async function submit() {
           </div>
 
           <div v-if="kind === 'reset'" class="auth-field">
-            <label for="auth-token">重置令牌</label>
+            <label for="auth-token">{{ t('auth.fields.token') }}</label>
             <span class="auth-field-control">
               <input id="auth-token" v-model="token" type="text" required placeholder="Reset token" />
             </span>
@@ -441,7 +430,7 @@ async function submit() {
             <div
               ref="turnstileContainer"
               class="turnstile-widget"
-              aria-label="Cloudflare Turnstile 人机验证"
+              :aria-label="t('auth.turnstile.aria')"
             ></div>
             <p v-if="turnstileLoadError" class="turnstile-error" aria-live="polite">
               {{ turnstileLoadError }}
@@ -456,7 +445,7 @@ async function submit() {
             type="submit"
             :disabled="loading || turnstilePending || Boolean(turnstileLoadError)"
           >
-            <span class="auth-submit-label">{{ loading ? '处理中…' : (previewMode ? '进入预览控制台' : (turnstilePending ? '完成安全验证' : submitLabel)) }}</span>
+            <span class="auth-submit-label">{{ loading ? t('auth.processing') : (previewMode ? t('auth.preview') : (turnstilePending ? t('auth.verifyFirst') : submitLabel)) }}</span>
             <span class="auth-submit-direction" aria-hidden="true">
               <span v-if="loading" class="auth-submit-spinner"></span>
               <svg v-else viewBox="0 0 24 24" fill="none" focusable="false">
@@ -467,17 +456,17 @@ async function submit() {
         </form>
 
         <footer v-if="kind === 'login'">
-          <RouterLink to="/forgot-password">忘记密码？</RouterLink>
-          <span>没有账户？ <RouterLink to="/register">注册</RouterLink></span>
+          <RouterLink to="/forgot-password">{{ t('auth.links.forgot') }}</RouterLink>
+          <span>{{ t('auth.links.noAccount') }} <RouterLink to="/register">{{ t('auth.links.register') }}</RouterLink></span>
         </footer>
         <footer v-else>
-          <RouterLink to="/login">← 返回登录</RouterLink>
+          <RouterLink to="/login">{{ t('auth.links.back') }}</RouterLink>
         </footer>
       </section>
     </main>
 
     <footer class="auth-page-footer">
-      <span>Muxway 模枢 · One API. Every model.</span>
+      <span>{{ t('auth.footer') }}</span>
       <span>Console Access</span>
     </footer>
   </div>

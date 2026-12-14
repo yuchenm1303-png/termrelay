@@ -1,4 +1,15 @@
-import axios, { type AxiosError, type AxiosResponse } from 'axios'
+import axios, { type AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
+import {
+  readErrorCode,
+  requestStepUp,
+  STEP_UP_REQUIRED,
+  STEP_UP_TOTP_NOT_ENABLED,
+  STEP_UP_VERIFY_PATH,
+  stepUpMessage,
+} from './step-up'
+import i18n from './i18n'
+
+type StepUpRetryConfig = InternalAxiosRequestConfig & { stepUpRetried?: boolean }
 
 interface ApiEnvelope<T> {
   code?: number
@@ -33,15 +44,34 @@ api.interceptors.response.use(
     const payload = response.data as ApiEnvelope<unknown>
     if (payload && typeof payload === 'object' && typeof payload.code === 'number') {
       if (payload.code !== 0) {
-        return Promise.reject(new Error(payload.message || '请求失败'))
+        return Promise.reject(new Error(payload.message || i18n.global.t('errors.requestFailed')))
       }
       response.data = payload.data
     }
     return response
   },
-  (error: AxiosError<Record<string, unknown>>) => {
+  async (error: AxiosError<Record<string, unknown>>) => {
     const body = error.response?.data
-    const code = body && typeof body === 'object' && typeof body.code === 'string' ? body.code : ''
+    const code = readErrorCode(body)
+    const config = error.config as StepUpRetryConfig | undefined
+    if (
+      error.response?.status === 403
+      && config
+      && !config.stepUpRetried
+      && config.url !== STEP_UP_VERIFY_PATH
+      && typeof window !== 'undefined'
+    ) {
+      if (code === STEP_UP_REQUIRED) {
+        // Ask for a TOTP code, then replay the original request exactly once.
+        if (await requestStepUp('verify')) {
+          config.stepUpRetried = true
+          return api.request(config)
+        }
+      } else if (code === STEP_UP_TOTP_NOT_ENABLED) {
+        // Nothing to retry: the user must enroll TOTP first.
+        await requestStepUp('enroll')
+      }
+    }
     if (
       error.response?.status === 423
       && code === 'ADMIN_COMPLIANCE_ACK_REQUIRED'
@@ -60,10 +90,12 @@ export function getErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const axiosError = error as AxiosError<ApiEnvelope<unknown> | Record<string, unknown>>
     const body = axiosError.response?.data
+    const friendly = stepUpMessage(readErrorCode(body))
+    if (friendly) return friendly
     if (body && typeof body === 'object' && 'message' in body && typeof body.message === 'string') return body.message
-    if (!axiosError.response) return '无法连接到服务，请稍后重试'
+    if (!axiosError.response) return i18n.global.t('errors.unreachable')
   }
-  return error instanceof Error ? error.message : '请求失败，请稍后重试'
+  return error instanceof Error ? error.message : i18n.global.t('errors.requestFailedRetry')
 }
 
 export function sanitizeOAuthRedirect(value: unknown, fallback = '/dashboard'): string {

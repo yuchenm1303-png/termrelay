@@ -112,45 +112,45 @@ const generatedLabel = computed(() => {
 })
 
 const rangeLabel = computed(() => {
-  if (!trend.value.length) return `最近 ${periodDays.value} 天`
+  if (!trend.value.length) return t('opsAdmin.lastDays', { days: periodDays.value })
   const first = trend.value[0]?.date?.slice(0, 10)
   const last = trend.value[trend.value.length - 1]?.date?.slice(0, 10)
   // A single recorded day is a point, not a multi-day trend. Avoid
   // repeating its date at both ends of the chart and summary.
-  if (first && first === last) return `${first} · 单日记录`
-  return first && last ? `${first} — ${last}` : `最近 ${periodDays.value} 天`
+  if (first && first === last) return t('opsAdmin.singleDay', { date: first })
+  return first && last ? `${first} — ${last}` : t('opsAdmin.lastDays', { days: periodDays.value })
 })
 
 const trendCharts = computed(() => [
   {
     key: 'requests',
     eyebrow: 'REQUESTS',
-    label: '请求量趋势',
+    label: t('opsAdmin.charts.requests'),
     value: compact(periodRequests.value),
     unit: 'REQUESTS',
     points: sparkline((point) => point.requests),
     singlePointY: periodRequests.value > 0 ? 52 : 94,
-    peak: `峰值 ${compact(peakRequests.value)} / 日`,
+    peak: t('opsAdmin.charts.peak', { value: compact(peakRequests.value) }),
   },
   {
     key: 'tokens',
     eyebrow: 'TOKENS',
-    label: 'Token 趋势',
+    label: t('opsAdmin.charts.tokens'),
     value: compact(periodTokens.value),
     unit: 'TOKENS',
     points: sparkline((point) => point.total_tokens),
     singlePointY: periodTokens.value > 0 ? 52 : 94,
-    peak: `日均 ${compact(trend.value.length ? periodTokens.value / trend.value.length : 0)}`,
+    peak: t('opsAdmin.charts.dailyAvg', { value: compact(trend.value.length ? periodTokens.value / trend.value.length : 0) }),
   },
   {
     key: 'cost',
     eyebrow: 'ACTUAL COST',
-    label: '实际成本趋势',
+    label: t('opsAdmin.charts.cost'),
     value: money(periodCost.value),
     unit: 'USD',
     points: sparkline((point) => point.actual_cost),
     singlePointY: periodCost.value > 0 ? 52 : 94,
-    peak: `单次均值 ${money(averageCostPerRequest.value, 4)}`,
+    peak: t('opsAdmin.charts.perRequest', { value: money(averageCostPerRequest.value, 4) }),
   },
 ])
 
@@ -197,13 +197,13 @@ onMounted(() => void load())
       <div class="ops-snapshot-state" :class="{ ready: refreshedAt && !error && !stats.stats_stale, stale: stats.stats_stale }">
         <span class="ops-state-icon"><WorkspaceNavIcon name="activity" /></span>
         <span>
-          <strong>{{ stats.stats_stale ? '统计数据正在追赶' : (refreshedAt ? t('admin.dataSynced') : t('admin.waitingData')) }}</strong>
+          <strong>{{ stats.stats_stale ? t('opsAdmin.stale') : (refreshedAt ? t('admin.dataSynced') : t('admin.waitingData')) }}</strong>
           <small>{{ generatedLabel }}</small>
         </span>
       </div>
       <div class="ops-toolbar">
-        <div class="ops-period-switch" role="group" aria-label="趋势统计范围">
-          <button v-for="days in ([7, 30, 90] as PeriodDays[])" :key="days" type="button" :class="{ active: periodDays === days }" :aria-pressed="periodDays === days" :title="`最近 ${days} 天`" :disabled="loading" @click="setPeriod(days)">
+        <div class="ops-period-switch" role="group" :aria-label="t('opsAdmin.periodLabel')">
+          <button v-for="days in ([7, 30, 90] as PeriodDays[])" :key="days" type="button" :class="{ active: periodDays === days }" :aria-pressed="periodDays === days" :title="t('opsAdmin.lastDays', { days: days })" :disabled="loading" @click="setPeriod(days)">
             {{ days }}D
           </button>
         </div>
@@ -221,24 +221,24 @@ onMounted(() => void load())
 
     <section class="ops-metric-strip" aria-label="Operations snapshot">
       <article>
-        <span class="ops-metric-label">今日请求</span>
+        <span class="ops-metric-label">{{ t('opsAdmin.today.requests') }}</span>
         <div><strong>{{ compact(stats.today_requests) }}</strong><small>REQ</small></div>
-        <p>今日累计请求量</p>
+        <p>{{ t('opsAdmin.today.requestsHint') }}</p>
       </article>
       <article>
-        <span class="ops-metric-label">今日 Token</span>
+        <span class="ops-metric-label">{{ t('opsAdmin.today.tokens') }}</span>
         <div><strong>{{ compact(stats.today_tokens) }}</strong><small>TOKENS</small></div>
-        <p>今日累计 Token 用量</p>
+        <p>{{ t('opsAdmin.today.tokensHint') }}</p>
       </article>
       <article>
-        <span class="ops-metric-label">今日费用</span>
+        <span class="ops-metric-label">{{ t('opsAdmin.today.cost') }}</span>
         <div><strong>{{ money(stats.today_actual_cost) }}</strong><small>USD</small></div>
-        <p>今日实际扣除成本</p>
+        <p>{{ t('opsAdmin.today.costHint') }}</p>
       </article>
       <article>
-        <span class="ops-metric-label">实时请求率</span>
+        <span class="ops-metric-label">{{ t('opsAdmin.rate') }}</span>
         <div><strong>{{ compact(stats.rpm) }}</strong><small>RPM</small></div>
-        <p>近 5 分钟平均请求率 · TPM {{ compact(stats.tpm) }}</p>
+        <p>{{ t('opsAdmin.rateHint', { tpm: compact(stats.tpm) }) }}</p>
       </article>
     </section>
 
@@ -247,7 +247,7 @@ onMounted(() => void load())
         <header class="ops-panel-head">
           <div>
             <span>USAGE ANALYTICS</span>
-            <strong>真实用量趋势</strong>
+            <strong>{{ t('opsAdmin.trend.title') }}</strong>
           </div>
           <small class="ops-range-label">{{ rangeLabel }}</small>
         </header>
@@ -274,14 +274,14 @@ onMounted(() => void load())
                 </template>
               </svg>
               <div v-if="trend.length > 1" class="ops-trend-axis"><span>{{ trend[0]?.date?.slice(5, 10) }}</span><span>{{ trend[trend.length - 1]?.date?.slice(5, 10) }}</span></div>
-              <div v-else class="ops-trend-axis ops-single-axis"><span>{{ trend[0]?.date?.slice(5, 10) }}</span><span>仅一天记录 · 无法构成趋势</span></div>
+              <div v-else class="ops-trend-axis ops-single-axis"><span>{{ trend[0]?.date?.slice(5, 10) }}</span><span>{{ t('opsAdmin.trend.singleDay') }}</span></div>
             </div>
           </article>
         </div>
         <div v-else class="ops-trend-empty">
           <WorkspaceNavIcon name="chart" />
-          <strong>当前周期暂无真实用量记录</strong>
-          <span>趋势区只展示后端 usage trend 接口返回的数据，不使用模拟曲线。</span>
+          <strong>{{ t('opsAdmin.trend.empty') }}</strong>
+          <span>{{ t('opsAdmin.trend.emptyHint') }}</span>
         </div>
       </section>
 
@@ -289,40 +289,40 @@ onMounted(() => void load())
         <header class="ops-panel-head">
           <div>
             <span>PERIOD OVERVIEW</span>
-            <strong>周期详细指标</strong>
+            <strong>{{ t('opsAdmin.period.title') }}</strong>
           </div>
           <RouterLink to="/admin/usage">{{ t('admin.usageRecords') }} →</RouterLink>
         </header>
 
         <div class="ops-period-total">
-          <span>最近 {{ periodDays }} 天实际成本</span>
+          <span>{{ t('opsAdmin.period.cost', { days: periodDays }) }}</span>
           <strong>{{ money(periodCost) }}</strong>
           <small>{{ rangeLabel }}</small>
         </div>
 
         <dl class="ops-period-list">
           <div>
-            <dt>周期请求量</dt>
+            <dt>{{ t('opsAdmin.period.requests') }}</dt>
             <dd>{{ compact(periodRequests) }}</dd>
           </div>
           <div>
-            <dt>周期 Token</dt>
+            <dt>{{ t('opsAdmin.period.tokens') }}</dt>
             <dd>{{ compact(periodTokens) }}</dd>
           </div>
           <div>
-            <dt>日均请求</dt>
+            <dt>{{ t('opsAdmin.period.dailyRequests') }}</dt>
             <dd>{{ compact(averageRequests) }}</dd>
           </div>
           <div>
-            <dt>单次平均成本</dt>
+            <dt>{{ t('opsAdmin.period.avgCost') }}</dt>
             <dd>{{ money(averageCostPerRequest, 4) }}</dd>
           </div>
           <div>
-            <dt>请求峰值</dt>
-            <dd>{{ compact(peakRequests) }} / 日</dd>
+            <dt>{{ t('opsAdmin.period.peak') }}</dt>
+            <dd>{{ t('opsAdmin.period.perDay', { value: compact(peakRequests) }) }}</dd>
           </div>
           <div>
-            <dt>当前平均响应</dt>
+            <dt>{{ t('opsAdmin.period.latency') }}</dt>
             <dd>{{ duration(stats.average_duration_ms) }}</dd>
           </div>
         </dl>
