@@ -21,6 +21,7 @@ import AdminPaymentConfigPage from '../smirel/pages/AdminPaymentConfigPage.vue'
 import AdminRevenueSplitPage from '../smirel/pages/AdminRevenueSplitPage.vue'
 import AdminOrdersPage from '../smirel/pages/AdminOrdersPage.vue'
 import AdminCompliancePage from '../smirel/pages/AdminCompliancePage.vue'
+import AdminAuditLogsPage from '../smirel/pages/AdminAuditLogsPage.vue'
 import ModelCatalogPage from '../smirel/pages/ModelCatalogPage.vue'
 import PublicPage from '../smirel/pages/PublicPage.vue'
 import NotFoundPage from '../smirel/pages/NotFoundPage.vue'
@@ -69,7 +70,9 @@ const workspaceRoutes: RouteRecordRaw[] = [
                     ? AdminPaymentConfigPage
                     : item.path === '/admin/payment/revenue-split'
                       ? AdminRevenueSplitPage
-                      : WorkspacePage,
+                      : item.path === '/admin/audit-logs'
+                        ? AdminAuditLogsPage
+                        : WorkspacePage,
     meta: { shell: 'workspace', requiresAuth: true, requiresAdmin: true, title: item.label, feature: item.feature },
   })),
 ]
