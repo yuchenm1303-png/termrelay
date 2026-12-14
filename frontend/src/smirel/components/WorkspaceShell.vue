@@ -141,6 +141,7 @@ const navIconByFeature: Record<string, string> = {
   'admin-orders': 'receipt',
   'admin-plans': 'credit-card',
   'admin-redeem': 'gift',
+  'admin-subscriptions': 'user-check',
   'admin-announcements': 'bell',
   'admin-settings': 'settings',
 }
@@ -175,6 +176,7 @@ const navLabelKeyByFeature: Record<string, string> = {
   'admin-orders': 'nav.adminOrders',
   'admin-plans': 'nav.adminPaymentPlans',
   'admin-redeem': 'nav.adminRedeem',
+  'admin-subscriptions': 'nav.adminSubscriptions',
   'admin-announcements': 'nav.adminAnnouncements',
   'admin-settings': 'nav.adminSettings',
 }

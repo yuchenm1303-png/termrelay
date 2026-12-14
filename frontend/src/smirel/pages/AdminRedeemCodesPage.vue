@@ -5,6 +5,7 @@
 // replay or a double click cannot mint a second batch.
 import { computed, onMounted, ref } from 'vue'
 import { api, getErrorMessage } from '../core/api'
+import { newIdempotencyKey } from '../core/admin-users'
 import '../styles/console-table.css'
 
 export type RedeemCode = {
@@ -176,18 +177,11 @@ const groups = ref<GroupOption[]>([])
 const idempotencyKey = ref('')
 const form = ref({ count: 10, type: 'balance', value: 10, groupId: '' as number | '', validityDays: 30, expiresInDays: '' as number | '' })
 
-function newIdempotencyKey(): string {
-  const random = typeof crypto !== 'undefined' && 'randomUUID' in crypto
-    ? crypto.randomUUID()
-    : Math.random().toString(36).slice(2) + Date.now().toString(36)
-  return 'redeem-generate-' + random
-}
-
 async function openGenerate(): Promise<void> {
   showGenerate.value = true
   generated.value = []
   generateError.value = ''
-  idempotencyKey.value = newIdempotencyKey()
+  idempotencyKey.value = newIdempotencyKey('redeem-generate')
   if (!groups.value.length) {
     try {
       const { data } = await api.get<GroupOption[]>('/admin/groups/all')
@@ -252,7 +246,7 @@ async function submitGenerate(): Promise<void> {
 function generateAgain(): void {
   generated.value = []
   generateError.value = ''
-  idempotencyKey.value = newIdempotencyKey()
+  idempotencyKey.value = newIdempotencyKey('redeem-generate')
 }
 
 onMounted(load)

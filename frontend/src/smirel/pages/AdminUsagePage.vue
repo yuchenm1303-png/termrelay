@@ -4,6 +4,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { api, getErrorMessage } from '../core/api'
 import { usageEndpoint, usageTotalTokens } from '../core/usage'
+import { resolveUserInput } from '../core/admin-users'
 import '../styles/console-table.css'
 
 type Named = { id: number; name?: string; email?: string; username?: string }
@@ -107,22 +108,13 @@ const filterParams = computed(() => {
 })
 
 async function resolveUser(): Promise<boolean> {
-  const raw = userQuery.value.trim()
-  resolvedUserId.value = null
-  if (!raw) return true
-  if (/^\d+$/.test(raw)) {
-    resolvedUserId.value = Number(raw)
-    return true
-  }
-  const { data } = await api.get<Array<{ id: number; email: string }>>('/admin/usage/search-users', { params: { q: raw } })
-  const matches = Array.isArray(data) ? data : []
-  const exact = matches.find((user) => user.email.toLowerCase() === raw.toLowerCase())
-  const pick = exact || (matches.length === 1 ? matches[0] : null)
-  if (!pick) {
-    error.value = matches.length ? `找到 ${matches.length} 个用户，请输入完整邮箱或用户 ID` : '没有找到这个用户'
+  const result = await resolveUserInput(userQuery.value)
+  if (!result.ok) {
+    error.value = result.message
+    resolvedUserId.value = null
     return false
   }
-  resolvedUserId.value = pick.id
+  resolvedUserId.value = result.id
   return true
 }
 

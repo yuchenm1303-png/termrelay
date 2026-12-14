@@ -26,6 +26,7 @@ import AdminRedeemCodesPage from '../smirel/pages/AdminRedeemCodesPage.vue'
 import AdminUsagePage from '../smirel/pages/AdminUsagePage.vue'
 import AdminAuditLogsPage from '../smirel/pages/AdminAuditLogsPage.vue'
 import AdminAnnouncementsPage from '../smirel/pages/AdminAnnouncementsPage.vue'
+import AdminSubscriptionsPage from '../smirel/pages/AdminSubscriptionsPage.vue'
 import UserRedeemPage from '../smirel/pages/UserRedeemPage.vue'
 import UserAnnouncementsPage from '../smirel/pages/UserAnnouncementsPage.vue'
 import ModelCatalogPage from '../smirel/pages/ModelCatalogPage.vue'
@@ -63,6 +64,7 @@ const adminPages: Record<string, Component> = {
   '/admin/usage': AdminUsagePage,
   '/admin/redeem': AdminRedeemCodesPage,
   '/admin/announcements': AdminAnnouncementsPage,
+  '/admin/subscriptions': AdminSubscriptionsPage,
 }
 
 const workspaceRoutes: RouteRecordRaw[] = [
