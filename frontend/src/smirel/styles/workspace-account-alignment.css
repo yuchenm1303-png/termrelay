@@ -21,7 +21,7 @@
 .workspace-root .workspace-topbar-actions .home-account-menu--workspace .home-account-trigger.is-workspace {
   height: 36px;
   min-height: 36px;
-  padding: 0 9px 0 5px !important;
+  padding: 0 9px 0 5px;
   box-sizing: border-box;
   align-self: center;
 }

@@ -65,8 +65,8 @@ html.smirel-app[data-theme='light'] .workspace-root .home-account-menu--workspac
 
 html.smirel-app[data-theme='light'] .workspace-root .home-account-menu--workspace .home-account-trigger:hover,
 html.smirel-app[data-theme='light'] .workspace-root .home-account-menu--workspace .home-account-trigger.is-open {
-  border-color: var(--light-border-strong) !important;
-  background: var(--light-surface-soft) !important;
+  border-color: var(--light-border-strong);
+  background: var(--light-surface-soft);
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .home-account-menu--workspace .home-account-trigger-avatar {

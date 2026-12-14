@@ -222,7 +222,7 @@ html.smirel-app .oauth-page .oauth-registration input {
   }
 
   html.smirel-app .oauth-page .oauth-brand img {
-    width: 108px !important;
+    width: 108px;
     max-height: 36px;
   }
 

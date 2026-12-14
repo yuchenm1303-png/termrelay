@@ -87,7 +87,7 @@
   padding: 0 17px;
   color: var(--header-muted);
   border-radius: 999px;
-  transition: color .24s ease, box-shadow .3s ease !important;
+  transition: color .24s ease, box-shadow .3s ease;
 }
 .home-page .home-topbar .home-nav a::before {
   inset: 0;
@@ -287,7 +287,7 @@ html.smirel-app[data-theme='dark'] .home-page .home-topbar .home-account-menu--t
 .home-page .home-topbar .home-language-toggle,
 .home-page .home-topbar .home-theme-toggle { border-radius: 13px; }
 .home-page .home-topbar .home-register {
-  border-radius: 14px !important;
+  border-radius: 14px;
 }
 @media (max-width: 1040px) {
   .home-page .home-topbar { grid-template-columns: minmax(0, 1fr) auto; }

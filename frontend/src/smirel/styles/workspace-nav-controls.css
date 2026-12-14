@@ -14,14 +14,14 @@
     position: relative;
     box-sizing: border-box;
     width: 36px;
-    height: 36px !important;
+    height: 36px;
     min-width: 36px;
     min-height: 36px;
     flex: 0 0 36px;
-    padding: 0 !important;
+    padding: 0;
     border: 1px solid var(--ws-border);
     border-radius: 10px;
-    display: grid !important;
+    display: grid;
     place-items: center;
     color: var(--ws-muted);
     background: var(--ws-surface);
@@ -90,7 +90,7 @@
     color: var(--ws-text);
     background: none;
     box-shadow: none;
-    font-size: .98rem !important;
+    font-size: .98rem;
     line-height: 36px;
     font-weight: 680;
     letter-spacing: -.01em;

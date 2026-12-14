@@ -60,16 +60,16 @@
 }
 
 .smirel-app select:not([multiple]):hover:not(:disabled) {
-  border-color: var(--select-border-hover) !important;
-  background-color: var(--select-bg-hover) !important;
-  color: #eef2f5 !important;
+  border-color: var(--select-border-hover);
+  background-color: var(--select-bg-hover);
+  color: #eef2f5;
 }
 
 .smirel-app select:not([multiple]):focus-visible,
 .smirel-app select:not([multiple]):open {
-  border-color: var(--select-border-focus) !important;
-  background-color: var(--select-bg-open) !important;
-  box-shadow: 0 0 0 3px var(--select-focus-ring), inset 0 1px rgba(255, 255, 255, .02) !important;
+  border-color: var(--select-border-focus);
+  background-color: var(--select-bg-open);
+  box-shadow: 0 0 0 3px var(--select-focus-ring), inset 0 1px rgba(255, 255, 255, .02);
 }
 
 .smirel-app select:disabled {
@@ -338,7 +338,7 @@ html.smirel-app[data-theme='light'] select {
 }
 
 html.smirel-app[data-theme='light'] select:not([multiple]):hover:not(:disabled) {
-  color: #1f2b36 !important;
+  color: #1f2b36;
 }
 
 html.smirel-app[data-theme='light'] .select-control:hover > svg,
@@ -367,7 +367,7 @@ html.smirel-app[data-theme='light'] .select-control:has(select:open) > svg {
  */
 html.smirel-app[data-theme='light'] select,
 html.smirel-app[data-theme='light'] select::picker(select) {
-  color-scheme: light !important;
+  color-scheme: light;
 }
 
 @supports (appearance: base-select) {

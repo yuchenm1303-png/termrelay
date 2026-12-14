@@ -163,11 +163,11 @@ html.smirel-app[data-theme='dark'] .workspace-root .workspace-brand-row {
   background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
-  backdrop-filter: none !important;
+  backdrop-filter: none;
   -webkit-backdrop-filter: none !important;
 }
 .workspace-root .workspace-sidebar .workspace-brand-row .brand-link:focus-visible {
-  outline: 2px solid rgba(69, 143, 221, .6) !important;
+  outline: 2px solid rgba(69, 143, 221, .6);
   outline-offset: 2px;
 }
 

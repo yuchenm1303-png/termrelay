@@ -112,20 +112,20 @@ html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-f
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-field input:hover:not(:disabled):not([readonly]) {
-  border-color: #c6d0d9 !important;
+  border-color: #c6d0d9;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-field input:focus:not(:disabled):not([readonly]) {
-  border-color: #70a7ce !important;
-  background: #ffffff !important;
-  box-shadow: 0 0 0 3px rgba(58, 137, 191, .10) !important;
+  border-color: #70a7ce;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(58, 137, 191, .10);
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-field input[readonly],
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-field input:disabled {
   border-color: #e0e5ea;
   background: #f4f6f8;
-  color: #7c8792 !important;
+  color: #7c8792;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-error {
@@ -141,9 +141,9 @@ html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-b
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-button.secondary:hover:not(:disabled) {
-  border-color: #c5ced7 !important;
-  background: #f6f8fa !important;
-  color: #202a34 !important;
+  border-color: #c5ced7;
+  background: #f6f8fa;
+  color: #202a34;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-text-button,
@@ -153,7 +153,7 @@ html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-l
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-text-button:hover,
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-link:hover {
-  color: #155f98 !important;
+  color: #155f98;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-switch {
@@ -182,19 +182,19 @@ html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-b
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-button.danger:hover:not(:disabled) {
-  border-color: #e0b3ba !important;
-  background: #fff0f2 !important;
-  color: #963844 !important;
+  border-color: #e0b3ba;
+  background: #fff0f2;
+  color: #963844;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-danger-card {
-  border-color: #ecd5d9 !important;
-  background: #fffafa !important;
-  box-shadow: 0 1px 2px rgba(72, 34, 40, .025) !important;
+  border-color: #ecd5d9;
+  background: #fffafa;
+  box-shadow: 0 1px 2px rgba(72, 34, 40, .025);
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .danger-kicker {
-  color: #a4545f !important;
+  color: #a4545f;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .delete-account-row {

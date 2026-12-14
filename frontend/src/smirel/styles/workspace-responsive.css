@@ -284,7 +284,7 @@
 
 @media (max-width: 720px) {
   .workspace-root .workspace-sidebar {
-    width: min(300px, 90vw) !important;
+    width: min(300px, 90vw);
   }
 
   .workspace-root .workspace-topbar.workspace-topbar--contextual {
@@ -354,7 +354,7 @@
   }
 
   .workspace-root .workspace-canvas {
-    padding: 20px 14px 34px !important;
+    padding: 20px 14px 34px;
   }
 
   .workspace-root .page-heading {
@@ -466,7 +466,7 @@
   }
 
   .workspace-root .workspace-mode-switch {
-    width: 78px !important;
+    width: 78px;
   }
 
   .workspace-root .workspace-mode-switch button {
