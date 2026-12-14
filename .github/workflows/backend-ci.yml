@@ -43,6 +43,7 @@ jobs:
               - 'frontend/tsconfig*.json'
               - 'frontend/vite.config.*'
               - 'frontend/eslint.config.*'
+              - 'frontend/e2e/**'
               - 'Makefile'
               - '.github/workflows/backend-ci.yml'
             backend:
@@ -137,6 +138,42 @@ jobs:
         run: pnpm install --frozen-lockfile --prefer-offline
       - name: Frontend lint, typecheck and full vitest
         run: make test-frontend
+
+  # Browser smoke tests: the production build served by vite preview, with
+  # every API call mocked in the browser. Catches pages that fail to render,
+  # broken route guards and redirects, and the login / API key flows.
+  frontend-e2e:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile --prefer-offline
+      - name: Install Chromium for Playwright
+        working-directory: frontend
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Build and run browser smoke tests
+        run: make test-frontend-e2e
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-results
+          path: frontend/test-results/
+          retention-days: 7
 
   golangci-lint:
     needs: changes
