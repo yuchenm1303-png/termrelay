@@ -27,12 +27,15 @@ import AdminUsagePage from '../smirel/pages/AdminUsagePage.vue'
 import AdminAuditLogsPage from '../smirel/pages/AdminAuditLogsPage.vue'
 import AdminAnnouncementsPage from '../smirel/pages/AdminAnnouncementsPage.vue'
 import AdminSubscriptionsPage from '../smirel/pages/AdminSubscriptionsPage.vue'
+import AdminAffiliateRecordsPage from '../smirel/pages/AdminAffiliateRecordsPage.vue'
+import UserAffiliatePage from '../smirel/pages/UserAffiliatePage.vue'
 import UserRedeemPage from '../smirel/pages/UserRedeemPage.vue'
 import UserAnnouncementsPage from '../smirel/pages/UserAnnouncementsPage.vue'
 import ModelCatalogPage from '../smirel/pages/ModelCatalogPage.vue'
 import PublicPage from '../smirel/pages/PublicPage.vue'
 import NotFoundPage from '../smirel/pages/NotFoundPage.vue'
 import { isAuthenticated, isAdmin } from '../smirel/core/session'
+import { captureReferral } from '../smirel/core/referral'
 import { adminNavigation, userNavigation, userSecondaryRoutes } from '../smirel/core/navigation'
 
 // Dedicated page per workspace path. Paths missing here fall back to the generic
@@ -46,6 +49,7 @@ const userPages: Record<string, Component> = {
   '/orders': UserOrdersPage,
   '/redeem': UserRedeemPage,
   '/announcements': UserAnnouncementsPage,
+  '/affiliate': UserAffiliatePage,
 }
 
 const adminPages: Record<string, Component> = {
@@ -65,6 +69,9 @@ const adminPages: Record<string, Component> = {
   '/admin/redeem': AdminRedeemCodesPage,
   '/admin/announcements': AdminAnnouncementsPage,
   '/admin/subscriptions': AdminSubscriptionsPage,
+  '/admin/affiliates/invites': AdminAffiliateRecordsPage,
+  '/admin/affiliates/rebates': AdminAffiliateRecordsPage,
+  '/admin/affiliates/transfers': AdminAffiliateRecordsPage,
 }
 
 const workspaceRoutes: RouteRecordRaw[] = [
@@ -127,6 +134,7 @@ const router = createRouter({
 })
 
 router.beforeEach((to) => {
+  captureReferral(to.query)
   document.title = `${String(to.meta.title || 'Muxway')} · Muxway 模枢`
 
   if (to.meta.requiresAuth && !isAuthenticated.value) {

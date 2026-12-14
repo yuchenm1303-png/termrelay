@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { clearReferral, storedReferral } from '../core/referral'
 import {
   api,
   buildOAuthStartUrl,
@@ -247,7 +248,8 @@ async function submit() {
         : (isAdmin.value ? '/admin/dashboard' : '/dashboard')
       await router.push(redirect)
     } else if (kind.value === 'register') {
-      await register(email.value.trim(), password.value, turnstileTokenForRequest)
+      await register(email.value.trim(), password.value, turnstileTokenForRequest, storedReferral())
+      clearReferral()
       const redirect = typeof route.query.redirect === 'string'
         ? route.query.redirect
         : (isAdmin.value ? '/admin/dashboard' : '/dashboard')

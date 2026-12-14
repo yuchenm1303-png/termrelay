@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { featureVisible, loadPublicFlags } from '../core/feature-flags'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -35,6 +36,7 @@ function onCanvasAnimationEnd(event: AnimationEvent) {
   }
 }
 onMounted(() => {
+  void loadPublicFlags()
   // Reduced-motion users never receive animationend, so unblock immediately.
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) emit('canvas-entered')
 })
@@ -142,6 +144,7 @@ const navIconByFeature: Record<string, string> = {
   'admin-plans': 'credit-card',
   'admin-redeem': 'gift',
   'admin-subscriptions': 'user-check',
+  'admin-affiliate-invites': 'user-plus',
   'admin-announcements': 'bell',
   'admin-settings': 'settings',
 }
@@ -177,6 +180,7 @@ const navLabelKeyByFeature: Record<string, string> = {
   'admin-plans': 'nav.adminPaymentPlans',
   'admin-redeem': 'nav.adminRedeem',
   'admin-subscriptions': 'nav.adminSubscriptions',
+  'admin-affiliate-invites': 'nav.adminAffiliate',
   'admin-announcements': 'nav.adminAnnouncements',
   'admin-settings': 'nav.adminSettings',
 }
@@ -187,7 +191,9 @@ function navLabel(item: NavItem) {
 }
 
 function take(items: NavItem[], features: string[]) {
-  return features.flatMap((feature) => items.filter((item) => item.feature === feature))
+  return features
+    .filter(featureVisible)
+    .flatMap((feature) => items.filter((item) => item.feature === feature))
 }
 
 const navigationGroups = computed<NavGroup[]>(() => {

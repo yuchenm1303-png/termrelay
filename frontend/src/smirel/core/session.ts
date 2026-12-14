@@ -104,12 +104,13 @@ export async function login(email: string, password: string, turnstileToken = ''
   persist(data)
 }
 
-export async function register(email: string, password: string, turnstileToken = '') {
+export async function register(email: string, password: string, turnstileToken = '', affCode = '') {
   if (previewMode) return
   const { data } = await api.post<AuthResult>('/auth/register', {
     email,
     password,
     turnstile_token: turnstileToken,
+    ...(affCode ? { aff_code: affCode } : {}),
   })
   persist(data)
 }
