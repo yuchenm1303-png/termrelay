@@ -2,9 +2,12 @@
 // Announcement management (/admin/announcements CRUD).
 // Targeting rules (subscription / balance conditions) are kept as-is when an
 // existing announcement is edited; new announcements go to everyone.
+import { useI18n } from 'vue-i18n'
 import { computed, onMounted, ref } from 'vue'
 import { api, getErrorMessage } from '../core/api'
 import '../styles/console-table.css'
+
+const { t, locale } = useI18n()
 
 type Targeting = { any_of?: Array<{ all_of?: unknown[] }> }
 
@@ -25,8 +28,8 @@ type Paged<T> = { items: T[]; total: number; page: number; page_size: number; pa
 
 const PAGE_SIZE = 20
 
-const statusLabels: Record<string, string> = { draft: '草稿', active: '已发布', archived: '已归档' }
-const notifyLabels: Record<string, string> = { silent: '静默', popup: '弹窗提醒' }
+const statusLabels = computed<Record<string, string>>(() => ({ draft: t('announcementsAdmin.status.draft'), active: t('announcementsAdmin.status.active'), archived: t('announcementsAdmin.status.archived') }))
+const notifyLabels = computed<Record<string, string>>(() => ({ silent: t('announcementsAdmin.notify.silent'), popup: t('announcementsAdmin.notify.popup') }))
 
 const items = ref<Announcement[]>([])
 const total = ref(0)
@@ -71,7 +74,7 @@ function goTo(next: number): void {
 function formatTime(value?: string | null): string {
   if (!value) return '—'
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString('zh-CN', { hour12: false })
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString(locale.value, { hour12: false })
 }
 
 function statusClass(item: Announcement): string {
@@ -88,8 +91,8 @@ function isLive(item: Announcement): boolean {
 }
 
 function windowLabel(item: Announcement): string {
-  if (!item.starts_at && !item.ends_at) return '长期'
-  return `${item.starts_at ? formatTime(item.starts_at) : '立即'} → ${item.ends_at ? formatTime(item.ends_at) : '不结束'}`
+  if (!item.starts_at && !item.ends_at) return t('announcementsAdmin.window.always')
+  return `${item.starts_at ? formatTime(item.starts_at) : t('announcementsAdmin.window.now')} → ${item.ends_at ? formatTime(item.ends_at) : t('announcementsAdmin.window.never')}`
 }
 
 function hasTargeting(item?: Pick<Announcement, 'targeting'> | null): boolean {
@@ -131,18 +134,18 @@ function closeEditor(): void {
   editing.value = null
 }
 
-const editorTitle = computed(() => editing.value ? '编辑公告' : '新建公告')
+const editorTitle = computed(() => editing.value ? t('announcementsAdmin.editor.edit') : t('announcementsAdmin.editor.create'))
 
 async function save(): Promise<void> {
   const f = form.value
   if (!f.title.trim() || !f.content.trim()) {
-    editorError.value = '标题和内容不能为空'
+    editorError.value = t('announcementsAdmin.errors.required')
     return
   }
   const startsAt = toUnixSeconds(f.startsAt)
   const endsAt = toUnixSeconds(f.endsAt)
   if (startsAt && endsAt && endsAt <= startsAt) {
-    editorError.value = '结束时间必须晚于开始时间'
+    editorError.value = t('announcementsAdmin.errors.window')
     return
   }
   saving.value = true
@@ -151,10 +154,10 @@ async function save(): Promise<void> {
   try {
     if (editing.value) {
       await api.put(`/admin/announcements/${editing.value.id}`, body)
-      notice.value = `已保存「${body.title}」`
+      notice.value = t('announcementsAdmin.notice.saved', { title: body.title })
     } else {
       await api.post('/admin/announcements', body)
-      notice.value = `已创建「${body.title}」`
+      notice.value = t('announcementsAdmin.notice.created', { title: body.title })
       page.value = 1
     }
     closeEditor()
@@ -170,8 +173,8 @@ async function setStatus(item: Announcement, status: string): Promise<void> {
   error.value = ''
   try {
     await api.put(`/admin/announcements/${item.id}`, { status })
-    const verb: Record<string, string> = { active: '已发布', archived: '已归档', draft: '已设为草稿' }
-    notice.value = `「${item.title}」${verb[status] || '已更新'}`
+    const key = ['active', 'archived', 'draft'].includes(status) ? status : 'updated'
+    notice.value = t(`announcementsAdmin.notice.${key}`, { title: item.title })
     await load()
   } catch (caught) {
     error.value = getErrorMessage(caught)
@@ -179,11 +182,11 @@ async function setStatus(item: Announcement, status: string): Promise<void> {
 }
 
 async function remove(item: Announcement): Promise<void> {
-  if (!window.confirm(`确定删除公告「${item.title}」？此操作不可撤销。`)) return
+  if (!window.confirm(t('announcementsAdmin.notice.confirmDelete', { title: item.title }))) return
   error.value = ''
   try {
     await api.delete(`/admin/announcements/${item.id}`)
-    notice.value = `已删除「${item.title}」`
+    notice.value = t('announcementsAdmin.notice.deleted', { title: item.title })
     if (items.value.length === 1 && page.value > 1) page.value -= 1
     await load()
   } catch (caught) {
@@ -199,28 +202,28 @@ onMounted(load)
     <header class="ct-heading">
       <div>
         <div class="ct-eyebrow"><i></i><span>ANNOUNCEMENTS</span></div>
-        <h1>公告</h1>
-        <p>发布给用户的系统公告。只有「已发布」且在展示时间内的公告会出现在用户的公告页；「弹窗提醒」会在用户登录后主动提示。</p>
+        <h1>{{ t('announcementsAdmin.title') }}</h1>
+        <p>{{ t('announcementsAdmin.lead') }}</p>
       </div>
       <div class="ct-heading-actions">
-        <button type="button" class="ct-button primary" @click="openEditor()">新建公告</button>
+        <button type="button" class="ct-button primary" @click="openEditor()">{{ t('announcementsAdmin.editor.create') }}</button>
       </div>
     </header>
 
     <form class="ct-filters" @submit.prevent="applyFilters">
       <label class="ct-field ct-field--wide">
-        <span>搜索</span>
-        <input v-model="search" type="search" placeholder="标题或内容" />
+        <span>{{ t('announcementsAdmin.filters.search') }}</span>
+        <input v-model="search" type="search" :placeholder="t('announcementsAdmin.filters.searchPlaceholder')" />
       </label>
       <label class="ct-field">
-        <span>状态</span>
+        <span>{{ t('announcementsAdmin.filters.status') }}</span>
         <select v-model="statusFilter">
-          <option value="">全部</option>
+          <option value="">{{ t('common.all') }}</option>
           <option v-for="(label, key) in statusLabels" :key="key" :value="key">{{ label }}</option>
         </select>
       </label>
       <div class="ct-filter-actions">
-        <button type="submit" class="ct-button primary">查询</button>
+        <button type="submit" class="ct-button primary">{{ t('common.query') }}</button>
       </div>
     </form>
 
@@ -231,48 +234,48 @@ onMounted(load)
       <table class="ct-table announcements-table">
         <thead>
           <tr>
-            <th>标题</th>
-            <th>状态</th>
-            <th>提醒方式</th>
-            <th class="hide-narrow">展示时间</th>
-            <th class="hide-narrow">更新于</th>
-            <th>操作</th>
+            <th>{{ t('announcementsAdmin.columns.title') }}</th>
+            <th>{{ t('announcementsAdmin.filters.status') }}</th>
+            <th>{{ t('announcementsAdmin.columns.notify') }}</th>
+            <th class="hide-narrow">{{ t('announcementsAdmin.columns.window') }}</th>
+            <th class="hide-narrow">{{ t('announcementsAdmin.columns.updated') }}</th>
+            <th>{{ t('announcementsAdmin.columns.actions') }}</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="item in items" :key="item.id">
             <td>
               <strong :title="item.title">{{ item.title }}</strong>
-              <small>{{ hasTargeting(item) ? '定向用户' : '所有用户' }}</small>
+              <small>{{ hasTargeting(item) ? t('announcementsAdmin.audience.targeted') : t('announcementsAdmin.audience.all') }}</small>
             </td>
             <td>
               <span class="ct-badge" :class="statusClass(item)">{{ statusLabels[item.status] || item.status }}</span>
-              <small v-if="item.status === 'active' && !isLive(item)">不在展示时间内</small>
+              <small v-if="item.status === 'active' && !isLive(item)">{{ t('announcementsAdmin.outOfWindow') }}</small>
             </td>
             <td>{{ notifyLabels[item.notify_mode] || item.notify_mode }}</td>
             <td class="hide-narrow mono">{{ windowLabel(item) }}</td>
             <td class="hide-narrow mono nowrap">{{ formatTime(item.updated_at) }}</td>
             <td>
               <div class="ct-row-actions">
-                <button type="button" class="ct-button small" @click="openEditor(item)">编辑</button>
-                <button v-if="item.status !== 'active'" type="button" class="ct-button small" @click="setStatus(item, 'active')">发布</button>
-                <button v-else type="button" class="ct-button small" @click="setStatus(item, 'archived')">归档</button>
-                <button type="button" class="ct-button small danger" @click="remove(item)">删除</button>
+                <button type="button" class="ct-button small" @click="openEditor(item)">{{ t('common.edit') }}</button>
+                <button v-if="item.status !== 'active'" type="button" class="ct-button small" @click="setStatus(item, 'active')">{{ t('announcementsAdmin.actions.publish') }}</button>
+                <button v-else type="button" class="ct-button small" @click="setStatus(item, 'archived')">{{ t('announcementsAdmin.actions.archive') }}</button>
+                <button type="button" class="ct-button small danger" @click="remove(item)">{{ t('common.delete') }}</button>
               </div>
             </td>
           </tr>
           <tr v-if="!loading && !items.length">
-            <td colspan="6" class="ct-empty">还没有公告</td>
+            <td colspan="6" class="ct-empty">{{ t('announcementsAdmin.empty') }}</td>
           </tr>
         </tbody>
       </table>
     </div>
 
     <footer class="ct-pager">
-      <span>共 {{ total }} 条 · 第 {{ page }} / {{ pages }} 页</span>
+      <span>{{ t('common.pager', { total, page, pages }) }}</span>
       <div>
-        <button type="button" class="ct-button" :disabled="loading || page <= 1" @click="goTo(page - 1)">上一页</button>
-        <button type="button" class="ct-button" :disabled="loading || page >= pages" @click="goTo(page + 1)">下一页</button>
+        <button type="button" class="ct-button" :disabled="loading || page <= 1" @click="goTo(page - 1)">{{ t('common.prev') }}</button>
+        <button type="button" class="ct-button" :disabled="loading || page >= pages" @click="goTo(page + 1)">{{ t('common.next') }}</button>
       </div>
     </footer>
 
@@ -284,44 +287,44 @@ onMounted(load)
               <span class="ct-eyebrow"><i></i><span>{{ editing ? `#${editing.id}` : 'NEW' }}</span></span>
               <h2 id="announcement-editor-title">{{ editorTitle }}</h2>
             </div>
-            <button type="button" class="ct-button" @click="closeEditor">关闭</button>
+            <button type="button" class="ct-button" @click="closeEditor">{{ t('common.close') }}</button>
           </header>
           <form class="ct-form" @submit.prevent="save">
             <label class="ct-field ct-field--full">
-              <span>标题</span>
+              <span>{{ t('announcementsAdmin.columns.title') }}</span>
               <input v-model="form.title" type="text" maxlength="200" />
             </label>
             <label class="ct-field ct-field--full">
-              <span>内容</span>
+              <span>{{ t('announcementsAdmin.form.content') }}</span>
               <textarea v-model="form.content" rows="8"></textarea>
             </label>
             <label class="ct-field">
-              <span>状态</span>
+              <span>{{ t('announcementsAdmin.filters.status') }}</span>
               <select v-model="form.status">
                 <option v-for="(label, key) in statusLabels" :key="key" :value="key">{{ label }}</option>
               </select>
             </label>
             <label class="ct-field">
-              <span>提醒方式</span>
+              <span>{{ t('announcementsAdmin.columns.notify') }}</span>
               <select v-model="form.notifyMode">
                 <option v-for="(label, key) in notifyLabels" :key="key" :value="key">{{ label }}</option>
               </select>
             </label>
             <label class="ct-field">
-              <span>开始展示</span>
+              <span>{{ t('announcementsAdmin.form.start') }}</span>
               <input v-model="form.startsAt" type="datetime-local" />
-              <small>留空表示立即</small>
+              <small>{{ t('announcementsAdmin.form.startHint') }}</small>
             </label>
             <label class="ct-field">
-              <span>结束展示</span>
+              <span>{{ t('announcementsAdmin.form.end') }}</span>
               <input v-model="form.endsAt" type="datetime-local" />
-              <small>留空表示不结束</small>
+              <small>{{ t('announcementsAdmin.form.endHint') }}</small>
             </label>
-            <p v-if="hasTargeting(editing)" class="ct-muted ct-field--full">这条公告设置了定向条件，保存时保持不变。</p>
+            <p v-if="hasTargeting(editing)" class="ct-muted ct-field--full">{{ t('announcementsAdmin.form.targeting') }}</p>
             <p v-if="editorError" class="ct-error ct-field--full" role="alert">{{ editorError }}</p>
             <div class="ct-form-actions">
-              <button type="button" class="ct-button" @click="closeEditor">取消</button>
-              <button type="submit" class="ct-button primary" :disabled="saving">{{ saving ? '保存中…' : '保存' }}</button>
+              <button type="button" class="ct-button" @click="closeEditor">{{ t('common.cancel') }}</button>
+              <button type="submit" class="ct-button primary" :disabled="saving">{{ saving ? t('common.saving') : t('common.save') }}</button>
             </div>
           </form>
         </section>

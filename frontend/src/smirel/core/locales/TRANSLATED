@@ -13,3 +13,6 @@ pages/AuthPage.vue
 pages/PublicPage.vue
 pages/OAuthCallbackPage.vue
 pages/CreativeCanvasPage.vue
+pages/AdminAuditLogsPage.vue
+pages/AdminAnnouncementsPage.vue
+pages/AdminRedeemCodesPage.vue
