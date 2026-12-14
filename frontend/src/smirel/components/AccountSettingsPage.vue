@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, getErrorMessage, previewMode } from '../core/api'
 import { pushNotification } from '../core/notifications'
+import TotpSecurityCard from './TotpSecurityCard.vue'
 import { logout, restoreSession, useSession } from '../core/session'
 
 interface AccountProfile {
@@ -476,6 +477,8 @@ onMounted(() => void loadProfile())
           </button>
         </footer>
       </section>
+
+      <TotpSecurityCard />
 
       <section class="account-card account-notification-card">
         <header class="account-card-head compact">

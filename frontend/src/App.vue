@@ -2,6 +2,7 @@
 import { computed, provide, ref, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import HomeAccountMenu from './smirel/components/HomeAccountMenu.vue'
+import StepUpDialog from './smirel/components/StepUpDialog.vue'
 import WorkspaceShell from './smirel/components/WorkspaceShell.vue'
 import { workspaceRouteSettledKey } from './smirel/core/route-motion'
 
@@ -40,4 +41,5 @@ function onWorkspaceBeforeEnter() { shell.value?.resetScroll() }
       <component :is="Component" :key="route.path" />
     </Transition>
   </RouterView>
+  <StepUpDialog />
 </template>

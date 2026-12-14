@@ -1,4 +1,14 @@
-import axios, { type AxiosError, type AxiosResponse } from 'axios'
+import axios, { type AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
+import {
+  readErrorCode,
+  requestStepUp,
+  STEP_UP_REQUIRED,
+  STEP_UP_TOTP_NOT_ENABLED,
+  STEP_UP_VERIFY_PATH,
+  stepUpMessage,
+} from './step-up'
+
+type StepUpRetryConfig = InternalAxiosRequestConfig & { stepUpRetried?: boolean }
 
 interface ApiEnvelope<T> {
   code?: number
@@ -39,9 +49,28 @@ api.interceptors.response.use(
     }
     return response
   },
-  (error: AxiosError<Record<string, unknown>>) => {
+  async (error: AxiosError<Record<string, unknown>>) => {
     const body = error.response?.data
-    const code = body && typeof body === 'object' && typeof body.code === 'string' ? body.code : ''
+    const code = readErrorCode(body)
+    const config = error.config as StepUpRetryConfig | undefined
+    if (
+      error.response?.status === 403
+      && config
+      && !config.stepUpRetried
+      && config.url !== STEP_UP_VERIFY_PATH
+      && typeof window !== 'undefined'
+    ) {
+      if (code === STEP_UP_REQUIRED) {
+        // Ask for a TOTP code, then replay the original request exactly once.
+        if (await requestStepUp('verify')) {
+          config.stepUpRetried = true
+          return api.request(config)
+        }
+      } else if (code === STEP_UP_TOTP_NOT_ENABLED) {
+        // Nothing to retry: the user must enroll TOTP first.
+        await requestStepUp('enroll')
+      }
+    }
     if (
       error.response?.status === 423
       && code === 'ADMIN_COMPLIANCE_ACK_REQUIRED'
@@ -60,6 +89,8 @@ export function getErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const axiosError = error as AxiosError<ApiEnvelope<unknown> | Record<string, unknown>>
     const body = axiosError.response?.data
+    const friendly = stepUpMessage(readErrorCode(body))
+    if (friendly) return friendly
     if (body && typeof body === 'object' && 'message' in body && typeof body.message === 'string') return body.message
     if (!axiosError.response) return '无法连接到服务，请稍后重试'
   }
