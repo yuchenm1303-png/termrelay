@@ -30,6 +30,7 @@ func TestRegisterPaymentRoutesRegistersRefundPreviewAndLedger(t *testing.T) {
 			servermiddleware.JWTAuthMiddleware(noop),
 			servermiddleware.AdminAuthMiddleware(noop),
 			servermiddleware.AuditLogMiddleware(noop),
+			servermiddleware.StepUpAuthMiddleware(noop),
 			nil,
 			servermiddleware.NewPanelRateLimiter(nil, nil),
 		)

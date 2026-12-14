@@ -183,9 +183,15 @@ async function doRetry(o: AdminPaymentOrder): Promise<void> {
 // 只用于真实商户凭据到位前验证链路，或为场外已确认收款的订单补记账。
 async function doSimulatePaid(o: AdminPaymentOrder): Promise<void> {
   if (!confirm(t('payment.adminOrders.simulateConfirm'))) return
+  const reason = (window.prompt(t('payment.adminOrders.simulateReasonPrompt')) ?? '').trim()
+  if (!reason) return
+  if (reason.length < 4 || reason.length > 500) {
+    error.value = t('payment.adminOrders.simulateReasonInvalid')
+    return
+  }
   actionBusyId.value = o.id
   try {
-    await paymentAdminApi.simulatePaid(o.id)
+    await paymentAdminApi.simulatePaid(o.id, reason)
     await load()
     // 必须放在 load() 之后：load() 会清掉上一条成功提示
     success.value = t('payment.adminOrders.simulateSuccess')

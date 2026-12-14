@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	dbent "github.com/Wei-Shaw/sub2api/ent"
 	"github.com/Wei-Shaw/sub2api/internal/payment"
@@ -13,6 +14,18 @@ import (
 
 // simulatedTradeNoPrefix 标记由管理端手工模拟出来的交易号，便于在订单与审计日志里一眼区分。
 const simulatedTradeNoPrefix = "SIMULATED-"
+
+// 模拟支付必须附带人工说明（例如场外收款的流水号或联调目的），写入订单审计时间轴。
+const (
+	simulatePaidReasonMinRunes = 4
+	simulatePaidReasonMaxRunes = 500
+)
+
+// SimulatePaidInput 描述一次人工模拟支付：谁操作、为什么。
+type SimulatePaidInput struct {
+	Reason      string
+	ActorUserID int64
+}
 
 // SimulateOrderPaid 把一笔仍处于 PENDING 的订单直接置为已支付，全程不调用任何上游渠道。
 //
@@ -23,11 +36,18 @@ const simulatedTradeNoPrefix = "SIMULATED-"
 // 安全约束：
 //   - 仅供管理端调用（路由挂在 /admin/payment 分组下，带 admin 鉴权与审计中间件）。
 //   - 订单必须仍为 PENDING；已支付、已取消、已过期的订单会被拒绝。
+//   - 必须填写 4–500 字的原因，连同操作者 ID 写入 ORDER_PAID_SIMULATED 审计；
+//     路由同时挂 step-up 2FA（开关开启时生效）。
 //   - 复用与真实回调完全相同的 HandlePaymentNotification 路径，因此渠道匹配、金额
 //     校验、幂等（履约 lease）保护全部照常生效——这里只伪造了「上游说已付款」这一步。
-func (s *PaymentService) SimulateOrderPaid(ctx context.Context, orderID int64) (string, error) {
+func (s *PaymentService) SimulateOrderPaid(ctx context.Context, orderID int64, input SimulatePaidInput) (string, error) {
 	if orderID <= 0 {
 		return "", infraerrors.BadRequest("INVALID_ORDER_ID", "invalid order id")
+	}
+	reason := strings.TrimSpace(input.Reason)
+	if n := utf8.RuneCountInString(reason); n < simulatePaidReasonMinRunes || n > simulatePaidReasonMaxRunes {
+		return "", infraerrors.BadRequest("SIMULATE_REASON_REQUIRED",
+			fmt.Sprintf("a reason of %d-%d characters is required to simulate a payment", simulatePaidReasonMinRunes, simulatePaidReasonMaxRunes))
 	}
 
 	order, err := s.entClient.PaymentOrder.Get(ctx, orderID)
@@ -72,10 +92,15 @@ func (s *PaymentService) SimulateOrderPaid(ctx context.Context, orderID int64) (
 
 	// HandlePaymentNotification 自身会写 ORDER_PAID；这里再补一条来源审计，
 	// 让「这笔是被人工模拟的」在时间轴上有据可查。
-	s.writeAuditLog(ctx, order.ID, "ORDER_PAID_SIMULATED", "admin", map[string]any{
+	operator := "admin"
+	if input.ActorUserID > 0 {
+		operator = fmt.Sprintf("admin:%d", input.ActorUserID)
+	}
+	s.writeAuditLog(ctx, order.ID, "ORDER_PAID_SIMULATED", operator, map[string]any{
 		"tradeNo":     tradeNo,
 		"paidAmount":  order.PayAmount,
 		"providerKey": providerKey,
+		"reason":      reason,
 		"note":        "marked paid by admin without upstream provider call",
 	})
 

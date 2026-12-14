@@ -37,12 +37,23 @@ func createSimulateTestBalanceOrder(
 	return order
 }
 
+var testSimulateInput = SimulatePaidInput{Reason: "offline transfer #A1 confirmed", ActorUserID: 7}
+
+func TestSimulateOrderPaidRequiresReason(t *testing.T) {
+	svc := &PaymentService{}
+	for _, reason := range []string{"", "   ", "abc", strings.Repeat("x", 501)} {
+		_, err := svc.SimulateOrderPaid(context.Background(), 1, SimulatePaidInput{Reason: reason, ActorUserID: 7})
+		require.Error(t, err)
+		require.Equal(t, "SIMULATE_REASON_REQUIRED", infraerrors.Reason(err), "reason %q", reason)
+	}
+}
+
 func TestSimulateOrderPaidRejectsInvalidOrderID(t *testing.T) {
 	t.Parallel()
 
 	svc := &PaymentService{}
 	for _, orderID := range []int64{0, -1} {
-		_, err := svc.SimulateOrderPaid(context.Background(), orderID)
+		_, err := svc.SimulateOrderPaid(context.Background(), orderID, testSimulateInput)
 		require.Error(t, err)
 		require.Equal(t, "INVALID_ORDER_ID", infraerrors.Reason(err))
 	}
@@ -53,7 +64,7 @@ func TestSimulateOrderPaidRejectsUnknownOrder(t *testing.T) {
 	client := newPaymentConfigServiceTestClient(t)
 	svc := &PaymentService{entClient: client}
 
-	_, err := svc.SimulateOrderPaid(ctx, 987654321)
+	_, err := svc.SimulateOrderPaid(ctx, 987654321, testSimulateInput)
 	require.Error(t, err)
 	require.Equal(t, "ORDER_NOT_FOUND", infraerrors.Reason(err))
 }
@@ -64,7 +75,7 @@ func TestSimulateOrderPaidRejectsNonPendingOrder(t *testing.T) {
 	order := createSimulateTestBalanceOrder(t, ctx, client, OrderStatusPaid)
 	svc := &PaymentService{entClient: client}
 
-	_, err := svc.SimulateOrderPaid(ctx, order.ID)
+	_, err := svc.SimulateOrderPaid(ctx, order.ID, testSimulateInput)
 	require.Error(t, err, "only pending orders may be simulated")
 	require.Equal(t, "ORDER_NOT_PENDING", infraerrors.Reason(err))
 
@@ -103,7 +114,7 @@ func TestSimulateOrderPaidCompletesPendingOrder(t *testing.T) {
 		redeemService: &RedeemService{redeemRepo: redeemRepo},
 	}
 
-	tradeNo, err := svc.SimulateOrderPaid(ctx, order.ID)
+	tradeNo, err := svc.SimulateOrderPaid(ctx, order.ID, testSimulateInput)
 	require.NoError(t, err)
 	require.True(t, strings.HasPrefix(tradeNo, simulatedTradeNoPrefix),
 		"simulated trades must be distinguishable from real provider trades, got %q", tradeNo)
@@ -131,10 +142,11 @@ func TestSimulateOrderPaidCompletesPendingOrder(t *testing.T) {
 		All(ctx)
 	require.NoError(t, err)
 	require.Len(t, simulatedAudits, 1, "the simulation must be recorded as an explicit admin action")
-	require.Equal(t, "admin", simulatedAudits[0].Operator)
+	require.Equal(t, "admin:7", simulatedAudits[0].Operator)
+	require.Contains(t, simulatedAudits[0].Detail, "offline transfer #A1")
 
 	// 已经完成的订单不能再次模拟：第二次调用必须被拒，也不能重复履约。
-	_, err = svc.SimulateOrderPaid(ctx, order.ID)
+	_, err = svc.SimulateOrderPaid(ctx, order.ID, testSimulateInput)
 	require.Error(t, err)
 	require.Equal(t, "ORDER_NOT_PENDING", infraerrors.Reason(err))
 	require.Empty(t, redeemRepo.useCalls, "a completed order must not be redeemed again")
