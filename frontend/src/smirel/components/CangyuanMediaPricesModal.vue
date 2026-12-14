@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed, reactive, ref, watch } from 'vue'
 import { api, getErrorMessage } from '../core/api'
+
+const { t } = useI18n()
 
 type MediaKind = 'image_generation' | 'image_edit' | 'video_generation'
 type CatalogItem = {
@@ -54,7 +57,7 @@ async function load() {
     const result = await api.get<{ data: PriceRule[] }>('/admin/cangyuan-media/prices')
     rules.value = Array.isArray(result.data?.data) ? result.data.data : []
   } catch (caught) {
-    error.value = '无法读取已审核价格：' + getErrorMessage(caught)
+    error.value = t('mediaPrices.errors.load', { message: getErrorMessage(caught) })
     loading.value = false
     return
   }
@@ -63,7 +66,7 @@ async function load() {
     catalog.value = response.data
   } catch (caught) {
     catalog.value = null
-    notice.value = '官方模型目录暂时不可用；仍可查看或编辑已有规则。请确认模型、版本及供应商计费后再发布。'
+    notice.value = t('mediaPrices.catalogUnavailable')
   } finally {
     loading.value = false
   }
@@ -133,26 +136,26 @@ async function save() {
   error.value = ''
   notice.value = ''
   if (!/^[a-z0-9][a-z0-9_-]{0,79}$/.test(draft.id)) {
-    error.value = '规则 ID 只能使用小写字母、数字、下划线和连字符（最多 80 位）'
+    error.value = t('mediaPrices.errors.ruleId')
     return
   }
   if (!draft.model.trim() || !draft.tier.trim() || !draft.pricingVersion.trim()) {
-    error.value = '请选择模型，并填写具体计费档位和价格版本'
+    error.value = t('mediaPrices.errors.modelTier')
     return
   }
   const money = /^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,8})?$/
   if (!money.test(draft.salePrice) || !money.test(draft.providerCost) ||
     Number(draft.salePrice) <= 0 || Number(draft.providerCost) < 0) {
-    error.value = '请手动填写有效的美元售价和美元成本（最多 8 位小数），不能直接复制上游公开标价'
+    error.value = t('mediaPrices.errors.prices')
     return
   }
   if (!Number.isInteger(Number(draft.units)) || draft.units < 1 || draft.units > 16 ||
     (draft.kind === 'video_generation' && draft.units !== 1)) {
-    error.value = '图片数量为 1–16 张，视频每条任务必须为 1 个输出'
+    error.value = t('mediaPrices.errors.units')
     return
   }
   if (draft.enabled && !reviewed.value) {
-    error.value = '启用收费前，请先勾选已核对官方币种、档位与利润的确认框'
+    error.value = t('mediaPrices.errors.confirm')
     return
   }
   let options: Record<string, unknown>
@@ -161,11 +164,11 @@ async function save() {
     if (!parsed || Array.isArray(parsed) || typeof parsed !== 'object') throw Error('not object')
     options = parsed as Record<string, unknown>
   } catch {
-    error.value = '参数档位必须是一个合法 JSON 对象；图片至少需要 {"n":1}'
+    error.value = t('mediaPrices.errors.json', { example: '{"n":1}' })
     return
   }
   if (draft.kind !== 'video_generation' && options.n !== draft.units) {
-    error.value = '图片参数中的 n 必须与收费数量一致'
+    error.value = t('mediaPrices.errors.n')
     return
   }
   const body: PriceRule = {
@@ -183,31 +186,31 @@ async function save() {
   try {
     await api.put('/admin/cangyuan-media/prices/' + encodeURIComponent(body.id), body)
     if (editing.value && editOriginalId.value !== body.id) {
-      notice.value = '已另存为新规则，请手动检查旧规则是否仍然启用'
+      notice.value = t('mediaPrices.savedAsNew')
     } else {
-      notice.value = body.enabled ? '已保存并启用价格规则' : '已保存草稿价格（未启用收费）'
+      notice.value = body.enabled ? t('mediaPrices.savedEnabled') : t('mediaPrices.savedDraft')
     }
     editorOpen.value = false
     await load()
     // load() does not overwrite the success message unless catalog is offline.
-    if (catalog.value) notice.value = body.enabled ? '已保存并启用价格规则' : '已保存草稿价格（未启用收费）'
+    if (catalog.value) notice.value = body.enabled ? t('mediaPrices.savedEnabled') : t('mediaPrices.savedDraft')
   } catch (caught) {
-    error.value = '保存失败：' + getErrorMessage(caught) + '。如启用了 Step-up 2FA，请先完成账户安全验证。'
+    error.value = t('mediaPrices.errors.save', { message: getErrorMessage(caught) })
   } finally {
     saving.value = false
   }
 }
 
 async function removeRule(rule: PriceRule) {
-  if (deleting.value || !window.confirm('确定删除价格规则“' + rule.id + '”？已提交的任务仍按冻结价格结算。')) return
+  if (deleting.value || !window.confirm(t('mediaPrices.confirmDelete', { id: rule.id }))) return
   deleting.value = rule.id
   error.value = ''
   try {
     await api.delete('/admin/cangyuan-media/prices/' + encodeURIComponent(rule.id))
     await load()
-    notice.value = '价格规则已删除'
+    notice.value = t('mediaPrices.deleted')
   } catch (caught) {
-    error.value = '删除失败：' + getErrorMessage(caught) + '。如启用了 Step-up 2FA，请先完成账户安全验证。'
+    error.value = t('mediaPrices.errors.delete', { message: getErrorMessage(caught) })
   } finally {
     deleting.value = ''
   }
@@ -221,110 +224,110 @@ function close() {
 <template>
   <Teleport to="body">
     <div v-if="show" class="cy-pricing-overlay" role="presentation">
-      <section class="cy-pricing-panel" role="dialog" aria-modal="true" aria-label="沧元算力媒体价格管理">
+      <section class="cy-pricing-panel" role="dialog" aria-modal="true" :aria-label="t('mediaPrices.dialogLabel')">
         <header class="cy-pricing-head">
           <div>
             <span class="cy-pricing-kicker">CANGYUAN · MEDIA PRICING</span>
-            <h2>媒体价格与模型目录</h2>
-            <p>先核对官方档位和币种，再由管理员人工审核美元售价。没有审核的规则不会对用户开放。</p>
+            <h2>{{ t('mediaPrices.title') }}</h2>
+            <p>{{ t('mediaPrices.lead') }}</p>
           </div>
-          <button type="button" class="cy-pricing-close" aria-label="关闭价格管理" @click="close">×</button>
+          <button type="button" class="cy-pricing-close" :aria-label="t('mediaPrices.closeLabel')" @click="close">×</button>
         </header>
         <div class="cy-pricing-stats">
-          <span>已保存 <strong>{{ rules.length }}</strong> 条</span>
-          <span>已启用 <strong>{{ activeCount }}</strong> 条</span>
-          <span>官方目录 <strong>{{ catalog?.items.length ?? '—' }}</strong> 个媒体型号</span>
+          <i18n-t keypath="mediaPrices.stats.saved" tag="span" scope="global"><template #count><strong>{{ rules.length }}</strong></template></i18n-t>
+          <i18n-t keypath="mediaPrices.stats.enabled" tag="span" scope="global"><template #count><strong>{{ activeCount }}</strong></template></i18n-t>
+          <i18n-t keypath="mediaPrices.stats.catalog" tag="span" scope="global"><template #count><strong>{{ catalog?.items?.length ?? '—' }}</strong></template></i18n-t>
         </div>
         <div class="cy-pricing-alert">
-          <strong>计费安全</strong>
-          <span>官方 <code>model_price</code> 仅供参考，可能以站点展示币种计价，不是美元成本。分档模型的基础数字也未必是最终费用。禁止自动导入为 USD 收费价。</span>
+          <strong>{{ t('mediaPrices.safety.title') }}</strong>
+          <i18n-t keypath="mediaPrices.safety.body" tag="span" scope="global"><template #code><code>model_price</code></template></i18n-t>
         </div>
         <p v-if="error" class="cy-pricing-error" role="alert">{{ error }}</p>
         <p v-if="notice" class="cy-pricing-notice" role="status">{{ notice }}</p>
         <div class="cy-pricing-actions">
-          <button type="button" class="cy-pricing-primary" :disabled="loading" @click="resetDraft">新增价格规则</button>
-          <button type="button" :disabled="loading" @click="load">{{ loading ? '读取中…' : '刷新模型与价格' }}</button>
-          <a href="https://ai.cangyuansuanli.cn/pricing" target="_blank" rel="noopener noreferrer">核对官方价格</a>
+          <button type="button" class="cy-pricing-primary" :disabled="loading" @click="resetDraft">{{ t('mediaPrices.newRule') }}</button>
+          <button type="button" :disabled="loading" @click="load">{{ loading ? t('mediaPrices.loading') : t('mediaPrices.refresh') }}</button>
+          <a href="https://ai.cangyuansuanli.cn/pricing" target="_blank" rel="noopener noreferrer">{{ t('mediaPrices.checkOfficial') }}</a>
         </div>
         <div v-if="editorOpen" class="cy-pricing-editor">
           <div class="cy-pricing-editor-head">
-            <strong>{{ editing ? '编辑审核规则' : '创建审核规则' }}</strong>
-            <button type="button" @click="editorOpen = false">收起</button>
+            <strong>{{ editing ? t('mediaPrices.editor.edit') : t('mediaPrices.editor.create') }}</strong>
+            <button type="button" @click="editorOpen = false">{{ t('mediaPrices.editor.collapse') }}</button>
           </div>
           <div class="cy-pricing-form">
-            <label class="cy-pricing-field">类型
+            <label class="cy-pricing-field">{{ t('mediaPrices.editor.type') }}
               <select v-model="draft.kind" :disabled="editing" @change="changeKind">
-                <option value="image_generation">图片生成</option>
-                <option value="image_edit">图片编辑</option>
-                <option value="video_generation">视频生成</option>
+                <option value="image_generation">{{ t('mediaPrices.kind.image_generation') }}</option>
+                <option value="image_edit">{{ t('mediaPrices.kind.image_edit') }}</option>
+                <option value="video_generation">{{ t('mediaPrices.kind.video_generation') }}</option>
               </select>
             </label>
-            <label class="cy-pricing-field">检索官方模型
-              <input v-model="query" type="search" placeholder="搜索模型 ID" />
+            <label class="cy-pricing-field">{{ t('mediaPrices.editor.search') }}
+              <input v-model="query" type="search" :placeholder="t('mediaPrices.editor.searchPlaceholder')" />
             </label>
-            <div v-if="!editing && catalog?.items.length" class="cy-pricing-model-picker">
-              <p class="cy-pricing-model-hint">默认展示前 8 个型号；在上方搜索模型 ID 可找到全部型号。</p>
-              <div class="cy-pricing-models" role="group" aria-label="选择官方媒体模型">
+            <div v-if="!editing && catalog?.items?.length" class="cy-pricing-model-picker">
+              <p class="cy-pricing-model-hint">{{ t('mediaPrices.editor.modelHint') }}</p>
+              <div class="cy-pricing-models" role="group" :aria-label="t('mediaPrices.editor.modelsLabel')">
               <button v-for="item in filteredCatalog" :key="item.kind + ':' + item.id" type="button" :aria-pressed="draft.model === item.id" :class="{ picked: draft.model === item.id }" @click="chooseModel(item)">
                 <span>{{ item.id }}</span>
-                <small>{{ item.tiered ? '分档' : '按次' }} · 参考标价 {{ item.model_price }} {{ item.request_unit }}</small>
+                <small>{{ t('mediaPrices.editor.modelMeta', { kind: item.tiered ? t('mediaPrices.tier') : t('mediaPrices.perCall'), price: item.model_price, unit: item.request_unit }) }}</small>
               </button>
-              <p v-if="!filteredCatalog.length" class="cy-pricing-model-empty">没有匹配的型号，请尝试其他名称或类型。</p>
+              <p v-if="!filteredCatalog.length" class="cy-pricing-model-empty">{{ t('mediaPrices.editor.noMatch') }}</p>
               </div>
             </div>
-            <label class="cy-pricing-field">精确模型 ID
-              <input v-model="draft.model" :readonly="editing" type="text" placeholder="选择或输入上游模型 ID" />
+            <label class="cy-pricing-field">{{ t('mediaPrices.editor.model') }}
+              <input v-model="draft.model" :readonly="editing" type="text" :placeholder="t('mediaPrices.editor.modelPlaceholder')" />
             </label>
-            <label class="cy-pricing-field">规则 ID
+            <label class="cy-pricing-field">{{ t('mediaPrices.editor.ruleId') }}
               <input v-model="draft.id" :readonly="editing" type="text" placeholder="image-1k-v1" />
             </label>
-            <label class="cy-pricing-field">版本号
-              <input v-model="draft.pricingVersion" type="text" placeholder="请核对官方最新版本" />
+            <label class="cy-pricing-field">{{ t('mediaPrices.editor.version') }}
+              <input v-model="draft.pricingVersion" type="text" :placeholder="t('mediaPrices.editor.versionPlaceholder')" />
             </label>
-            <label class="cy-pricing-field">档位说明
-              <input v-model="draft.tier" type="text" placeholder="例如 720p-5s / 1024-square" />
+            <label class="cy-pricing-field">{{ t('mediaPrices.editor.tier') }}
+              <input v-model="draft.tier" type="text" :placeholder="t('mediaPrices.editor.tierPlaceholder')" />
             </label>
-            <label class="cy-pricing-field">生成数量
+            <label class="cy-pricing-field">{{ t('mediaPrices.editor.units') }}
               <input v-model.number="draft.units" type="number" min="1" max="16" :readonly="draft.kind === 'video_generation'" />
             </label>
-            <label class="cy-pricing-field">单个输出售价（USD）
-              <input v-model.trim="draft.salePrice" type="text" inputmode="decimal" placeholder="人工核对后填写" />
+            <label class="cy-pricing-field">{{ t('mediaPrices.editor.sale') }}
+              <input v-model.trim="draft.salePrice" type="text" inputmode="decimal" :placeholder="t('mediaPrices.editor.salePlaceholder')" />
             </label>
-            <label class="cy-pricing-field">单个输出成本（USD）
-              <input v-model.trim="draft.providerCost" type="text" inputmode="decimal" placeholder="先自行确认币种和换算" />
+            <label class="cy-pricing-field">{{ t('mediaPrices.editor.cost') }}
+              <input v-model.trim="draft.providerCost" type="text" inputmode="decimal" :placeholder="t('mediaPrices.editor.costPlaceholder')" />
             </label>
-            <label class="cy-pricing-field cy-pricing-wide">精确请求参数（JSON）
+            <label class="cy-pricing-field cy-pricing-wide">{{ t('mediaPrices.editor.params') }}
               <textarea v-model="optionsJSON" rows="3" spellcheck="false" placeholder='{"n":1}'></textarea>
-              <small>价格必须对应唯一的真实请求档位。视频请按官方要求填写时长、画质等；不支持任意未知字段。</small>
+              <small>{{ t('mediaPrices.editor.paramsHelp') }}</small>
             </label>
           </div>
           <label class="cy-pricing-check">
             <input v-model="draft.enabled" type="checkbox" />
-            <span>保存后立即启用该档位的用户收费</span>
+            <span>{{ t('mediaPrices.editor.enableNow') }}</span>
           </label>
           <label v-if="draft.enabled" class="cy-pricing-check cy-pricing-reviewed">
             <input v-model="reviewed" type="checkbox" />
-            <span>我已核对模型、选项、官方计费币种、USD 成本和售价，理解此操作会启用真实收费</span>
+            <span>{{ t('mediaPrices.editor.confirm') }}</span>
           </label>
           <footer class="cy-pricing-editor-footer">
-            <span>{{ draft.enabled ? '启用规则：满足账号和分组授权后可收费' : '默认保存未启用的安全草稿' }}</span>
-            <button type="button" class="cy-pricing-primary" :disabled="saving" @click="save">{{ saving ? '保存中…' : '保存价格规则' }}</button>
+            <span>{{ draft.enabled ? t('mediaPrices.editor.enabledNote') : t('mediaPrices.editor.draftNote') }}</span>
+            <button type="button" class="cy-pricing-primary" :disabled="saving" @click="save">{{ saving ? t('mediaPrices.saving') : t('mediaPrices.editor.save') }}</button>
           </footer>
         </div>
         <div class="cy-pricing-list-head">
-          <strong>已保存规则</strong>
-          <span>独立按模型 / 档位计价，不会自动覆盖其他规则</span>
+          <strong>{{ t('mediaPrices.rules.title') }}</strong>
+          <span>{{ t('mediaPrices.rules.hint') }}</span>
         </div>
-        <div v-if="!loading && !rules.length" class="cy-pricing-empty">暂无审核价格。先建立一条停用状态的测试规则，再启用收费。</div>
+        <div v-if="!loading && !rules.length" class="cy-pricing-empty">{{ t('mediaPrices.rules.empty') }}</div>
         <div v-for="rule in rules" :key="rule.id" class="cy-pricing-rule">
           <div>
             <strong>{{ rule.model }}</strong>
             <small>{{ rule.id }} · {{ rule.snapshot.tier }} · {{ rule.kind }}</small>
-            <small>USD {{ rule.snapshot.unit_sale_price_usd }} / 输出 · 成本 USD {{ rule.snapshot.unit_provider_cost_usd }} · {{ rule.snapshot.units }} 个输出</small>
+            <small>{{ t('mediaPrices.rules.meta', { sale: rule.snapshot.unit_sale_price_usd, cost: rule.snapshot.unit_provider_cost_usd, units: rule.snapshot.units }) }}</small>
           </div>
-          <span class="cy-pricing-state" :class="{ enabled: rule.enabled }">{{ rule.enabled ? '已启用' : '未启用' }}</span>
-          <button type="button" @click="editRule(rule)">编辑</button>
-          <button type="button" class="cy-pricing-remove" :disabled="deleting === rule.id" @click="removeRule(rule)">删除</button>
+          <span class="cy-pricing-state" :class="{ enabled: rule.enabled }">{{ rule.enabled ? t('mediaPrices.rules.enabled') : t('mediaPrices.rules.disabled') }}</span>
+          <button type="button" @click="editRule(rule)">{{ t('common.edit') }}</button>
+          <button type="button" class="cy-pricing-remove" :disabled="deleting === rule.id" @click="removeRule(rule)">{{ t('common.delete') }}</button>
         </div>
       </section>
     </div>

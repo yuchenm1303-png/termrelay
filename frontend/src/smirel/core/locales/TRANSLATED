@@ -24,3 +24,5 @@ pages/AdminChannelsPage.vue
 components/AdminOpsPage.vue
 pages/AdminAccountsPage.vue
 components/EditUpstreamAccountModal.vue
+components/CreateUpstreamAccountModal.vue
+components/CangyuanMediaPricesModal.vue
