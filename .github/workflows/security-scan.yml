@@ -112,3 +112,27 @@ jobs:
       - name: Check audit exceptions
         run: |
           python tools/check_pnpm_audit_exceptions.py             --audit frontend/audit.json             --exceptions .github/audit-exceptions.yml
+
+  # A red weekly scan went unnoticed for weeks (2026-11/12). When the scheduled
+  # scan fails, open (or comment on) a tracking issue so it reaches a person.
+  notify-scheduled-failure:
+    needs: [backend-security, frontend-security]
+    if: github.event_name == 'schedule' && failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Weekly Security Scan failing"
+          existing="$(gh api "repos/$REPO/issues?state=open&labels=security-scan&per_page=1" --jq '.[0].number // empty')"
+          body="Scheduled Security Scan failed: $RUN_URL"
+          if [ -n "$existing" ]; then
+            gh api "repos/$REPO/issues/$existing/comments" -f body="$body" >/dev/null
+          else
+            gh api "repos/$REPO/issues" -f title="$title" -f body="$body" -f 'labels[]=security-scan' >/dev/null
+          fi
