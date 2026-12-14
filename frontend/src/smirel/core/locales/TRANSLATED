@@ -22,3 +22,5 @@ pages/AdminUsagePage.vue
 pages/AdminGroupsPage.vue
 pages/AdminChannelsPage.vue
 components/AdminOpsPage.vue
+pages/AdminAccountsPage.vue
+components/EditUpstreamAccountModal.vue

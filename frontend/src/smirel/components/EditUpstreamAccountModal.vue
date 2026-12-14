@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed, ref, watch } from 'vue'
 import { api, getErrorMessage } from '../core/api'
+
+const { t } = useI18n()
 
 type Account = { id: number; name?: string; notes?: string | null; platform?: string; type?: string; concurrency?: number; priority?: number; rate_multiplier?: number; group_ids?: number[]; credentials?: Record<string, unknown> }
 type Group = { id: number; name?: string; platform?: string; status?: string }
@@ -33,7 +36,7 @@ function platformLabel(value?: string) {
     composite: 'Composite',
   }
   const key = String(value || '').toLowerCase()
-  return labels[key] || value || '未指定'
+  return labels[key] || value || t('editAccount.unspecified')
 }
 
 function toggleGroup(id: number) { groupIds.value = groupIds.value.includes(id) ? groupIds.value.filter((value) => value !== id) : [...groupIds.value, id] }
@@ -85,23 +88,23 @@ watch(() => props.show, (visible) => { if (visible) void load() })
 
 <template>
   <Teleport to="body"><div v-if="show && account" class="backdrop" @click.self="close"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="edit-account-title">
-    <header><div><span>UPSTREAM ACCOUNT</span><h2 id="edit-account-title">编辑上游账户</h2><p>凭据不会在此显示或被覆盖。</p></div><button type="button" aria-label="关闭" @click="close">×</button></header>
+    <header><div><span>UPSTREAM ACCOUNT</span><h2 id="edit-account-title">{{ t('editAccount.title') }}</h2><p>{{ t('editAccount.hint') }}</p></div><button type="button" :aria-label="t('common.close')" @click="close">×</button></header>
     <main>
-      <label>账户名称<input v-model="name" maxlength="80" /></label>
+      <label>{{ t('editAccount.name') }}<input v-model="name" maxlength="80" /></label>
       <div class="protocol-card">
-        <div><span>上游接口协议</span><strong>{{ protocolLabel }}</strong></div>
-        <p>按实际 API 请求格式区分，不等于模型厂商。Claude / Gemini 等模型也可以通过 OpenAI Compatible 上游提供。</p>
+        <div><span>{{ t('editAccount.protocol') }}</span><strong>{{ protocolLabel }}</strong></div>
+        <p>{{ t('editAccount.protocolHelp') }}</p>
       </div>
-      <label>备注<textarea v-model="notes" rows="2" maxlength="300" /></label>
+      <label>{{ t('common.remark') }}<textarea v-model="notes" rows="2" maxlength="300" /></label>
       <template v-if="account.type === 'apikey'">
-        <label>上游 Base URL<input v-model="baseUrl" placeholder="https://api.example.com" /></label>
-        <label>替换 API Key<input v-model="apiKey" type="password" autocomplete="new-password" placeholder="留空则保留原 API Key" /></label>
+        <label>{{ t('editAccount.baseUrl') }}<input v-model="baseUrl" placeholder="https://api.example.com" /></label>
+        <label>{{ t('editAccount.apiKey') }}<input v-model="apiKey" type="password" autocomplete="new-password" :placeholder="t('editAccount.apiKeyPlaceholder')" /></label>
       </template>
-      <div class="numbers"><label>最大并发<input v-model.number="concurrency" type="number" min="1" max="10000" /></label><label>优先级<input v-model.number="priority" type="number" min="0" max="9999" /></label><label>倍率<input v-model.number="rateMultiplier" type="number" min="0" step="0.01" /></label></div>
-      <section class="group-section"><div class="section-title"><strong>调度分组</strong><small>仅显示与当前接口协议一致的分组</small></div><div v-if="groups.length" class="groups"><button v-for="group in groups" :key="group.id" type="button" :class="{ selected: groupIds.includes(group.id) }" @click="toggleGroup(group.id)">{{ groupIds.includes(group.id) ? '✓ ' : '' }}{{ group.name || `Group #${group.id}` }}</button></div><p v-else>没有可选择的同协议分组。</p></section>
+      <div class="numbers"><label>{{ t('editAccount.concurrency') }}<input v-model.number="concurrency" type="number" min="1" max="10000" /></label><label>{{ t('editAccount.priority') }}<input v-model.number="priority" type="number" min="0" max="9999" /></label><label>{{ t('editAccount.rate') }}<input v-model.number="rateMultiplier" type="number" min="0" step="0.01" /></label></div>
+      <section class="group-section"><div class="section-title"><strong>{{ t('editAccount.groups') }}</strong><small>{{ t('editAccount.groupsHint') }}</small></div><div v-if="groups.length" class="groups"><button v-for="group in groups" :key="group.id" type="button" :class="{ selected: groupIds.includes(group.id) }" @click="toggleGroup(group.id)">{{ groupIds.includes(group.id) ? '✓ ' : '' }}{{ group.name || `Group #${group.id}` }}</button></div><p v-else>{{ t('editAccount.noGroups') }}</p></section>
       <p v-if="error" class="error">{{ error }}</p>
     </main>
-    <footer><button type="button" @click="close">取消</button><button type="button" :disabled="!canSave" @click="submit">{{ saving ? '保存中' : '保存修改' }}</button></footer>
+    <footer><button type="button" @click="close">{{ t('common.cancel') }}</button><button type="button" :disabled="!canSave" @click="submit">{{ saving ? t('editAccount.saving') : t('editAccount.save') }}</button></footer>
   </section></div></Teleport>
 </template>
 
