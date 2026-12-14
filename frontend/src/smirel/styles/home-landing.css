@@ -2150,7 +2150,7 @@ html.smirel-app[data-theme='light'] .home-page .home-hero-actions .home-primary 
 }
 
 html.smirel-app[data-theme='light'] .home-page .home-hero-actions .home-secondary {
-  color: #314353;
+  color: #314353 !important;
   border-color: rgba(118, 150, 180, .30);
   background-image:
     linear-gradient(112deg, #ffffff 0%, #f4faff 34%, #f0f1ff 61%, #faf2ff 78%, #ffffff 100%);
