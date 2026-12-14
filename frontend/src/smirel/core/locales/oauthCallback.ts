@@ -1,0 +1,66 @@
+export default {
+  zh: {
+    errors: {
+      incomplete: 'OAuth 登录未完成，请返回登录页重试',
+      invalidSource: '登录来源无效，请重新发起登录',
+      passwordTooShort: '密码至少需要 6 位',
+      mismatch: '两次输入的密码不一致',
+      failed: '第三方登录失败，请重新尝试。',
+    },
+    brand: '模枢 · API SERVICE',
+    pending: {
+      title: '正在完成登录',
+      text: '正在验证第三方账户并建立 Muxway 会话。',
+    },
+    complete: {
+      title: '完成账户创建',
+      text: '第三方身份已验证。设置一个 Muxway 密码，用于后续账户管理与备用登录。',
+      email: '已验证邮箱',
+      password: '设置密码',
+      passwordPlaceholder: '至少 6 位',
+      confirm: '确认密码',
+      confirmPlaceholder: '再次输入密码',
+      invite: '邀请码',
+      invitePlaceholder: '输入邀请码',
+      creating: '正在创建账户…',
+      submit: '创建账户并继续',
+    },
+    failed: {
+      title: '登录未完成',
+      retry: '重试',
+      back: '返回登录',
+    },
+  },
+  en: {
+    errors: {
+      incomplete: 'OAuth sign-in didn’t finish. Go back to the sign-in page and try again.',
+      invalidSource: 'Invalid sign-in source. Start the sign-in again.',
+      passwordTooShort: 'The password must be at least 6 characters',
+      mismatch: 'The passwords don’t match',
+      failed: 'Third-party sign-in failed. Please try again.',
+    },
+    brand: 'MUXWAY · API SERVICE',
+    pending: {
+      title: 'Finishing sign-in',
+      text: 'Verifying your third-party account and starting your Muxway session.',
+    },
+    complete: {
+      title: 'Finish creating your account',
+      text: 'Your third-party identity is verified. Set a Muxway password for account management and as a backup sign-in.',
+      email: 'Verified email',
+      password: 'Password',
+      passwordPlaceholder: 'At least 6 characters',
+      confirm: 'Confirm password',
+      confirmPlaceholder: 'Enter the password again',
+      invite: 'Invite code',
+      invitePlaceholder: 'Enter an invite code',
+      creating: 'Creating account…',
+      submit: 'Create account and continue',
+    },
+    failed: {
+      title: 'Sign-in not completed',
+      retry: 'Try again',
+      back: 'Back to sign in',
+    },
+  },
+}

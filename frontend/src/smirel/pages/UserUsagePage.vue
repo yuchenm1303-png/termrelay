@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import UiSelect from '../components/ui/UiSelect.vue'
 import { computed, onMounted, ref } from 'vue'
 import WorkspaceNavIcon from '../components/WorkspaceNavIcon.vue'
 import AsyncDataReveal from '../components/AsyncDataReveal.vue'
 import { api, getErrorMessage, previewMode } from '../core/api'
 import { usageEndpoint, usageGroupLabel, usageTotalTokens, type UsageRecord } from '../core/usage'
+
+const { t, locale } = useI18n()
 
 type Period = 'today' | '7d' | '30d' | '90d' | 'custom' | 'all'
 type Metric = 'tokens' | 'cost'
@@ -109,12 +112,12 @@ const periodUsage = computed(() => {
 })
 
 const periodLabel = computed(() => {
-  if (period.value === 'today') return '今日'
-  if (period.value === '7d') return '近 7 天'
-  if (period.value === '30d') return '近 30 天'
-  if (period.value === '90d') return '近 90 天'
-  if (period.value === 'all') return '全部'
-  return `${customStart.value || '起始'} — ${customEnd.value || '结束'}`
+  if (period.value === 'today') return t('usage.period.today')
+  if (period.value === '7d') return t('usage.period.last7')
+  if (period.value === '30d') return t('usage.period.last30')
+  if (period.value === '90d') return t('usage.period.last90')
+  if (period.value === 'all') return t('usage.period.all')
+  return `${customStart.value || t('usage.period.start')} — ${customEnd.value || t('usage.period.end')}`
 })
 
 const modelOptions = computed(() => Array.from(new Set(periodUsage.value.map((item) => item.model).filter(Boolean) as string[])))
@@ -303,7 +306,7 @@ function formatTime(value?: string) {
   const normalized = value.includes('T') ? value : value.replace(' ', 'T')
   const date = new Date(normalized)
   if (Number.isNaN(date.getTime())) return value
-  return date.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
+  return date.toLocaleString(locale.value, { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
 }
 
 function trendValue(item: TrendBucket) {
@@ -339,19 +342,19 @@ onMounted(() => void load())
     <header class="usage-heading">
       <div class="usage-heading-copy">
         <span class="usage-eyebrow"><i></i>USAGE ANALYTICS</span>
-        <h1>用量与日志</h1>
-        <p>查看 API 请求、Token 与费用趋势，了解主要模型和 Endpoint 的消耗情况。</p>
+        <h1>{{ t('usage.title') }}</h1>
+        <p>{{ t('usage.lead') }}</p>
       </div>
       <div class="usage-heading-actions">
-        <div class="period-switch" :data-period="period" aria-label="统计范围">
-          <button :class="{ active: period === 'today' }" :aria-pressed="period === 'today'" type="button" @click="selectPeriod('today')">今日</button>
-          <button :class="{ active: period === '7d' }" :aria-pressed="period === '7d'" type="button" @click="selectPeriod('7d')">7 天</button>
-          <button :class="{ active: period === '30d' }" :aria-pressed="period === '30d'" type="button" @click="selectPeriod('30d')">30 天</button>
-          <button :class="{ active: period === '90d' }" :aria-pressed="period === '90d'" type="button" @click="selectPeriod('90d')">90 天</button>
-          <button :class="{ active: period === 'custom' }" :aria-pressed="period === 'custom'" type="button" @click="selectPeriod('custom')">自定义</button>
-          <button :class="{ active: period === 'all' }" :aria-pressed="period === 'all'" type="button" @click="selectPeriod('all')">全部</button>
+        <div class="period-switch" :data-period="period" :aria-label="t('usage.period.aria')">
+          <button :class="{ active: period === 'today' }" :aria-pressed="period === 'today'" type="button" @click="selectPeriod('today')">{{ t('usage.period.today') }}</button>
+          <button :class="{ active: period === '7d' }" :aria-pressed="period === '7d'" type="button" @click="selectPeriod('7d')">{{ t('usage.period.d7') }}</button>
+          <button :class="{ active: period === '30d' }" :aria-pressed="period === '30d'" type="button" @click="selectPeriod('30d')">{{ t('usage.period.d30') }}</button>
+          <button :class="{ active: period === '90d' }" :aria-pressed="period === '90d'" type="button" @click="selectPeriod('90d')">{{ t('usage.period.d90') }}</button>
+          <button :class="{ active: period === 'custom' }" :aria-pressed="period === 'custom'" type="button" @click="selectPeriod('custom')">{{ t('usage.period.custom') }}</button>
+          <button :class="{ active: period === 'all' }" :aria-pressed="period === 'all'" type="button" @click="selectPeriod('all')">{{ t('usage.period.all') }}</button>
         </div>
-        <button class="usage-refresh" type="button" :disabled="loading" aria-label="刷新数据" @click="load">
+        <button class="usage-refresh" type="button" :disabled="loading" :aria-label="t('usage.refresh')" @click="load">
           <WorkspaceNavIcon name="refresh" />
         </button>
       </div>
@@ -359,14 +362,14 @@ onMounted(() => void load())
 
     <Transition name="custom-range">
       <div v-if="period === 'custom'" class="custom-range-row">
-        <span>自定义时间</span>
+        <span>{{ t('usage.custom.title') }}</span>
         <label>
-          <small>开始</small>
+          <small>{{ t('usage.custom.from') }}</small>
           <input v-model="customStart" type="date" :max="customEnd || undefined" />
         </label>
         <i>—</i>
         <label>
-          <small>结束</small>
+          <small>{{ t('usage.period.end') }}</small>
           <input v-model="customEnd" type="date" :min="customStart || undefined" />
         </label>
       </div>
@@ -394,33 +397,33 @@ onMounted(() => void load())
       <article class="usage-summary-card">
         <div class="summary-icon"><WorkspaceNavIcon name="activity" /></div>
         <div class="summary-copy">
-          <span>总请求数</span>
+          <span>{{ t('usage.cards.requests') }}</span>
           <strong>{{ totalRequests.toLocaleString() }}</strong>
-          <small>所选范围内 API 调用</small>
+          <small>{{ t('usage.cards.requestsHint') }}</small>
         </div>
       </article>
       <article class="usage-summary-card">
         <div class="summary-icon"><WorkspaceNavIcon name="chart" /></div>
         <div class="summary-copy">
-          <span>总 Token</span>
+          <span>{{ t('usage.cards.tokens') }}</span>
           <strong>{{ compact(totalTokens) }}</strong>
-          <small>平均 {{ compact(averageTokens) }} / 请求</small>
+          <small>{{ t('usage.cards.avgTokens', { value: compact(averageTokens) }) }}</small>
         </div>
       </article>
       <article class="usage-summary-card">
         <div class="summary-icon"><WorkspaceNavIcon name="wallet" /></div>
         <div class="summary-copy">
-          <span>总费用</span>
+          <span>{{ t('usage.cards.cost') }}</span>
           <strong>{{ money(totalCost) }}</strong>
-          <small>按实际记录累计</small>
+          <small>{{ t('usage.cards.costHint') }}</small>
         </div>
       </article>
       <article class="usage-summary-card">
         <div class="summary-icon"><WorkspaceNavIcon name="receipt" /></div>
         <div class="summary-copy">
-          <span>平均请求成本</span>
+          <span>{{ t('usage.cards.avgCost') }}</span>
           <strong>{{ money(averageCost) }}</strong>
-          <small>每次 API 调用</small>
+          <small>{{ t('usage.cards.avgCostHint') }}</small>
         </div>
       </article>
     </div>
@@ -428,12 +431,12 @@ onMounted(() => void load())
     <section class="analytics-toolbar">
       <div class="toolbar-context">
         <WorkspaceNavIcon name="chart" />
-        <span>用量分析</span>
-        <b>{{ totalRequests }} 条记录</b>
+        <span>{{ t('usage.analysis.title') }}</span>
+        <b>{{ t('usage.analysis.records', { count: totalRequests }) }}</b>
       </div>
-      <div class="metric-switch" aria-label="统计口径">
-        <button :class="{ active: metric === 'tokens' }" type="button" @click="metric = 'tokens'">按 Token</button>
-        <button :class="{ active: metric === 'cost' }" type="button" @click="metric = 'cost'">按费用</button>
+      <div class="metric-switch" :aria-label="t('usage.analysis.aria')">
+        <button :class="{ active: metric === 'tokens' }" type="button" @click="metric = 'tokens'">{{ t('usage.analysis.byTokens') }}</button>
+        <button :class="{ active: metric === 'cost' }" type="button" @click="metric = 'cost'">{{ t('usage.analysis.byCost') }}</button>
       </div>
     </section>
 
@@ -442,7 +445,7 @@ onMounted(() => void load())
         <header class="panel-heading trend-heading">
           <div>
             <small>TREND</small>
-            <h2>{{ metric === 'tokens' ? 'Token 使用趋势' : '费用趋势' }}</h2>
+            <h2>{{ metric === 'tokens' ? t('usage.trend.tokens') : t('usage.trend.cost') }}</h2>
           </div>
           <div class="panel-total">
             <span>{{ periodLabel }}</span>
@@ -461,7 +464,7 @@ onMounted(() => void load())
             :viewBox="`0 0 ${chartWidth} 190`"
             preserveAspectRatio="none"
             role="img"
-            :aria-label="metric === 'tokens' ? 'Token 使用趋势曲线图' : '费用趋势曲线图'"
+            :aria-label="metric === 'tokens' ? t('usage.trend.tokensAria') : t('usage.trend.costAria')"
           >
             <defs>
               <linearGradient id="usageTrendArea" x1="0" y1="0" x2="0" y2="1">
@@ -524,7 +527,7 @@ onMounted(() => void load())
                 top: `${(point.y / 190) * 100}%`,
                 animationDelay: `${Math.min(index * 26, 180)}ms`,
               }"
-              :title="`${point.fullLabel} · ${trendValue(point)} · ${point.requests} 次请求`"
+              :title="`${point.fullLabel} · ${trendValue(point)} · ${t('usage.trend.requests', { count: point.requests })}`"
               @mouseenter="hoveredTrendIndex = index"
               @mouseleave="hoveredTrendIndex = null"
             ></span>
@@ -534,7 +537,7 @@ onMounted(() => void load())
             <div v-if="activeTrendPoint" class="trend-inspector">
               <span>{{ activeTrendPoint.fullLabel }}</span>
               <strong>{{ trendValue(activeTrendPoint) }}</strong>
-              <small>{{ activeTrendPoint.requests }} 次请求</small>
+              <small>{{ t('usage.trend.requests', { count: activeTrendPoint.requests }) }}</small>
             </div>
           </Transition>
 
@@ -554,9 +557,9 @@ onMounted(() => void load())
         <header class="panel-heading">
           <div>
             <small>MODEL MIX</small>
-            <h2>模型分布</h2>
+            <h2>{{ t('usage.models.title') }}</h2>
           </div>
-          <span class="panel-caption model-distribution-caption">{{ metric === 'tokens' ? '按 Token' : '按费用' }}</span>
+          <span class="panel-caption model-distribution-caption">{{ metric === 'tokens' ? t('usage.analysis.byTokens') : t('usage.analysis.byCost') }}</span>
         </header>
         <div v-if="modelBreakdown.length" class="distribution-list model-distribution-list">
           <div
@@ -574,19 +577,19 @@ onMounted(() => void load())
             <div class="distribution-track model-distribution-track">
               <i :style="{ width: `${item.percent}%` }"></i>
             </div>
-            <small>{{ metric === 'tokens' ? `${compact(item.tokens)} Tokens` : money(item.cost) }} · {{ item.requests }} 次</small>
+            <small>{{ metric === 'tokens' ? `${compact(item.tokens)} Tokens` : money(item.cost) }} · {{ t('usage.models.times', { count: item.requests }) }}</small>
           </div>
         </div>
-        <div v-else class="panel-empty compact"><strong>暂无模型数据</strong></div>
+        <div v-else class="panel-empty compact"><strong>{{ t('usage.models.empty') }}</strong></div>
       </article>
 
       <article class="analytics-panel distribution-panel endpoint-panel">
         <header class="panel-heading">
           <div>
             <small>ENDPOINT</small>
-            <h2>Endpoint 分布</h2>
+            <h2>{{ t('usage.endpoints.title') }}</h2>
           </div>
-          <span class="panel-caption">{{ endpointBreakdown.length }} 个接口</span>
+          <span class="panel-caption">{{ t('usage.endpoints.count', { count: endpointBreakdown.length }) }}</span>
         </header>
         <div v-if="endpointBreakdown.length" class="distribution-list endpoint-list">
           <div v-for="item in endpointBreakdown" :key="item.label" class="distribution-row">
@@ -595,25 +598,25 @@ onMounted(() => void load())
               <b>{{ item.percent }}%</b>
             </div>
             <div class="distribution-track"><i :style="{ width: `${item.percent}%` }"></i></div>
-            <small>{{ item.requests }} 次请求 · {{ metric === 'tokens' ? `${compact(item.tokens)} Tokens` : money(item.cost) }}</small>
+            <small>{{ t('usage.trend.requests', { count: item.requests }) }} · {{ metric === 'tokens' ? `${compact(item.tokens)} Tokens` : money(item.cost) }}</small>
           </div>
         </div>
-        <div v-else class="panel-empty compact"><strong>暂无 Endpoint 数据</strong></div>
+        <div v-else class="panel-empty compact"><strong>{{ t('usage.endpoints.empty') }}</strong></div>
       </article>
 
       <article class="analytics-panel overview-panel">
         <header class="panel-heading">
           <div>
             <small>PROFILE</small>
-            <h2>使用概况</h2>
+            <h2>{{ t('usage.overview.title') }}</h2>
           </div>
-          <span class="panel-caption">当前范围</span>
+          <span class="panel-caption">{{ t('usage.overview.range') }}</span>
         </header>
         <dl class="usage-profile-list">
-          <div><dt>主要模型</dt><dd>{{ topModel }}</dd></div>
-          <div><dt>主要 Endpoint</dt><dd><code>{{ topEndpoint }}</code></dd></div>
-          <div><dt>平均 Token / 请求</dt><dd>{{ compact(averageTokens) }}</dd></div>
-          <div><dt>平均费用 / 请求</dt><dd>{{ money(averageCost) }}</dd></div>
+          <div><dt>{{ t('usage.overview.topModel') }}</dt><dd>{{ topModel }}</dd></div>
+          <div><dt>{{ t('usage.overview.topEndpoint') }}</dt><dd><code>{{ topEndpoint }}</code></dd></div>
+          <div><dt>{{ t('usage.overview.avgTokens') }}</dt><dd>{{ compact(averageTokens) }}</dd></div>
+          <div><dt>{{ t('usage.overview.avgCost') }}</dt><dd>{{ money(averageCost) }}</dd></div>
         </dl>
       </article>
     </div>
@@ -622,18 +625,18 @@ onMounted(() => void load())
       <header class="usage-log-heading">
         <div>
           <small>REQUEST LOG</small>
-          <h2>明细记录</h2>
-          <p>查看每次 API 调用对应的模型、Endpoint、Token 和费用。</p>
+          <h2>{{ t('usage.records.title') }}</h2>
+          <p>{{ t('usage.records.lead') }}</p>
         </div>
         <div class="log-filters">
           <label class="usage-search">
             <WorkspaceNavIcon name="search" />
-            <input v-model="search" type="search" placeholder="搜索模型或 Endpoint" />
+            <input v-model="search" type="search" :placeholder="t('usage.records.search')" />
           </label>
           <UiSelect
             v-model="modelFilter"
-            :options="[{ label: '全部模型', value: 'all' }, ...modelOptions.map((model) => ({ label: model, value: model }))]"
-            aria-label="筛选模型"
+            :options="[{ label: t('usage.records.allModels'), value: 'all' }, ...modelOptions.map((model) => ({ label: model, value: model }))]"
+            :aria-label="t('usage.records.filterModel')"
             min-width="156px"
           />
         </div>
@@ -642,7 +645,7 @@ onMounted(() => void load())
       <div class="usage-table-scroll">
         <div class="usage-table">
           <div class="usage-row usage-table-head">
-            <span>时间</span><span>模型</span><span>Endpoint</span><span>Token</span><span>费用</span>
+            <span>{{ t('usage.records.time') }}</span><span>{{ t('usage.records.model') }}</span><span>Endpoint</span><span>Token</span><span>{{ t('usage.records.cost') }}</span>
           </div>
           <div v-for="(item, index) in filteredUsage" :key="item.id || index" class="usage-row">
             <time>{{ formatTime(item.created_at) }}</time>
@@ -651,12 +654,12 @@ onMounted(() => void load())
             <span class="usage-number">{{ usageTotalTokens(item).toLocaleString() }}</span>
             <strong class="usage-cost">{{ money(Number(item.actual_cost || 0)) }}</strong>
           </div>
-          <div v-if="!filteredUsage.length && !loading" class="usage-empty">没有匹配的用量记录</div>
+          <div v-if="!filteredUsage.length && !loading" class="usage-empty">{{ t('usage.records.empty') }}</div>
         </div>
       </div>
       <footer class="log-footer">
-        <span>当前显示 {{ filteredUsage.length }} / {{ periodUsage.length }} 条记录</span>
-        <span>费用以最终账单结算为准</span>
+        <span>{{ t('usage.records.showing', { shown: filteredUsage.length, total: periodUsage.length }) }}</span>
+        <span>{{ t('usage.records.billingNote') }}</span>
       </footer>
     </section>
     </AsyncDataReveal>

@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pageMessages } from '../core/locales'
+import i18n from '../core/i18n'
 
 type Tree = { [key: string]: string | Tree }
 function keys(tree: Tree, prefix = ''): string[] {
@@ -14,6 +15,27 @@ describe('page locale bundles', () => {
     const en = pageMessages['en-US'] as Tree
     expect(Object.keys(zh).length).toBeGreaterThan(0)
     expect(keys(en).sort()).toEqual(keys(zh).sort())
+  })
+
+  it('compiles every page message in both locales without warnings', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const previous = i18n.global.locale.value
+    try {
+      for (const locale of ['zh-CN', 'en-US'] as const) {
+        i18n.global.locale.value = locale
+        for (const key of keys(pageMessages[locale] as Tree)) {
+          const value = i18n.global.t(key, { count: 1, value: 'x', amount: '1', name: 'x', days: 1, id: 1 })
+          expect(value, `${locale} ${key}`).not.toBe(key)
+        }
+      }
+      expect(warn).not.toHaveBeenCalled()
+      expect(error).not.toHaveBeenCalled()
+    } finally {
+      i18n.global.locale.value = previous
+      warn.mockRestore()
+      error.mockRestore()
+    }
   })
 
   it('leaves no Chinese text in the English bundles', () => {

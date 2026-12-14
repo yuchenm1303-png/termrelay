@@ -3,17 +3,21 @@
  * remains the authority, and the typed password is never sent for scoring. */
 export type PasswordStrengthLevel = 0 | 1 | 2 | 3 | 4
 
+export type PasswordStrengthLabel = 'empty' | 'weak' | 'fair' | 'good' | 'strong'
+export type PasswordStrengthHint = 'empty' | 'risky' | 'longer' | 'variety' | 'stretch' | 'unique'
+
+/** label/hint are message keys under auth.strength.labels / auth.strength.hints. */
 export interface PasswordStrength {
   level: PasswordStrengthLevel
-  label: string
-  hint: string
+  label: PasswordStrengthLabel
+  hint: PasswordStrengthHint
 }
 
 const commonPattern = /password|p@ssw0rd|qwerty|asdfgh|123456|012345|654321|abcdef|letmein|welcome|iloveyou|admin123|muxway/iu
 const longRepeat = /(.)\1{3,}/u
 
 export function estimatePasswordStrength(value: string, email = ''): PasswordStrength {
-  if (!value) return { level: 0, label: '未输入', hint: '建议使用至少 12 位或更长的密码短语' }
+  if (!value) return { level: 0, label: 'empty', hint: 'empty' }
 
   const length = Array.from(value).length
   const lower = value.toLowerCase()
@@ -25,7 +29,7 @@ export function estimatePasswordStrength(value: string, email = ''): PasswordStr
     || (emailLocal.length >= 4 && lower.includes(emailLocal))
 
   if (risky) {
-    return { level: 1, label: '较弱', hint: '避免常见密码、连续字符或邮箱信息' }
+    return { level: 1, label: 'weak', hint: 'risky' }
   }
 
   const variety = [
@@ -43,8 +47,8 @@ export function estimatePasswordStrength(value: string, email = ''): PasswordStr
   if (length >= 12 && variety >= 2) level = 3
   if ((length >= 12 && variety >= 3) || (length >= 16 && variety >= 2) || passphrase) level = 4
 
-  if (level === 4) return { level, label: '较强', hint: '组合不错，请勿在其他网站重复使用' }
-  if (level === 3) return { level, label: '良好', hint: '适当增加长度还能进一步提高安全性' }
-  if (length < 12) return { level, label: level === 1 ? '较弱' : '一般', hint: '再增加到 12 位或更长会更好' }
-  return { level, label: '一般', hint: '可加入数字、符号或使用更长的密码短语' }
+  if (level === 4) return { level, label: 'strong', hint: 'unique' }
+  if (level === 3) return { level, label: 'good', hint: 'stretch' }
+  if (length < 12) return { level, label: level === 1 ? 'weak' : 'fair', hint: 'longer' }
+  return { level, label: 'fair', hint: 'variety' }
 }

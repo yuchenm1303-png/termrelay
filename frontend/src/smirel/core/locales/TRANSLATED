@@ -8,3 +8,8 @@ pages/UserAffiliatePage.vue
 components/AccountSettingsPage.vue
 components/TotpSecurityCard.vue
 components/StepUpDialog.vue
+pages/UserUsagePage.vue
+pages/AuthPage.vue
+pages/PublicPage.vue
+pages/OAuthCallbackPage.vue
+pages/CreativeCanvasPage.vue

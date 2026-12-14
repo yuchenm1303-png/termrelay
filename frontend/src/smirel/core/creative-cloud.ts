@@ -1,5 +1,6 @@
 import { api } from './api'
 import type { CreativeProject } from './creative-canvas'
+import i18n from './i18n'
 
 export interface CloudProjectMetadata {
   id: string
@@ -59,7 +60,7 @@ export async function getCreativeMediaQuote(input: CreativeQuoteRequest): Promis
   if (result.data?.currency !== 'USD' || result.data?.approved !== true ||
     result.data?.model !== input.model || result.data?.api_key_id !== input.api_key_id ||
     !/^\d+(?:\.\d{1,8})?$/.test(result.data.total_sale_usd) || !result.data.pricing_version) {
-    throw Error('报价未通过核验，请勿执行生成任务')
+    throw Error(i18n.global.t('canvasCore.cloud.quoteUnverified'))
   }
   return result.data
 }
