@@ -16,9 +16,9 @@ html.smirel-app[data-theme='light'] .workspace-root .account-settings {
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-hero,
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-card {
-  border-color: #dce3e9 !important;
-  background: #ffffff !important;
-  box-shadow: 0 1px 2px rgba(20, 29, 38, .035), 0 10px 30px rgba(35, 48, 62, .035) !important;
+  border-color: #dce3e9;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(20, 29, 38, .035), 0 10px 30px rgba(35, 48, 62, .035);
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-title-row h2,
@@ -28,7 +28,7 @@ html.smirel-app[data-theme='light'] .workspace-root .account-settings .avatar-ed
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .setting-row strong,
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .session-copy strong,
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .signout-zone strong {
-  color: #202a34 !important;
+  color: #202a34;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-identity-copy > p,
@@ -38,29 +38,29 @@ html.smirel-app[data-theme='light'] .workspace-root .account-settings .setting-r
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .session-copy span,
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .signout-zone span,
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-card-footer > span {
-  color: #727e89 !important;
+  color: #727e89;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-card-kicker {
-  color: #6b8799 !important;
+  color: #6b8799;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-avatar,
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .avatar-editor-preview {
-  border-color: #cbdce8 !important;
-  background: #edf6fc !important;
-  color: #2878b7 !important;
+  border-color: #cbdce8;
+  background: #edf6fc;
+  color: #2878b7;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-online-dot {
-  border-color: #ffffff !important;
+  border-color: #ffffff;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-status-badge,
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .session-current {
-  border-color: #cce7da !important;
-  background: #f0faf5 !important;
-  color: #197558 !important;
+  border-color: #cce7da;
+  background: #f0faf5;
+  color: #197558;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-tags span {
@@ -73,42 +73,42 @@ html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-m
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-card-footer,
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .setting-row,
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .signout-zone {
-  border-color: #e5eaee !important;
+  border-color: #e5eaee;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-metrics dt,
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-field small {
-  color: #858f99 !important;
+  color: #858f99;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-loading,
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .avatar-editor,
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .session-row {
-  border-color: #e2e7ec !important;
-  background: #f9fafb !important;
-  color: #6f7b86 !important;
+  border-color: #e2e7ec;
+  background: #f9fafb;
+  color: #6f7b86;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .security-icon,
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .session-device-icon {
-  border-color: #d6e1e9 !important;
-  background: #f2f7fa !important;
-  color: #397ea9 !important;
+  border-color: #d6e1e9;
+  background: #f2f7fa;
+  color: #397ea9;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-field > span {
-  color: #56626e !important;
+  color: #56626e;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-field input {
-  border-color: #d7dee5 !important;
-  background: #ffffff !important;
-  color: #27313b !important;
+  border-color: #d7dee5;
+  background: #ffffff;
+  color: #27313b;
   color-scheme: light;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-field input::placeholder {
-  color: #99a3ad !important;
+  color: #99a3ad;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-field input:hover:not(:disabled):not([readonly]) {
@@ -123,8 +123,8 @@ html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-f
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-field input[readonly],
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-field input:disabled {
-  border-color: #e0e5ea !important;
-  background: #f4f6f8 !important;
+  border-color: #e0e5ea;
+  background: #f4f6f8;
   color: #7c8792 !important;
 }
 
@@ -135,9 +135,9 @@ html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-e
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-button.secondary {
-  border-color: #d5dce3 !important;
-  background: #ffffff !important;
-  color: #3b4651 !important;
+  border-color: #d5dce3;
+  background: #ffffff;
+  color: #3b4651;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-button.secondary:hover:not(:disabled) {
@@ -148,7 +148,7 @@ html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-b
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-text-button,
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-link {
-  color: #2878b7 !important;
+  color: #2878b7;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-text-button:hover,
@@ -157,12 +157,12 @@ html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-l
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-switch {
-  border-color: #cfd7df !important;
-  background: #e9edf1 !important;
+  border-color: #cfd7df;
+  background: #e9edf1;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-switch span {
-  background: #ffffff !important;
+  background: #ffffff;
   box-shadow: 0 1px 3px rgba(35, 45, 56, .16);
 }
 
@@ -172,13 +172,13 @@ html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-s
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .money-input > span {
-  color: #7e8994 !important;
+  color: #7e8994;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-button.danger {
-  border-color: #edcbd0 !important;
-  background: #fff6f7 !important;
-  color: #ad4552 !important;
+  border-color: #edcbd0;
+  background: #fff6f7;
+  color: #ad4552;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .account-button.danger:hover:not(:disabled) {
@@ -198,15 +198,15 @@ html.smirel-app[data-theme='light'] .workspace-root .account-settings .danger-ki
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .delete-account-row {
-  border-color: #eedcdf !important;
+  border-color: #eedcdf;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .delete-account-row strong {
-  color: #5a3037 !important;
+  color: #5a3037;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .delete-account-row span {
-  color: #8f666d !important;
+  color: #8f666d;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .account-settings .delete-dialog-backdrop {

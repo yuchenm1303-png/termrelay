@@ -57,9 +57,9 @@ html.smirel-app[data-theme='light'] .workspace-root .workspace-mode-switch butto
  * workspace-profile-link. Give the trigger and its menu a true light skin. */
 html.smirel-app[data-theme='light'] .workspace-root .home-account-menu--workspace .home-account-trigger,
 html.smirel-app[data-theme='light'] .workspace-root .home-account-menu--workspace .home-account-trigger.is-workspace {
-  border-color: var(--light-border) !important;
-  background: var(--light-surface) !important;
-  color: var(--light-text) !important;
+  border-color: var(--light-border);
+  background: var(--light-surface);
+  color: var(--light-text);
   box-shadow: var(--light-shadow);
 }
 
@@ -70,9 +70,9 @@ html.smirel-app[data-theme='light'] .workspace-root .home-account-menu--workspac
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .home-account-menu--workspace .home-account-trigger-avatar {
-  border-color: #d8dee5 !important;
-  background: #f1f4f7 !important;
-  color: #3d4650 !important;
+  border-color: #d8dee5;
+  background: #f1f4f7;
+  color: #3d4650;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .home-account-menu--workspace .home-account-trigger-copy strong {

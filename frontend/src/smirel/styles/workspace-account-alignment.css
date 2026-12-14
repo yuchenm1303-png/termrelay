@@ -3,14 +3,14 @@
  * the legacy placeholder and neutralize the old viewport-fixed positioning. */
 
 .workspace-root .workspace-profile-link {
-  display: none !important;
+  display: none;
 }
 
 .workspace-root .workspace-topbar-actions .home-account-menu--workspace {
-  position: relative !important;
-  inset: auto !important;
-  top: auto !important;
-  right: auto !important;
+  position: relative;
+  inset: auto;
+  top: auto;
+  right: auto;
   z-index: 92;
   flex: 0 0 auto;
   align-self: center;
@@ -19,7 +19,7 @@
 }
 
 .workspace-root .workspace-topbar-actions .home-account-menu--workspace .home-account-trigger.is-workspace {
-  height: 36px !important;
+  height: 36px;
   min-height: 36px;
   padding: 0 9px 0 5px !important;
   box-sizing: border-box;
@@ -27,15 +27,15 @@
 }
 
 .workspace-root .workspace-topbar-actions .home-account-menu--workspace .home-account-trigger-avatar {
-  width: 28px !important;
-  height: 28px !important;
-  flex: 0 0 28px !important;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
 }
 
 @media (max-width: 1120px) {
   .workspace-root .workspace-topbar-actions .home-account-menu--workspace .home-account-trigger {
-    width: 36px !important;
-    min-width: 36px !important;
-    padding: 0 3px !important;
+    width: 36px;
+    min-width: 36px;
+    padding: 0 3px;
   }
 }

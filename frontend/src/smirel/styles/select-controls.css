@@ -41,13 +41,13 @@
 /* Standalone triggers. Composite .select-control fields are reset below. */
 .smirel-app select:not([multiple]) {
   min-height: 40px;
-  border: 1px solid var(--select-border) !important;
-  border-radius: 9px !important;
-  background-color: var(--select-bg) !important;
-  color: var(--select-text) !important;
+  border: 1px solid var(--select-border);
+  border-radius: 9px;
+  background-color: var(--select-bg);
+  color: var(--select-text);
   box-shadow: inset 0 1px rgba(255, 255, 255, .015);
   outline: none;
-  font-size: .76rem !important;
+  font-size: .76rem;
   font-weight: 560;
   letter-spacing: -.005em;
   cursor: pointer;
