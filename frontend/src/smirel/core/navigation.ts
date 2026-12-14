@@ -83,7 +83,7 @@ export const adminNavigationGroups: NavGroupSpec[] = [
   { key: 'console', features: ['admin-dashboard', 'keys', 'admin-users'] },
   { key: 'resources', features: ['creative-canvas', 'admin-accounts', 'admin-groups', 'admin-channels', 'model-catalog'] },
   { key: 'operations', features: ['admin-usage', 'admin-ops', 'admin-audit'] },
-  { key: 'transactions', features: ['admin-payment-dashboard', 'admin-orders', 'admin-plans'] },
+  { key: 'transactions', features: ['admin-payment-dashboard', 'admin-orders', 'admin-plans', 'admin-redeem'] },
   { key: 'system', features: ['admin-settings'] },
 ]
 

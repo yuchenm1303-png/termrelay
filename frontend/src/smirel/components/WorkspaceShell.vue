@@ -140,6 +140,7 @@ const navIconByFeature: Record<string, string> = {
   'admin-payment-dashboard': 'credit-card',
   'admin-orders': 'receipt',
   'admin-plans': 'credit-card',
+  'admin-redeem': 'gift',
   'admin-settings': 'settings',
 }
 
@@ -172,6 +173,7 @@ const navLabelKeyByFeature: Record<string, string> = {
   'admin-payment-dashboard': 'nav.adminPayment',
   'admin-orders': 'nav.adminOrders',
   'admin-plans': 'nav.adminPaymentPlans',
+  'admin-redeem': 'nav.adminRedeem',
   'admin-settings': 'nav.adminSettings',
 }
 
