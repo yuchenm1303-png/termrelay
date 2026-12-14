@@ -297,3 +297,21 @@ html.smirel-app[data-theme='light'] .workspace-root .workspace-main .workspace-b
     min-height: 30px;
   }
 }
+
+/* When the topbar runs short, the current page title stays whole and the
+ * parent crumbs give way first; the sidebar already shows that context.
+ * Below 980px the parent crumbs are hidden and the title shrinks again. */
+@media (min-width: 981px) {
+  .workspace-root .workspace-main .workspace-topbar--contextual .workspace-topbar-title {
+    flex-shrink: 0;
+  }
+
+  .workspace-root .workspace-main .workspace-breadcrumb-root,
+  .workspace-root .workspace-main .workspace-breadcrumb-group {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 28px;
+  }
+}

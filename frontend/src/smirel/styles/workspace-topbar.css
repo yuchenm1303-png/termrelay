@@ -308,7 +308,21 @@
   }
 }
 
-@media (max-width: 1260px) {
+/* English quick-link labels run about 40% wider than the Chinese ones, so
+ * they collapse to icons earlier to keep the breadcrumb title whole. */
+@media (max-width: 1520px) {
+  html[lang|='en'] .workspace-root .workspace-main .workspace-topbar-link {
+    width: 35px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  html[lang|='en'] .workspace-root .workspace-main .workspace-topbar-link > span {
+    display: none;
+  }
+}
+
+@media (max-width: 1320px) {
   .workspace-root .workspace-main .workspace-topbar-link {
     width: 35px;
     padding: 0;

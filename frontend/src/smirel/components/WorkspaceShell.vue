@@ -929,6 +929,7 @@ defineExpose({ resetScroll })
 
 .workspace-mode-switch {
   position: relative;
+  flex: 0 0 auto;
   width: 122px;
   height: 36px;
   padding: 3px;
