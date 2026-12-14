@@ -181,6 +181,11 @@ const navLabelKeyByFeature: Record<string, string> = {
   'admin-redeem': 'nav.adminRedeem',
   'admin-subscriptions': 'nav.adminSubscriptions',
   'admin-affiliate-invites': 'nav.adminAffiliate',
+  'admin-affiliate-rebates': 'nav.adminAffiliateRebates',
+  'admin-affiliate-transfers': 'nav.adminAffiliateTransfers',
+  'admin-payment-providers': 'nav.adminPaymentProviders',
+  'admin-payment-config': 'nav.adminPaymentConfig',
+  'admin-payment-revenue-split': 'nav.adminRevenueSplit',
   'admin-announcements': 'nav.adminAnnouncements',
   'admin-settings': 'nav.adminSettings',
 }

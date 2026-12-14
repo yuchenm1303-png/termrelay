@@ -16,3 +16,6 @@ pages/CreativeCanvasPage.vue
 pages/AdminAuditLogsPage.vue
 pages/AdminAnnouncementsPage.vue
 pages/AdminRedeemCodesPage.vue
+pages/AdminSubscriptionsPage.vue
+pages/AdminAffiliateRecordsPage.vue
+pages/AdminUsagePage.vue

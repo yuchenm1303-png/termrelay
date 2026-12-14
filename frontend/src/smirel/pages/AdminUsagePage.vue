@@ -1,11 +1,14 @@
 <script setup lang="ts">
 // Platform-wide usage records for administrators.
 // GET /admin/usage (paginated list) and GET /admin/usage/stats (same filters).
+import { useI18n } from 'vue-i18n'
 import { computed, onMounted, ref } from 'vue'
 import { api, getErrorMessage } from '../core/api'
 import { usageEndpoint, usageTotalTokens } from '../core/usage'
 import { resolveUserInput } from '../core/admin-users'
 import '../styles/console-table.css'
+
+const { t, locale } = useI18n()
 
 type Named = { id: number; name?: string; email?: string; username?: string }
 
@@ -82,14 +85,14 @@ const resolvedUserId = ref<number | null>(null)
 
 const selected = ref<AdminUsageRecord | null>(null)
 
-const requestTypeLabels: Record<string, string> = {
-  sync: '非流式',
-  stream: '流式',
+const requestTypeLabels = computed<Record<string, string>>(() => ({
+  sync: t('usageAdmin.types.sync'),
+  stream: t('usageAdmin.types.stream'),
   ws_v2: 'WebSocket',
   live: 'Live',
-  cyber: '已拦截',
-  unknown: '未知',
-}
+  cyber: t('usageAdmin.types.cyber'),
+  unknown: t('usageAdmin.types.unknown'),
+}))
 
 const timezone = (() => {
   try { return Intl.DateTimeFormat().resolvedOptions().timeZone || '' } catch { return '' }
@@ -173,7 +176,7 @@ function goTo(next: number): void {
 
 function formatTime(value: string): string {
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString('zh-CN', { hour12: false })
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString(locale.value, { hour12: false })
 }
 
 function formatTokens(value: number): string {
@@ -195,7 +198,7 @@ function formatMs(value?: number | null): string {
 
 function typeLabel(record: AdminUsageRecord): string {
   const key = record.request_type || (record.stream ? 'stream' : 'sync')
-  return requestTypeLabels[key] || key
+  return requestTypeLabels.value[key] || key
 }
 
 // Status is success, failed or canceled (service.UsageLog.Status); empty on legacy rows.
@@ -213,53 +216,53 @@ onMounted(() => { void load() })
     <header class="ct-heading">
       <div>
         <div class="ct-eyebrow"><i></i><span>USAGE RECORDS</span></div>
-        <h1>用量记录</h1>
-        <p>全平台的每一次模型调用：调用用户、密钥、上游账号、Token 用量与费用。默认显示最近 7 天。</p>
+        <h1>{{ t('usageAdmin.title') }}</h1>
+        <p>{{ t('usageAdmin.lead') }}</p>
       </div>
       <div class="ct-heading-actions">
-        <button type="button" class="ct-button" :disabled="loading" @click="load()">{{ loading ? '加载中…' : '刷新' }}</button>
+        <button type="button" class="ct-button" :disabled="loading" @click="load()">{{ loading ? t('common.loading') : t('common.refresh') }}</button>
       </div>
     </header>
 
     <div class="ct-stats" aria-live="polite">
-      <div class="ct-stat"><span>请求数</span><strong>{{ stats ? stats.total_requests.toLocaleString('en-US') : '—' }}</strong></div>
-      <div class="ct-stat"><span>Token 总量</span><strong>{{ stats ? formatTokens(stats.total_tokens) : '—' }}</strong></div>
-      <div class="ct-stat"><span>实际扣费</span><strong>{{ stats ? formatCost(stats.total_actual_cost) : '—' }}</strong><small>按倍率向用户收取</small></div>
-      <div class="ct-stat"><span>标准费用</span><strong>{{ stats ? formatCost(stats.total_cost) : '—' }}</strong><small>按官方价格计算</small></div>
-      <div class="ct-stat"><span>平均耗时</span><strong>{{ stats ? formatMs(stats.average_duration_ms) : '—' }}</strong></div>
+      <div class="ct-stat"><span>{{ t('usageAdmin.stats.requests') }}</span><strong>{{ stats ? stats.total_requests.toLocaleString('en-US') : '—' }}</strong></div>
+      <div class="ct-stat"><span>{{ t('usageAdmin.stats.tokens') }}</span><strong>{{ stats ? formatTokens(stats.total_tokens) : '—' }}</strong></div>
+      <div class="ct-stat"><span>{{ t('usageAdmin.stats.actualCost') }}</span><strong>{{ stats ? formatCost(stats.total_actual_cost) : '—' }}</strong><small>{{ t('usageAdmin.stats.actualCostHint') }}</small></div>
+      <div class="ct-stat"><span>{{ t('usageAdmin.stats.standardCost') }}</span><strong>{{ stats ? formatCost(stats.total_cost) : '—' }}</strong><small>{{ t('usageAdmin.stats.standardCostHint') }}</small></div>
+      <div class="ct-stat"><span>{{ t('usageAdmin.stats.avgDuration') }}</span><strong>{{ stats ? formatMs(stats.average_duration_ms) : '—' }}</strong></div>
     </div>
 
     <form class="ct-filters" @submit.prevent="applyFilters">
       <label class="ct-field ct-field--wide">
-        <span>用户</span>
-        <input v-model="userQuery" type="search" placeholder="邮箱或用户 ID" />
+        <span>{{ t('common.user') }}</span>
+        <input v-model="userQuery" type="search" :placeholder="t('usageAdmin.filters.userPlaceholder')" />
       </label>
       <label class="ct-field">
-        <span>模型</span>
-        <input v-model="model" type="search" placeholder="如 gpt-5" />
+        <span>{{ t('usageAdmin.model') }}</span>
+        <input v-model="model" type="search" :placeholder="t('usageAdmin.filters.modelPlaceholder')" />
       </label>
       <label class="ct-field">
         <span>Request ID</span>
         <input v-model="requestId" type="search" />
       </label>
       <label class="ct-field">
-        <span>请求类型</span>
+        <span>{{ t('usageAdmin.filters.requestType') }}</span>
         <select v-model="requestType">
-          <option value="">全部</option>
+          <option value="">{{ t('common.all') }}</option>
           <option v-for="(label, key) in requestTypeLabels" :key="key" :value="key">{{ label }}</option>
         </select>
       </label>
       <label class="ct-field">
-        <span>开始日期</span>
+        <span>{{ t('common.startDate') }}</span>
         <input v-model="startDate" type="date" />
       </label>
       <label class="ct-field">
-        <span>结束日期</span>
+        <span>{{ t('common.endDate') }}</span>
         <input v-model="endDate" type="date" />
       </label>
       <div class="ct-filter-actions">
-        <button type="button" class="ct-button" @click="resetFilters">重置</button>
-        <button type="submit" class="ct-button primary">查询</button>
+        <button type="button" class="ct-button" @click="resetFilters">{{ t('common.reset') }}</button>
+        <button type="submit" class="ct-button primary">{{ t('common.query') }}</button>
       </div>
     </form>
 
@@ -269,22 +272,22 @@ onMounted(() => { void load() })
       <table class="ct-table usage-table">
         <thead>
           <tr>
-            <th>时间</th>
-            <th>用户 / 密钥</th>
-            <th>模型</th>
-            <th class="hide-narrow">分组 / 账号</th>
-            <th>类型</th>
+            <th>{{ t('common.time') }}</th>
+            <th>{{ t('usageAdmin.columns.userKey') }}</th>
+            <th>{{ t('usageAdmin.model') }}</th>
+            <th class="hide-narrow">{{ t('usageAdmin.columns.groupAccount') }}</th>
+            <th>{{ t('common.type') }}</th>
             <th class="num">Token</th>
-            <th class="num">扣费</th>
-            <th class="num hide-narrow">耗时</th>
+            <th class="num">{{ t('usageAdmin.columns.charged') }}</th>
+            <th class="num hide-narrow">{{ t('usageAdmin.duration') }}</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="record in records" :key="record.id" class="clickable" tabindex="0" @click="selected = record" @keydown.enter="selected = record">
             <td class="mono nowrap">{{ formatTime(record.created_at) }}</td>
             <td>
-              <strong :title="record.user?.email">{{ record.user?.email || `用户 #${record.user_id}` }}</strong>
-              <small>{{ record.api_key?.name || `密钥 #${record.api_key_id}` }}</small>
+              <strong :title="record.user?.email">{{ record.user?.email || t('usageAdmin.userFallback', { id: record.user_id }) }}</strong>
+              <small>{{ record.api_key?.name || t('usageAdmin.keyFallback', { id: record.api_key_id }) }}</small>
             </td>
             <td>
               <strong class="mono" :title="record.model">{{ record.model }}</strong>
@@ -292,7 +295,7 @@ onMounted(() => { void load() })
             </td>
             <td class="hide-narrow">
               <strong>{{ record.group?.name || '—' }}</strong>
-              <small>{{ record.account?.name || `账号 #${record.account_id}` }}</small>
+              <small>{{ record.account?.name || t('usageAdmin.accountFallback', { id: record.account_id }) }}</small>
             </td>
             <td><span class="ct-badge" :class="statusClass(record)">{{ typeLabel(record) }}</span></td>
             <td class="num mono nowrap">
@@ -303,17 +306,17 @@ onMounted(() => { void load() })
             <td class="num mono nowrap hide-narrow">{{ formatMs(record.duration_ms) }}</td>
           </tr>
           <tr v-if="!loading && !records.length">
-            <td colspan="8" class="ct-empty">没有符合条件的用量记录</td>
+            <td colspan="8" class="ct-empty">{{ t('usageAdmin.empty') }}</td>
           </tr>
         </tbody>
       </table>
     </div>
 
     <footer class="ct-pager usage-pager">
-      <span>共 {{ total.toLocaleString('en-US') }} 条 · 第 {{ page }} / {{ pages }} 页</span>
+      <span>{{ t('common.pager', { total: total.toLocaleString('en-US'), page, pages }) }}</span>
       <div>
-        <button type="button" class="ct-button" :disabled="loading || page <= 1" @click="goTo(page - 1)">上一页</button>
-        <button type="button" class="ct-button" :disabled="loading || page >= pages" @click="goTo(page + 1)">下一页</button>
+        <button type="button" class="ct-button" :disabled="loading || page <= 1" @click="goTo(page - 1)">{{ t('common.prev') }}</button>
+        <button type="button" class="ct-button" :disabled="loading || page >= pages" @click="goTo(page + 1)">{{ t('common.next') }}</button>
       </div>
     </footer>
 
@@ -325,25 +328,25 @@ onMounted(() => { void load() })
               <span class="ct-eyebrow"><i></i><span>#{{ selected.id }}</span></span>
               <h2 id="usage-detail-title" class="mono">{{ selected.model }}</h2>
             </div>
-            <button type="button" class="ct-button" @click="selected = null">关闭</button>
+            <button type="button" class="ct-button" @click="selected = null">{{ t('common.close') }}</button>
           </header>
           <dl class="ct-facts">
-            <dt>时间</dt><dd class="mono">{{ formatTime(selected.created_at) }}</dd>
-            <dt>用户</dt><dd>{{ selected.user?.email || '—' }} · ID {{ selected.user_id }}</dd>
-            <dt>密钥</dt><dd>{{ selected.api_key?.name || '—' }} · ID {{ selected.api_key_id }}</dd>
-            <dt>分组</dt><dd>{{ selected.group?.name || '—' }}</dd>
-            <dt>上游账号</dt><dd>{{ selected.account?.name || '—' }} · ID {{ selected.account_id }}</dd>
-            <dt>模型映射</dt><dd class="mono wrap">{{ selected.model_mapping_chain || selected.upstream_model || '未映射' }}</dd>
-            <dt>端点</dt><dd class="mono path">{{ usageEndpoint(selected) || '—' }}</dd>
-            <dt>类型</dt><dd>{{ typeLabel(selected) }}<span v-if="selected.status && selected.status !== 'success'"> · {{ selected.status === 'failed' ? '失败' : selected.status === 'canceled' ? '已取消' : selected.status }}</span><span v-if="selected.error_type"> · {{ selected.error_type }}</span></dd>
-            <dt>输入 Token</dt><dd class="mono">{{ selected.input_tokens.toLocaleString('en-US') }}</dd>
-            <dt>输出 Token</dt><dd class="mono">{{ selected.output_tokens.toLocaleString('en-US') }}</dd>
-            <dt>缓存写入</dt><dd class="mono">{{ selected.cache_creation_tokens.toLocaleString('en-US') }}</dd>
-            <dt>缓存读取</dt><dd class="mono">{{ selected.cache_read_tokens.toLocaleString('en-US') }}</dd>
-            <dt>标准费用</dt><dd class="mono">{{ formatCost(selected.total_cost) }}</dd>
-            <dt>实际扣费</dt><dd class="mono">{{ formatCost(selected.actual_cost) }}<span v-if="selected.rate_multiplier"> · 倍率 {{ selected.rate_multiplier }}</span></dd>
-            <dt>耗时</dt><dd class="mono">{{ formatMs(selected.duration_ms) }} · 首字 {{ formatMs(selected.first_token_ms) }}</dd>
-            <dt>来源 IP</dt><dd class="mono">{{ selected.ip_address || '—' }}</dd>
+            <dt>{{ t('common.time') }}</dt><dd class="mono">{{ formatTime(selected.created_at) }}</dd>
+            <dt>{{ t('common.user') }}</dt><dd>{{ selected.user?.email || '—' }} · ID {{ selected.user_id }}</dd>
+            <dt>{{ t('usageAdmin.detail.key') }}</dt><dd>{{ selected.api_key?.name || '—' }} · ID {{ selected.api_key_id }}</dd>
+            <dt>{{ t('usageAdmin.detail.group') }}</dt><dd>{{ selected.group?.name || '—' }}</dd>
+            <dt>{{ t('usageAdmin.detail.account') }}</dt><dd>{{ selected.account?.name || '—' }} · ID {{ selected.account_id }}</dd>
+            <dt>{{ t('usageAdmin.detail.mapping') }}</dt><dd class="mono wrap">{{ selected.model_mapping_chain || selected.upstream_model || t('usageAdmin.detail.unmapped') }}</dd>
+            <dt>{{ t('usageAdmin.detail.endpoint') }}</dt><dd class="mono path">{{ usageEndpoint(selected) || '—' }}</dd>
+            <dt>{{ t('common.type') }}</dt><dd>{{ typeLabel(selected) }}<span v-if="selected.status && selected.status !== 'success'"> · {{ selected.status === 'failed' ? t('common.failure') : selected.status === 'canceled' ? t('usageAdmin.detail.canceled') : selected.status }}</span><span v-if="selected.error_type"> · {{ selected.error_type }}</span></dd>
+            <dt>{{ t('usageAdmin.detail.input') }}</dt><dd class="mono">{{ selected.input_tokens.toLocaleString('en-US') }}</dd>
+            <dt>{{ t('usageAdmin.detail.output') }}</dt><dd class="mono">{{ selected.output_tokens.toLocaleString('en-US') }}</dd>
+            <dt>{{ t('usageAdmin.detail.cacheWrite') }}</dt><dd class="mono">{{ selected.cache_creation_tokens.toLocaleString('en-US') }}</dd>
+            <dt>{{ t('usageAdmin.detail.cacheRead') }}</dt><dd class="mono">{{ selected.cache_read_tokens.toLocaleString('en-US') }}</dd>
+            <dt>{{ t('usageAdmin.stats.standardCost') }}</dt><dd class="mono">{{ formatCost(selected.total_cost) }}</dd>
+            <dt>{{ t('usageAdmin.stats.actualCost') }}</dt><dd class="mono">{{ formatCost(selected.actual_cost) }}<span v-if="selected.rate_multiplier">{{ t('usageAdmin.detail.rate', { rate: selected.rate_multiplier }) }}</span></dd>
+            <dt>{{ t('usageAdmin.duration') }}</dt><dd class="mono">{{ formatMs(selected.duration_ms) }}{{ t('usageAdmin.detail.firstToken', { ms: formatMs(selected.first_token_ms) }) }}</dd>
+            <dt>{{ t('usageAdmin.detail.ip') }}</dt><dd class="mono">{{ selected.ip_address || '—' }}</dd>
             <dt>User-Agent</dt><dd class="wrap">{{ selected.user_agent || '—' }}</dd>
             <dt>Request ID</dt><dd class="mono wrap">{{ selected.request_id || '—' }}</dd>
           </dl>
