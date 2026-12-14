@@ -46,7 +46,7 @@ describe('channels workspace visual integrity', () => {
     expect(channelsPage).toContain('api.put(`/admin/channels/${c.id}`')
     expect(channelsPage).toContain('groupLabels(c).slice(0, 2)')
     expect(channelsPage).toContain('billingSourceLabel(c.billing_model_source)')
-    expect(channelsPage).toContain("hasFilters ? '没有符合条件的渠道'")
+    expect(channelsPage).toContain("hasFilters ? t('channelsAdmin.empty.filtered')")
     expect(channelsPage).toContain('class="pricing-fallback"')
     expect(declaration('.workspace-root .channels-page .group-chip', 'overflow-wrap')).toBe('anywhere')
   })
@@ -69,9 +69,9 @@ describe('channels workspace visual integrity', () => {
   })
 
   it('scales toolbar and modal for smaller screens, with accessible controls', () => {
-    expect(channelsPage).toContain('aria-label="筛选渠道状态"')
-    expect(channelsPage).toContain(':aria-label="(c.status ===')
-    expect(channelsPage).toContain('aria-label="关闭编辑窗口"')
+    expect(channelsPage).toContain(':aria-label="t(\'channelsAdmin.list.statusFilter\')"')
+    expect(channelsPage).toContain(':aria-label="t(c.status ===')
+    expect(channelsPage).toContain(':aria-label="t(\'channelsAdmin.editor.close\')"')
     expect(rules('.workspace-root .channels-page .toolbar', '739px').length).toBeGreaterThan(0)
     expect(css.nodes.some((node) => node.type === 'atrule' && node.name === 'media' &&
       node.params.includes('prefers-reduced-motion'))).toBe(true)

@@ -19,3 +19,6 @@ pages/AdminRedeemCodesPage.vue
 pages/AdminSubscriptionsPage.vue
 pages/AdminAffiliateRecordsPage.vue
 pages/AdminUsagePage.vue
+pages/AdminGroupsPage.vue
+pages/AdminChannelsPage.vue
+components/AdminOpsPage.vue
