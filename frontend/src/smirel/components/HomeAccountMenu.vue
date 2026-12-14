@@ -125,21 +125,6 @@ onBeforeUnmount(() => {
           </RouterLink>
 
           <RouterLink
-            v-if="isWorkspace"
-            class="home-account-item"
-            to="/support"
-            role="menuitem"
-            @click="closeMenu()"
-          >
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M4.2 4.7h11.6a1.7 1.7 0 0 1 1.7 1.7v6.2a1.7 1.7 0 0 1-1.7 1.7H9l-3.9 2.6v-2.6h-.9a1.7 1.7 0 0 1-1.7-1.7V6.4a1.7 1.7 0 0 1 1.7-1.7Z" />
-              <path d="M6.2 8.1h7.6M6.2 11h5.2" />
-            </svg>
-            <span><strong>联系客服</strong><small>帮助、反馈与工单支持</small></span>
-          </RouterLink>
-
-          <RouterLink
-            v-else
             class="home-account-item"
             to="/usage"
             role="menuitem"

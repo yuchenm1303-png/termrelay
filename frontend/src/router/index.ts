@@ -36,11 +36,12 @@ import PublicPage from '../smirel/pages/PublicPage.vue'
 import NotFoundPage from '../smirel/pages/NotFoundPage.vue'
 import { isAuthenticated, isAdmin } from '../smirel/core/session'
 import { captureReferral } from '../smirel/core/referral'
-import { adminNavigation, userNavigation, userSecondaryRoutes } from '../smirel/core/navigation'
+import { adminNavigation, userNavigation, userSecondaryRoutes, type NavItem } from '../smirel/core/navigation'
 
-// Dedicated page per workspace path. Paths missing here fall back to the generic
-// WorkspacePage (dashboard/profile/ops/settings views, else "module pending");
-// keep navigation.ts sidebar groups in sync so pending modules stay hidden.
+// Dedicated page per workspace path. WorkspacePage only renders the views
+// listed in workspacePageFeatures; any other navigation entry without a page
+// here is a module that has not been built yet and redirects (see
+// pendingRedirects) instead of showing an empty "module pending" panel.
 const userPages: Record<string, Component> = {
   '/create': CreativeCanvasPage,
   '/keys': ApiKeysPage,
@@ -74,19 +75,34 @@ const adminPages: Record<string, Component> = {
   '/admin/affiliates/transfers': AdminAffiliateRecordsPage,
 }
 
+const workspacePageFeatures = new Set(['dashboard', 'profile', 'admin-ops', 'admin-settings'])
+
+// Closest real page for modules that are not built yet.
+const pendingRedirects: Record<string, string> = {
+  '/usage-records': '/usage',
+  '/wallet': '/subscriptions',
+  '/purchase': '/subscriptions',
+  '/available-channels': '/model-plaza',
+  '/experience': '/model-plaza',
+  '/batch-image': '/create',
+}
+
+function workspaceRoute(item: NavItem, pages: Record<string, Component>, admin: boolean): RouteRecordRaw {
+  const component = pages[item.path] || (workspacePageFeatures.has(item.feature) ? WorkspacePage : undefined)
+  if (!component) {
+    return { path: item.path, redirect: pendingRedirects[item.path] || (admin ? '/admin/dashboard' : '/dashboard') }
+  }
+  return {
+    path: item.path,
+    name: item.name,
+    component,
+    meta: { shell: 'workspace', requiresAuth: true, requiresAdmin: admin || undefined, title: item.label, feature: item.feature },
+  }
+}
+
 const workspaceRoutes: RouteRecordRaw[] = [
-  ...[...userNavigation, ...userSecondaryRoutes].map((item) => ({
-    path: item.path,
-    name: item.name,
-    component: userPages[item.path] || WorkspacePage,
-    meta: { shell: 'workspace', requiresAuth: true, title: item.label, feature: item.feature },
-  })),
-  ...adminNavigation.map((item) => ({
-    path: item.path,
-    name: item.name,
-    component: adminPages[item.path] || WorkspacePage,
-    meta: { shell: 'workspace', requiresAuth: true, requiresAdmin: true, title: item.label, feature: item.feature },
-  })),
+  ...[...userNavigation, ...userSecondaryRoutes].map((item) => workspaceRoute(item, userPages, false)),
+  ...adminNavigation.map((item) => workspaceRoute(item, adminPages, true)),
 ]
 
 const routes: RouteRecordRaw[] = [
@@ -114,8 +130,8 @@ const routes: RouteRecordRaw[] = [
   { path: '/auth/:provider/callback', name: 'OAuthProviderCallback', component: PublicPage, meta: { title: '登录回调', publicKind: 'callback' } },
   { path: '/auth/callback', redirect: '/auth/oauth/callback' },
   { path: '/auth/dingtalk/email-completion', name: 'DingTalkEmailCompletion', component: PublicPage, meta: { title: '完成登录', publicKind: 'callback' } },
-  { path: '/docs/batch-image', redirect: '/batch-image' },
-  { path: '/custom/:id', name: 'CustomPage', component: WorkspacePage, meta: { shell: 'workspace', requiresAuth: true, title: '自定义页面', feature: 'custom' } },
+  { path: '/docs/batch-image', redirect: '/create' },
+  { path: '/custom/:id', redirect: '/dashboard' },
   ...workspaceRoutes,
   { path: '/admin', redirect: '/admin/dashboard' },
   { path: '/admin/channels', redirect: '/admin/channels/pricing' },

@@ -231,7 +231,7 @@ const topbarLinks = computed<TopbarLink[]>(() => isAdminWorkspace.value
   : [
       { label: t('quick.model'), path: '/model-plaza', icon: 'layers' },
       { label: t('quick.keys'), path: '/keys', icon: 'key' },
-      { label: t('quick.status'), path: '/monitor', icon: 'activity' },
+      { label: t('quick.usage'), path: '/usage', icon: 'chart' },
     ])
 
 const languageOptions = computed(() => [

@@ -69,7 +69,7 @@ const messages = {
       upstream: '上游',
       monitor: '监控',
       keys: 'API 密钥',
-      status: '状态',
+      usage: '用量',
     },
     utility: {
       notifications: '通知',
@@ -875,7 +875,7 @@ const messages = {
       upstream: 'Upstream',
       monitor: 'Monitor',
       keys: 'API Keys',
-      status: 'Status',
+      usage: 'Usage',
     },
     utility: {
       notifications: 'Notifications',

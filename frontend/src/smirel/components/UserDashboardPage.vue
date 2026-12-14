@@ -88,7 +88,7 @@ async function copyEndpoint() {
         </div>
         <div class="user-key-progress" aria-hidden="true"><span :style="{ width: `${keyRatio}%` }"></span></div>
         <div class="user-balance-actions">
-          <RouterLink to="/purchase" class="user-primary-action">{{ t('workspace.purchase') }}</RouterLink>
+          <RouterLink to="/subscriptions" class="user-primary-action">{{ t('workspace.purchase') }}</RouterLink>
           <RouterLink to="/keys" class="user-secondary-action">{{ t('nav.keys') }}</RouterLink>
         </div>
       </div>
