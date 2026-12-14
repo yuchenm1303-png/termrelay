@@ -90,3 +90,50 @@ export const adminNavigationGroups: NavGroupSpec[] = [
 
 // Routes that belong to whichever workspace (user/admin) the visitor is in.
 export const neutralWorkspacePaths = ['/keys', '/model-plaza', '/profile', '/create']
+
+// i18n key for each navigation feature's label. NavItem.label stays as the
+// Chinese source label for code that has no i18n context.
+const navLabelKeys: Record<string, string> = {
+  dashboard: 'nav.dashboard',
+  keys: 'nav.keys',
+  usage: 'nav.usage',
+  'usage-records': 'nav.usageRecords',
+  experience: 'nav.experience',
+  'creative-canvas': 'nav.createCanvas',
+  monitor: 'nav.monitor',
+  wallet: 'nav.wallet',
+  subscriptions: 'nav.subscriptions',
+  purchase: 'nav.purchase',
+  orders: 'nav.orders',
+  redeem: 'nav.redeem',
+  affiliate: 'nav.affiliate',
+  profile: 'nav.profile',
+  announcements: 'nav.announcements',
+  support: 'nav.support',
+  tickets: 'nav.tickets',
+  'admin-dashboard': 'nav.adminDashboard',
+  'admin-users': 'nav.adminUsers',
+  'admin-accounts': 'nav.adminAccounts',
+  'admin-groups': 'nav.adminGroups',
+  'admin-channels': 'nav.adminChannels',
+  'admin-usage': 'nav.adminUsage',
+  'admin-ops': 'nav.adminOps',
+  'admin-audit': 'nav.adminAudit',
+  'admin-payment-dashboard': 'nav.adminPayment',
+  'admin-orders': 'nav.adminOrders',
+  'admin-plans': 'nav.adminPaymentPlans',
+  'admin-redeem': 'nav.adminRedeem',
+  'admin-subscriptions': 'nav.adminSubscriptions',
+  'admin-affiliate-invites': 'nav.adminAffiliate',
+  'admin-affiliate-rebates': 'nav.adminAffiliateRebates',
+  'admin-affiliate-transfers': 'nav.adminAffiliateTransfers',
+  'admin-payment-providers': 'nav.adminPaymentProviders',
+  'admin-payment-config': 'nav.adminPaymentConfig',
+  'admin-payment-revenue-split': 'nav.adminRevenueSplit',
+  'admin-announcements': 'nav.adminAnnouncements',
+  'admin-settings': 'nav.adminSettings',
+}
+
+export function navLabelKey(feature: string): string | undefined {
+  return navLabelKeys[feature]
+}

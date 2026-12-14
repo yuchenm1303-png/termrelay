@@ -1,7 +1,9 @@
-import type { Component } from 'vue'
+import { watch, type Component } from 'vue'
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import HomePage from '../smirel/pages/HomePage.vue'
 import { syncRouteSEO } from '../smirel/core/seo'
+import { documentTitle } from '../smirel/core/page-title'
+import i18n from '../smirel/core/i18n'
 import AuthPage from '../smirel/pages/AuthPage.vue'
 import OAuthCallbackPage from '../smirel/pages/OAuthCallbackPage.vue'
 import WorkspacePage from '../smirel/pages/WorkspacePage.vue'
@@ -107,36 +109,36 @@ const workspaceRoutes: RouteRecordRaw[] = [
 
 const routes: RouteRecordRaw[] = [
   { path: '/', redirect: '/home' },
-  { path: '/home', name: 'Home', component: HomePage, meta: { title: '首页' } },
-  { path: '/login', name: 'Login', component: AuthPage, meta: { title: '登录', authKind: 'login' } },
-  { path: '/register', name: 'Register', component: AuthPage, meta: { title: '注册', authKind: 'register' } },
-  { path: '/forgot-password', name: 'ForgotPassword', component: AuthPage, meta: { title: '找回密码', authKind: 'forgot' } },
-  { path: '/reset-password', name: 'ResetPassword', component: AuthPage, meta: { title: '重置密码', authKind: 'reset' } },
-  { path: '/email-verify', name: 'EmailVerify', component: PublicPage, meta: { title: '邮箱验证', publicKind: 'callback' } },
-  { path: '/model-plaza', name: 'ModelPlaza', component: ModelCatalogPage, meta: { shell: 'workspace', requiresAuth: true, title: '模型广场', feature: 'model-catalog' } },
-  { path: '/key-usage', name: 'KeyUsage', component: PublicPage, meta: { title: '用量查询', publicKind: 'key-usage' } },
-  { path: '/legal/:documentId', name: 'LegalDocument', component: PublicPage, meta: { title: '法律文档', publicKind: 'legal' } },
-  { path: '/setup', name: 'Setup', component: PublicPage, meta: { title: '初始化', publicKind: 'setup' } },
-  { path: '/payment/result', name: 'PaymentResult', component: PublicPage, meta: { title: '支付结果', publicKind: 'payment' } },
-  { path: '/payment/redirect', name: 'PaymentRedirect', component: PublicPage, meta: { title: '支付跳转', publicKind: 'payment' } },
-  { path: '/payment/wechat-oauth', name: 'PaymentWechatOAuth', component: PublicPage, meta: { title: '微信授权', publicKind: 'payment' } },
-  { path: '/payment/qrcode', name: 'PaymentQRCode', component: PublicPage, meta: { title: '支付', publicKind: 'payment', requiresAuth: true } },
-  { path: '/payment/stripe', name: 'StripePayment', component: PublicPage, meta: { title: '支付', publicKind: 'payment' } },
-  { path: '/payment/stripe-popup', name: 'StripePayment', component: PublicPage, meta: { title: '支付', publicKind: 'payment' } },
-  { path: '/payment/airwallex', name: 'AirwallexPayment', component: PublicPage, meta: { title: '支付', publicKind: 'payment' } },
-  { path: '/admin/compliance', name: 'AdminCompliance', component: AdminCompliancePage, meta: { requiresAuth: true, requiresAdmin: true, title: '管理员合规确认' } },
-  { path: '/auth/wechat/payment/callback', name: 'WeChatPaymentCallback', component: PublicPage, meta: { title: '支付回调', publicKind: 'callback' } },
-  { path: '/auth/oauth/callback', name: 'SmirelOAuthCallback', component: OAuthCallbackPage, meta: { title: '登录回调' } },
-  { path: '/auth/:provider/callback', name: 'OAuthProviderCallback', component: PublicPage, meta: { title: '登录回调', publicKind: 'callback' } },
+  { path: '/home', name: 'Home', component: HomePage, meta: { title: '首页', titleKey: 'routeTitles.home' } },
+  { path: '/login', name: 'Login', component: AuthPage, meta: { title: '登录', titleKey: 'routeTitles.login', authKind: 'login' } },
+  { path: '/register', name: 'Register', component: AuthPage, meta: { title: '注册', titleKey: 'routeTitles.register', authKind: 'register' } },
+  { path: '/forgot-password', name: 'ForgotPassword', component: AuthPage, meta: { title: '找回密码', titleKey: 'routeTitles.forgotPassword', authKind: 'forgot' } },
+  { path: '/reset-password', name: 'ResetPassword', component: AuthPage, meta: { title: '重置密码', titleKey: 'routeTitles.resetPassword', authKind: 'reset' } },
+  { path: '/email-verify', name: 'EmailVerify', component: PublicPage, meta: { title: '邮箱验证', titleKey: 'routeTitles.emailVerify', publicKind: 'callback' } },
+  { path: '/model-plaza', name: 'ModelPlaza', component: ModelCatalogPage, meta: { shell: 'workspace', requiresAuth: true, title: '模型广场', titleKey: 'routeTitles.modelPlaza', feature: 'model-catalog' } },
+  { path: '/key-usage', name: 'KeyUsage', component: PublicPage, meta: { title: '用量查询', titleKey: 'routeTitles.keyUsage', publicKind: 'key-usage' } },
+  { path: '/legal/:documentId', name: 'LegalDocument', component: PublicPage, meta: { title: '法律文档', titleKey: 'routeTitles.legal', publicKind: 'legal' } },
+  { path: '/setup', name: 'Setup', component: PublicPage, meta: { title: '初始化', titleKey: 'routeTitles.setup', publicKind: 'setup' } },
+  { path: '/payment/result', name: 'PaymentResult', component: PublicPage, meta: { title: '支付结果', titleKey: 'routeTitles.paymentResult', publicKind: 'payment' } },
+  { path: '/payment/redirect', name: 'PaymentRedirect', component: PublicPage, meta: { title: '支付跳转', titleKey: 'routeTitles.paymentRedirect', publicKind: 'payment' } },
+  { path: '/payment/wechat-oauth', name: 'PaymentWechatOAuth', component: PublicPage, meta: { title: '微信授权', titleKey: 'routeTitles.wechatOAuth', publicKind: 'payment' } },
+  { path: '/payment/qrcode', name: 'PaymentQRCode', component: PublicPage, meta: { title: '支付', titleKey: 'routeTitles.payment', publicKind: 'payment', requiresAuth: true } },
+  { path: '/payment/stripe', name: 'StripePayment', component: PublicPage, meta: { title: '支付', titleKey: 'routeTitles.payment', publicKind: 'payment' } },
+  { path: '/payment/stripe-popup', name: 'StripePayment', component: PublicPage, meta: { title: '支付', titleKey: 'routeTitles.payment', publicKind: 'payment' } },
+  { path: '/payment/airwallex', name: 'AirwallexPayment', component: PublicPage, meta: { title: '支付', titleKey: 'routeTitles.payment', publicKind: 'payment' } },
+  { path: '/admin/compliance', name: 'AdminCompliance', component: AdminCompliancePage, meta: { requiresAuth: true, requiresAdmin: true, title: '管理员合规确认', titleKey: 'routeTitles.compliance' } },
+  { path: '/auth/wechat/payment/callback', name: 'WeChatPaymentCallback', component: PublicPage, meta: { title: '支付回调', titleKey: 'routeTitles.paymentCallback', publicKind: 'callback' } },
+  { path: '/auth/oauth/callback', name: 'SmirelOAuthCallback', component: OAuthCallbackPage, meta: { title: '登录回调', titleKey: 'routeTitles.oauthCallback' } },
+  { path: '/auth/:provider/callback', name: 'OAuthProviderCallback', component: PublicPage, meta: { title: '登录回调', titleKey: 'routeTitles.oauthCallback', publicKind: 'callback' } },
   { path: '/auth/callback', redirect: '/auth/oauth/callback' },
-  { path: '/auth/dingtalk/email-completion', name: 'DingTalkEmailCompletion', component: PublicPage, meta: { title: '完成登录', publicKind: 'callback' } },
+  { path: '/auth/dingtalk/email-completion', name: 'DingTalkEmailCompletion', component: PublicPage, meta: { title: '完成登录', titleKey: 'routeTitles.completeLogin', publicKind: 'callback' } },
   { path: '/docs/batch-image', redirect: '/create' },
   { path: '/custom/:id', redirect: '/dashboard' },
   ...workspaceRoutes,
   { path: '/admin', redirect: '/admin/dashboard' },
   { path: '/admin/channels', redirect: '/admin/channels/pricing' },
   { path: '/admin/affiliates', redirect: '/admin/affiliates/invites' },
-  { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFoundPage, meta: { title: '页面不存在' } },
+  { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFoundPage, meta: { title: '页面不存在', titleKey: 'routeTitles.notFound' } },
 ]
 
 const router = createRouter({
@@ -151,7 +153,7 @@ const router = createRouter({
 
 router.beforeEach((to) => {
   captureReferral(to.query)
-  document.title = `${String(to.meta.title || 'Muxway')} · Muxway 模枢`
+  document.title = documentTitle(to)
 
   if (to.meta.requiresAuth && !isAuthenticated.value) {
     return { path: '/login', query: { redirect: to.fullPath } }
@@ -167,5 +169,12 @@ router.beforeEach((to) => {
 
 // Apply the same allowlist after every client navigation, including redirects.
 router.afterEach((to) => syncRouteSEO(to.path))
+
+// Retitle the tab when the interface language changes. The landing page keeps
+// the fixed title that syncRouteSEO gives it for crawlers.
+watch(i18n.global.locale, () => {
+  const route = router.currentRoute.value
+  if (route.path !== '/' && route.path !== '/home') document.title = documentTitle(route)
+})
 
 export default router

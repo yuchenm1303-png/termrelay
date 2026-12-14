@@ -10,6 +10,7 @@ import {
   neutralWorkspacePaths,
   userNavigation,
   userNavigationGroups,
+  navLabelKey,
   type NavItem,
 } from '../core/navigation'
 import { type SmirelLocale } from '../core/i18n'
@@ -149,49 +150,8 @@ const navIconByFeature: Record<string, string> = {
   'admin-settings': 'settings',
 }
 
-const navLabelKeyByFeature: Record<string, string> = {
-  dashboard: 'nav.dashboard',
-  keys: 'nav.keys',
-  usage: 'nav.usage',
-  'usage-records': 'nav.usageRecords',
-  experience: 'nav.experience',
-  'creative-canvas': 'nav.createCanvas',
-  monitor: 'nav.monitor',
-  wallet: 'nav.wallet',
-  subscriptions: 'nav.subscriptions',
-  purchase: 'nav.purchase',
-  orders: 'nav.orders',
-  redeem: 'nav.redeem',
-  affiliate: 'nav.affiliate',
-  profile: 'nav.profile',
-  announcements: 'nav.announcements',
-  support: 'nav.support',
-  tickets: 'nav.tickets',
-  'admin-dashboard': 'nav.adminDashboard',
-  'admin-users': 'nav.adminUsers',
-  'admin-accounts': 'nav.adminAccounts',
-  'admin-groups': 'nav.adminGroups',
-  'admin-channels': 'nav.adminChannels',
-  'admin-usage': 'nav.adminUsage',
-  'admin-ops': 'nav.adminOps',
-  'admin-audit': 'nav.adminAudit',
-  'admin-payment-dashboard': 'nav.adminPayment',
-  'admin-orders': 'nav.adminOrders',
-  'admin-plans': 'nav.adminPaymentPlans',
-  'admin-redeem': 'nav.adminRedeem',
-  'admin-subscriptions': 'nav.adminSubscriptions',
-  'admin-affiliate-invites': 'nav.adminAffiliate',
-  'admin-affiliate-rebates': 'nav.adminAffiliateRebates',
-  'admin-affiliate-transfers': 'nav.adminAffiliateTransfers',
-  'admin-payment-providers': 'nav.adminPaymentProviders',
-  'admin-payment-config': 'nav.adminPaymentConfig',
-  'admin-payment-revenue-split': 'nav.adminRevenueSplit',
-  'admin-announcements': 'nav.adminAnnouncements',
-  'admin-settings': 'nav.adminSettings',
-}
-
 function navLabel(item: NavItem) {
-  const key = navLabelKeyByFeature[item.feature]
+  const key = navLabelKey(item.feature)
   return key ? t(key) : item.label
 }
 

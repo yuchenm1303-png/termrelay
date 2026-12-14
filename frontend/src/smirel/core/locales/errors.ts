@@ -1,5 +1,8 @@
 export default {
   zh: {
+    userLookupMultiple: '找到 {count} 个用户，请输入完整邮箱或用户 ID',
+    userLookupNone: '没有找到这个用户',
+    missingTradeNo: '缺少 out_trade_no',
     requestFailed: '请求失败',
     requestFailedRetry: '请求失败，请稍后重试',
     unreachable: '无法连接到服务，请稍后重试',
@@ -22,6 +25,9 @@ export default {
     },
   },
   en: {
+    userLookupMultiple: 'Found {count} users. Enter a full email or user ID.',
+    userLookupNone: 'No user found',
+    missingTradeNo: 'Missing out_trade_no',
     requestFailed: 'Request failed',
     requestFailedRetry: 'Request failed. Try again shortly.',
     unreachable: 'Can’t reach the service. Try again shortly.',

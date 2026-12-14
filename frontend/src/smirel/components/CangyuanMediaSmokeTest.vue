@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+
+const { t } = useI18n()
 
 // Boolean props are cast to false by Vue when omitted. Keep that fail-closed
 // default explicit: a parent must pass canSubmit as true
@@ -35,7 +38,7 @@ onMounted(() => {
       status.value = 'previously_submitted'
     } else if (previous === 'submit_unknown') {
       status.value = 'submit_unknown'
-      error.value = '此前提交状态不确定。为防止重复扣费，已禁止再次提交；请管理员核对任务记录。'
+      error.value = t('smokeTest.image.uncertain')
     }
   } catch { /* no-op */ }
 })
@@ -56,7 +59,7 @@ async function readJson(response: Response): Promise<MediaTask> {
 async function refreshStatus() {
   if (!validTaskID(taskID.value) || polling.value) return
   if (!props.apiKey.startsWith('sk-')) {
-    error.value = '无法在当前页面取得该 Key，请重新打开 API 密钥页面。'
+    error.value = t('smokeTest.image.keyUnavailable')
     return
   }
   polling.value = true
@@ -69,7 +72,7 @@ async function refreshStatus() {
     })
     const data = await readJson(response)
     if (!response.ok) {
-      error.value = '任务查询失败（HTTP ' + response.status + '），不会重新提交生成请求。'
+      error.value = t('smokeTest.image.queryFailed', { status: response.status })
       return
     }
     status.value = data.status || 'unknown'
@@ -77,9 +80,9 @@ async function refreshStatus() {
       const url = data.data?.find(item => typeof item?.url === 'string' && /^https:\/\//.test(item.url))?.url
       if (url) resultURL.value = url
     }
-    if (status.value === 'failed') error.value = '上游任务失败。请检查余额冻结是否已自动退回。'
+    if (status.value === 'failed') error.value = t('smokeTest.image.failed')
   } catch {
-    error.value = '查询暂时失败，可以再次点击「查询任务状态」，不会重复扣费。'
+    error.value = t('smokeTest.image.retryQuery')
   } finally {
     polling.value = false
   }
@@ -88,10 +91,10 @@ async function refreshStatus() {
 async function startSingleImage() {
   if (sending.value || taskID.value || props.canSubmit === false) return
   if (!props.apiKey.startsWith('sk-')) {
-    error.value = '当前密钥不可用，不能发起测试。'
+    error.value = t('smokeTest.image.invalidKey')
     return
   }
-  if (!window.confirm('这会发起且仅发起一次实际图片生成，按测试分组的已审核价格计费。确认继续？')) return
+  if (!window.confirm(t('smokeTest.image.confirm'))) return
   sending.value = true
   // Persist the uncertain state BEFORE the POST so reload cannot re-submit it.
   remember('submit_unknown')
@@ -120,17 +123,16 @@ async function startSingleImage() {
       const definitelyRejected = [400, 401, 402, 403, 404, 413, 415, 422].includes(response.status)
       if (definitelyRejected) {
         forget()
-        error.value = '请求被拒绝（HTTP ' + response.status + '）：' +
-          (data.error?.message || '检查测试通道是否开启及价格规则是否已审核。').slice(0, 180)
+        error.value = t('smokeTest.image.rejected', { status: response.status, message: (data.error?.message || t('smokeTest.image.rejectedHint')).slice(0, 180) })
       } else {
         status.value = 'submit_unknown'
-        error.value = '请求状态不确定（HTTP ' + response.status + '），为避免重复扣费已禁止重新提交。请管理员检查任务记录。'
+        error.value = t('smokeTest.image.unknownResult', { status: response.status })
       }
       return
     }
     const id = data.task_id || data.id || ''
     if (!validTaskID(id)) {
-      error.value = '已提交但任务编号不可识别。为避免重复计费，请勿再次点击生成，联系管理员检查任务记录。'
+      error.value = t('smokeTest.image.badTaskId')
       status.value = 'submit_unknown'
       return
     }
@@ -141,7 +143,7 @@ async function startSingleImage() {
     // A dropped response can mean the upstream already accepted the job.
     // Never reissue this POST automatically or allow a second click.
     status.value = 'submit_unknown'
-    error.value = '网络中断或结果不确定，为避免重复扣费已锁定重复提交。请管理员按时间检查任务记录。'
+    error.value = t('smokeTest.image.network')
   } finally {
     sending.value = false
   }
@@ -162,25 +164,25 @@ async function startSingleImage() {
     <div class="cy-test-head">
       <div>
         <span class="cy-test-kicker">CANGYUAN · CONTROLLED QA</span>
-        <h3>沧元图片生成联调</h3>
-        <p>仅测试一张 <code>gpt-image-2.6</code> 图片。密钥只在当前浏览器内存中使用，不另行保存。</p>
+        <h3>{{ t('smokeTest.image.title') }}</h3>
+        <i18n-t keypath="smokeTest.image.lead" tag="p" scope="global"><template #model><code>gpt-image-2.6</code></template></i18n-t>
       </div>
       <span class="cy-test-mark">1 / 1</span>
     </div>
     <div class="cy-test-note">
-      真实请求可能收费。先由管理员确认测试账号、审核价格及余额冻结已就绪，再点击；提交后只查询状态，不会重复生成。
+      {{ t('smokeTest.image.note') }}
     </div>
     <div class="cy-test-actions">
       <button type="button" class="cy-test-primary" :disabled="canSubmit === false || sending || Boolean(taskID) || Boolean(status === 'submit_unknown')" @click="startSingleImage">
-        {{ sending ? '正在提交…' : taskID ? '已提交一次，不可重复' : status === 'submit_unknown' ? '请求不确定，禁止重试' : canSubmit === false ? '额度已用尽，仅可查询' : '生成一张测试图片' }}
+        {{ sending ? t('smokeTest.submitting') : taskID ? t('smokeTest.submittedOnce') : status === 'submit_unknown' ? t('smokeTest.image.noRetry') : canSubmit === false ? t('smokeTest.quotaUsed') : t('smokeTest.image.generate') }}
       </button>
       <button v-if="taskID" type="button" :disabled="polling" @click="refreshStatus">
-        {{ polling ? '查询中…' : '查询任务状态' }}
+        {{ polling ? t('smokeTest.polling') : t('smokeTest.poll') }}
       </button>
     </div>
-    <p v-if="status" class="cy-test-status" role="status">任务状态：<strong>{{ status }}</strong><span v-if="taskID"> · {{ taskID }}</span></p>
+    <p v-if="status" class="cy-test-status" role="status">{{ t('smokeTest.statusLabel') }}<strong>{{ status }}</strong><span v-if="taskID"> · {{ taskID }}</span></p>
     <p v-if="error" class="cy-test-error" role="alert">{{ error }}</p>
-    <a v-if="resultURL" :href="resultURL" target="_blank" rel="noopener noreferrer" class="cy-test-result">查看已完成的测试图片</a>
+    <a v-if="resultURL" :href="resultURL" target="_blank" rel="noopener noreferrer" class="cy-test-result">{{ t('smokeTest.image.view') }}</a>
   </section>
 </template>
 

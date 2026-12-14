@@ -1,5 +1,6 @@
 export default {
   zh: {
+    choose: '请选择',
     all: '全部',
     refresh: '刷新',
     refreshing: '刷新中…',
@@ -40,6 +41,7 @@ export default {
     copied: '已复制',
   },
   en: {
+    choose: 'Choose',
     all: 'All',
     refresh: 'Refresh',
     refreshing: 'Refreshing…',

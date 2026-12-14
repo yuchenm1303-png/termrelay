@@ -26,3 +26,6 @@ pages/AdminAccountsPage.vue
 components/EditUpstreamAccountModal.vue
 components/CreateUpstreamAccountModal.vue
 components/CangyuanMediaPricesModal.vue
+components/CangyuanVideoSmokeTest.vue
+components/CangyuanMediaSmokeTest.vue
+pages/AdminCompliancePage.vue

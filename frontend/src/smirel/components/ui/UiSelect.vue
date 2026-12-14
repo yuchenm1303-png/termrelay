@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { interfacePreferences } from '../../core/preferences'
 
 export type UiSelectValue = any
@@ -21,7 +22,7 @@ const props = withDefaults(defineProps<{
   minWidth?: string
   menuMinWidth?: string
 }>(), {
-  placeholder: '请选择',
+  placeholder: '',
   ariaLabel: '',
   disabled: false,
   fluid: false,
@@ -54,7 +55,8 @@ const selectedOption = computed(() =>
 
 const isLightTheme = computed(() => interfacePreferences.resolvedTheme === 'light')
 
-const triggerLabel = computed(() => selectedOption.value?.label || props.placeholder)
+const { t } = useI18n()
+const triggerLabel = computed(() => selectedOption.value?.label || props.placeholder || t('common.choose'))
 
 function firstEnabledIndex() {
   return props.options.findIndex((option) => !option.disabled)

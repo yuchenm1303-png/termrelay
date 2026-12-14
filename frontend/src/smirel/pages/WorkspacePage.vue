@@ -3,6 +3,7 @@
 // account settings, admin ops and admin settings (see router workspacePageFeatures).
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { pageTitle } from '../core/page-title'
 import { useRoute } from 'vue-router'
 import AccountSettingsPage from '../components/AccountSettingsPage.vue'
 import AdminOpsPage from '../components/AdminOpsPage.vue'
@@ -46,7 +47,7 @@ const featureDescriptionKeys: Record<string, string> = {
 
 const title = computed(() => {
   const key = featureTitleKeys[feature.value]
-  return key ? t(key) : String(route.meta.title || 'Workspace')
+  return key ? t(key) : pageTitle(route, 'Workspace')
 })
 
 const pageDescription = computed(() => {

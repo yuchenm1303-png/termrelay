@@ -1,4 +1,5 @@
 import { api } from './api'
+import i18n from './i18n'
 
 export type UserMatch = { id: number; email: string }
 
@@ -23,7 +24,9 @@ export async function resolveUserInput(raw: string): Promise<ResolvedUser> {
   if (pick) return { ok: true, id: pick.id, email: pick.email }
   return {
     ok: false,
-    message: matches.length ? `找到 ${matches.length} 个用户，请输入完整邮箱或用户 ID` : '没有找到这个用户',
+    message: matches.length
+      ? i18n.global.t('errors.userLookupMultiple', { count: matches.length })
+      : i18n.global.t('errors.userLookupNone'),
   }
 }
 

@@ -12,7 +12,13 @@ import {
 import { PROVIDER_SCHEMAS, getProviderSchema } from '../api/paymentProviderSchemas'
 import { getErrorMessage } from '../core/api'
 
-const { t } = useI18n()
+const { t, te } = useI18n()
+
+// Schema text is Chinese source copy; providerSchemas.* holds its translations.
+function schemaText(provider: string, path: string, fallback: string): string {
+  const key = `providerSchemas.${provider}.${path}`
+  return te(key) ? t(key) : fallback
+}
 
 const loading = ref(false)
 const error = ref('')
@@ -202,7 +208,7 @@ async function remove(p: ProviderInstance): Promise<void> {
 
 const providerKeyOptions = computed(() => Object.values(PROVIDER_SCHEMAS).map((s) => ({
   key: s.provider_key,
-  label: s.display_name,
+  label: schemaText(s.provider_key, 'name', s.display_name),
 })))
 
 const modeOptions: { key: PaymentMode; label: string }[] = [
@@ -239,7 +245,7 @@ const modeOptions: { key: PaymentMode; label: string }[] = [
       <article v-for="p in providers" :key="p.id" class="provider-card" :class="{ disabled: !p.enabled }">
         <header class="provider-card-head">
           <div>
-            <span class="provider-badge">{{ getProviderSchema(p.provider_key)?.display_name || p.provider_key }}</span>
+            <span class="provider-badge">{{ getProviderSchema(p.provider_key) ? schemaText(p.provider_key, 'name', getProviderSchema(p.provider_key)!.display_name) : p.provider_key }}</span>
             <h3>{{ p.name }}</h3>
           </div>
           <span :class="['provider-toggle', { on: p.enabled, busy: togglingId === p.id }]" @click="toggleEnabled(p)">
@@ -265,7 +271,7 @@ const modeOptions: { key: PaymentMode; label: string }[] = [
         <header><h3>{{ isEdit ? t('payment.adminProviders.editTitle') : t('payment.adminProviders.createTitle') }}</h3>
           <a v-if="schema?.docs_url" class="docs-link" :href="schema.docs_url" target="_blank" rel="noopener">📖 docs</a>
         </header>
-        <p v-if="schema?.hint" class="modal-sub">{{ schema.hint }}</p>
+        <p v-if="schema?.hint" class="modal-sub">{{ schemaText(schema.provider_key, 'hint', schema.hint) }}</p>
 
         <div class="form-grid">
           <label class="field">
@@ -322,14 +328,14 @@ const modeOptions: { key: PaymentMode; label: string }[] = [
           <template v-for="f in schema?.fields || []" :key="f.key">
             <label class="field full">
               <span>
-                {{ f.label }}
+                {{ schemaText(schema!.provider_key, `fields.${f.key}.label`, f.label) }}
                 <em v-if="f.required" class="req">*</em>
                 <em v-if="f.protectedWhenPending && isEdit" class="protected">🔒</em>
               </span>
               <textarea
                 v-if="f.type === 'pem'"
                 :value="fieldValue(f.key)"
-                :placeholder="isEdit && f.sensitive ? t('payment.adminProviders.secretPlaceholder') : (f.placeholder || '')"
+                :placeholder="isEdit && f.sensitive ? t('payment.adminProviders.secretPlaceholder') : (f.placeholder ? schemaText(schema!.provider_key, `fields.${f.key}.placeholder`, f.placeholder) : '')"
                 rows="4"
                 @input="setField(f.key, ($event.target as HTMLTextAreaElement).value)"
               ></textarea>
@@ -337,10 +343,10 @@ const modeOptions: { key: PaymentMode; label: string }[] = [
                 v-else
                 :type="f.type === 'number' ? 'number' : (f.type === 'secret' ? 'password' : 'text')"
                 :value="fieldValue(f.key)"
-                :placeholder="isEdit && f.sensitive ? t('payment.adminProviders.secretPlaceholder') : (f.placeholder || '')"
+                :placeholder="isEdit && f.sensitive ? t('payment.adminProviders.secretPlaceholder') : (f.placeholder ? schemaText(schema!.provider_key, `fields.${f.key}.placeholder`, f.placeholder) : '')"
                 @input="setField(f.key, ($event.target as HTMLInputElement).value)"
               />
-              <small v-if="f.description">{{ f.description }}</small>
+              <small v-if="f.description">{{ schemaText(schema!.provider_key, `fields.${f.key}.description`, f.description) }}</small>
               <small v-if="isEdit && f.sensitive" class="secret-hint">{{ t('payment.adminProviders.secretReplaceHint') }}</small>
             </label>
           </template>

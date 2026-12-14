@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { pageTitle } from '../core/page-title'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useSession } from '../core/session'
@@ -17,7 +18,7 @@ const copy = computed(() => {
   if (kind.value === 'key-usage') return { eyebrow: 'USAGE LOOKUP', title: t('publicPage.keyUsage.title'), text: t('publicPage.keyUsage.text') }
   if (kind.value === 'legal') return { eyebrow: 'LEGAL', title: t('publicPage.legal.title'), text: t('publicPage.legal.text') }
   if (kind.value === 'callback') return { eyebrow: 'AUTH CALLBACK', title: t('publicPage.callback.title'), text: t('publicPage.callback.text') }
-  return { eyebrow: 'MUXWAY', title: String(route.meta.title || 'Muxway'), text: t('publicPage.fallback.text') }
+  return { eyebrow: 'MUXWAY', title: pageTitle(route), text: t('publicPage.fallback.text') }
 })
 </script>
 

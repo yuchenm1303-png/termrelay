@@ -7,6 +7,7 @@
 import { onBeforeUnmount, ref } from 'vue'
 import { paymentApi, type OrderStatus, type PaymentOrder } from '../api/payment'
 import { getErrorMessage } from '../core/api'
+import i18n from '../core/i18n'
 
 export type PollingOutcome = 'paid' | 'terminal-nonpaid' | 'timeout' | 'error'
 
@@ -76,7 +77,7 @@ export function usePaymentOrderPolling(outTradeNo: () => string, options: UsePay
     const key = outTradeNo()
     if (!key) {
       stop('error')
-      lastError.value = '缺少 out_trade_no'
+      lastError.value = i18n.global.t('errors.missingTradeNo')
       options.onError?.(lastError.value)
       return
     }

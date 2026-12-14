@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api, getErrorMessage } from '../core/api'
+
+const { t } = useI18n()
 
 interface ComplianceStatus {
   required: boolean
@@ -73,33 +76,33 @@ onMounted(loadStatus)
   <main class="compliance-page">
     <section class="compliance-card">
       <div class="eyebrow">ADMINISTRATOR COMPLIANCE</div>
-      <h1>管理员合规确认</h1>
+      <h1>{{ t('compliance.title') }}</h1>
 
-      <p v-if="loading" class="muted">正在读取当前合规状态…</p>
+      <p v-if="loading" class="muted">{{ t('compliance.loading') }}</p>
 
       <template v-else-if="status">
         <p class="lead">
-          后端要求管理员在继续使用管理功能前阅读并确认部署与运营合规承诺。
-          这是一次显式确认，不会由系统代替你完成。
+          {{ t('compliance.lead1') }}
+          {{ t('compliance.lead2') }}
         </p>
 
         <div class="meta-row">
-          <span>版本</span>
+          <span>{{ t('compliance.version') }}</span>
           <strong>{{ status.version }}</strong>
         </div>
 
         <div class="doc-links">
-          <a :href="status.document_url_zh" target="_blank" rel="noopener noreferrer">阅读中文承诺</a>
+          <a :href="status.document_url_zh" target="_blank" rel="noopener noreferrer">{{ t('compliance.readZh') }}</a>
           <a :href="status.document_url_en" target="_blank" rel="noopener noreferrer">Read English version</a>
         </div>
 
         <label class="review-check">
           <input v-model="reviewed" type="checkbox" />
-          <span>我已阅读上述合规承诺，并准备进行确认。</span>
+          <span>{{ t('compliance.reviewed') }}</span>
         </label>
 
         <div class="phrase-box">
-          <div class="phrase-label">请输入下面的完整确认语句</div>
+          <div class="phrase-label">{{ t('compliance.phraseLabel') }}</div>
           <code>{{ status.ack_phrase_zh }}</code>
           <input
             v-model="phrase"
@@ -107,7 +110,7 @@ onMounted(loadStatus)
             type="text"
             autocomplete="off"
             spellcheck="false"
-            placeholder="输入完整确认语句"
+            :placeholder="t('compliance.phrasePlaceholder')"
             @keyup.enter="accept"
           />
         </div>
@@ -115,13 +118,13 @@ onMounted(loadStatus)
         <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
 
         <button class="accept-button" :disabled="!canAccept || submitting" @click="accept">
-          {{ submitting ? '正在确认…' : '确认并进入管理后台' }}
+          {{ submitting ? t('compliance.confirming') : t('compliance.confirm') }}
         </button>
       </template>
 
       <template v-else>
-        <p class="error">{{ errorMessage || '无法读取合规状态，请稍后重试。' }}</p>
-        <button class="secondary-button" @click="loadStatus">重新加载</button>
+        <p class="error">{{ errorMessage || t('compliance.loadFailed') }}</p>
+        <button class="secondary-button" @click="loadStatus">{{ t('compliance.reload') }}</button>
       </template>
     </section>
   </main>

@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+
+const { t } = useI18n()
 
 // Separate, once-only video QA from the already completed image QA. It never
 // posts from a poll, reload, mount hook or ambiguous network response.
@@ -51,7 +54,7 @@ onMounted(() => {
       status.value = 'previously_submitted'
     } else if (previous === 'submit_unknown') {
       status.value = 'submit_unknown'
-      error.value = '此前提交结果不确定。禁止重复提交，请管理员先核查上游任务。'
+      error.value = t('smokeTest.video.uncertain')
     }
   } catch { /* private browsing */ }
 })
@@ -60,7 +63,7 @@ onBeforeUnmount(() => { alive = false })
 async function refreshStatus() {
   if (!validTaskID(taskID.value) || polling.value) return
   if (!props.apiKey.startsWith('sk-')) {
-    error.value = '本页面无法使用该测试 Key，请重新打开 API 密钥管理页面。'
+    error.value = t('smokeTest.video.keyUnavailable')
     return
   }
   polling.value = true
@@ -71,17 +74,17 @@ async function refreshStatus() {
     })
     const data = await readJson(response)
     if (!response.ok) {
-      error.value = '视频任务查询失败（HTTP ' + response.status + '），不会重新生成。'
+      error.value = t('smokeTest.video.queryFailed', { status: response.status })
       return
     }
     status.value = data.status || 'unknown'
     if (status.value === 'completed' && typeof data.video_url === 'string' && /^https:\/\//.test(data.video_url)) {
       videoURL.value = data.video_url
     }
-    if (status.value === 'failed') error.value = '任务失败，请管理员核实冻结余额是否释放。'
-    if (status.value === 'submit_unknown') error.value = '上游提交状态不确定，禁止重新提交。'
+    if (status.value === 'failed') error.value = t('smokeTest.video.failed')
+    if (status.value === 'submit_unknown') error.value = t('smokeTest.video.submitUnknown')
   } catch {
-    error.value = '状态查询暂时失败，可以再次查询，不会重复计费。'
+    error.value = t('smokeTest.video.retryQuery')
   } finally {
     polling.value = false
   }
@@ -90,10 +93,10 @@ async function refreshStatus() {
 async function startOneVideo() {
   if (sending.value || taskID.value || status.value === 'submit_unknown' || !props.priceApproved || props.canSubmit === false) return
   if (!props.apiKey.startsWith('sk-')) {
-    error.value = '测试密钥无效，无法提交视频任务。'
+    error.value = t('smokeTest.video.invalidKey')
     return
   }
-  if (!window.confirm('这将尝试一次真实视频生成，并按已审核的视频价格收费。确认视频模型、售价、成本和测试额度后继续？')) return
+  if (!window.confirm(t('smokeTest.video.confirm'))) return
   sending.value = true
   // Lock before sending any POST. Even an opaque network failure cannot
   // accidentally trigger a second payable upstream generation.
@@ -118,18 +121,18 @@ async function startOneVideo() {
       const definitelyRejected = [400, 401, 402, 403, 404, 413, 415, 422].includes(response.status)
       if (definitelyRejected) {
         forget()
-        error.value = '请求已被明确拒绝（HTTP ' + response.status + '），未创建任务。请检查价格和测试权限。' +
+        error.value = t('smokeTest.video.rejected', { status: response.status }) +
           (data.error?.message ? ' ' + data.error.message.slice(0, 120) : '')
       } else {
         status.value = 'submit_unknown'
-        error.value = '提交结果不确定（HTTP ' + response.status + '），禁止重新提交，请管理员核对任务与扣费。'
+        error.value = t('smokeTest.video.unknownResult', { status: response.status })
       }
       return
     }
     const id = data.task_id || data.id || ''
     if (!validTaskID(id)) {
       status.value = 'submit_unknown'
-      error.value = '返回的任务编号不明确，禁止重新提交，请管理员核实。'
+      error.value = t('smokeTest.video.badTaskId')
       return
     }
     taskID.value = id
@@ -137,7 +140,7 @@ async function startOneVideo() {
     status.value = data.status || 'queued'
   } catch {
     status.value = 'submit_unknown'
-    error.value = '网络中断后请求结果不明，已禁止重新提交；先排查是否已扣费。'
+    error.value = t('smokeTest.video.network')
   } finally {
     sending.value = false
   }
@@ -157,26 +160,26 @@ async function startOneVideo() {
     <div class="cy-video-head">
       <div>
         <span class="cy-video-kicker">CANGYUAN · CONTROLLED VIDEO QA</span>
-        <h3>沧元视频生成联调</h3>
-        <p>仅测试一个 <code>omni-fast</code> 视频任务。密钥不另存，生成操作最多提交一次。</p>
+        <h3>{{ t('smokeTest.video.title') }}</h3>
+        <i18n-t keypath="smokeTest.video.lead" tag="p" scope="global"><template #model><code>omni-fast</code></template></i18n-t>
       </div>
       <span class="cy-video-mark">1 / 1</span>
     </div>
     <div class="cy-video-note">
-      视频测试尚未启动。必须先确认上游的实际币种、审核美元售价与成本，启用本模型的独立定价规则，并确保测试 Key 额度足够；否则不要点击。
+      {{ t('smokeTest.video.note') }}
     </div>
-    <p v-if="!priceApproved" class="cy-video-pending">当前没有与此请求精确匹配的已启用视频报价，已锁定生成按钮。审核定价后刷新本页。</p>
+    <p v-if="!priceApproved" class="cy-video-pending">{{ t('smokeTest.video.pending') }}</p>
     <div class="cy-video-actions">
       <button type="button" class="cy-video-primary" :disabled="canSubmit === false || !priceApproved || sending || Boolean(taskID) || status === 'submit_unknown'" @click="startOneVideo">
-        {{ sending ? '正在提交…' : taskID ? '已提交一次，不可重复' : status === 'submit_unknown' ? '结果不明，禁止重试' : canSubmit === false ? '额度已用尽，仅可查询' : !priceApproved ? '待管理员审核视频价格' : '生成一个测试视频' }}
+        {{ sending ? t('smokeTest.submitting') : taskID ? t('smokeTest.submittedOnce') : status === 'submit_unknown' ? t('smokeTest.video.noRetry') : canSubmit === false ? t('smokeTest.quotaUsed') : !priceApproved ? t('smokeTest.video.awaitingPrice') : t('smokeTest.video.generate') }}
       </button>
       <button v-if="taskID" type="button" :disabled="polling" @click="refreshStatus">
-        {{ polling ? '查询中…' : '查询任务状态' }}
+        {{ polling ? t('smokeTest.polling') : t('smokeTest.poll') }}
       </button>
     </div>
-    <p v-if="status" class="cy-video-status" role="status">任务状态：<strong>{{ status }}</strong><span v-if="taskID"> · {{ taskID }}</span></p>
+    <p v-if="status" class="cy-video-status" role="status">{{ t('smokeTest.statusLabel') }}<strong>{{ status }}</strong><span v-if="taskID"> · {{ taskID }}</span></p>
     <p v-if="error" class="cy-video-error" role="alert">{{ error }}</p>
-    <a v-if="videoURL" :href="videoURL" target="_blank" rel="noopener noreferrer" class="cy-video-result">查看已完成的测试视频</a>
+    <a v-if="videoURL" :href="videoURL" target="_blank" rel="noopener noreferrer" class="cy-video-result">{{ t('smokeTest.video.view') }}</a>
   </section>
 </template>
 
