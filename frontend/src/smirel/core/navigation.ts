@@ -65,6 +65,8 @@ export const adminNavigation: NavItem[] = [
 ]
 
 // Sidebar sections, in display order; the shell attaches translated labels.
+// Only list features that have a real page: anything else falls back to the
+// generic WorkspacePage "module pending" panel and must stay out of the sidebar.
 export interface NavGroupSpec {
   key: 'console' | 'resources' | 'billing' | 'account' | 'support' | 'operations' | 'transactions' | 'system'
   features: string[]
@@ -74,14 +76,13 @@ export const userNavigationGroups: NavGroupSpec[] = [
   { key: 'console', features: ['dashboard', 'keys', 'usage', 'usage-records'] },
   { key: 'resources', features: ['creative-canvas', 'model-catalog', 'experience', 'monitor'] },
   { key: 'billing', features: ['wallet', 'subscriptions', 'purchase', 'orders', 'redeem'] },
-  { key: 'account', features: ['affiliate', 'profile'] },
-  { key: 'support', features: ['announcements', 'support', 'tickets'] },
+  { key: 'account', features: ['profile'] },
 ]
 
 export const adminNavigationGroups: NavGroupSpec[] = [
   { key: 'console', features: ['admin-dashboard', 'keys', 'admin-users'] },
   { key: 'resources', features: ['creative-canvas', 'admin-accounts', 'admin-groups', 'admin-channels', 'model-catalog'] },
-  { key: 'operations', features: ['admin-usage', 'admin-ops'] },
+  { key: 'operations', features: ['admin-ops', 'admin-audit'] },
   { key: 'transactions', features: ['admin-payment-dashboard', 'admin-orders', 'admin-plans'] },
   { key: 'system', features: ['admin-settings'] },
 ]
