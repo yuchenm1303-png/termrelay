@@ -143,6 +143,7 @@ const navIconByFeature: Record<string, string> = {
   'admin-monitor': 'activity',
   'admin-backup': 'server',
   'admin-proxies': 'network',
+  'admin-risk': 'user-x',
   'admin-subscriptions': 'user-check',
   'admin-affiliate-invites': 'user-plus',
   'admin-announcements': 'bell',

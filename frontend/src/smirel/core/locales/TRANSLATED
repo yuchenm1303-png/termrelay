@@ -35,3 +35,4 @@ pages/AdminChannelMonitorPage.vue
 pages/UserServiceStatusPage.vue
 pages/AdminBackupPage.vue
 pages/AdminProxiesPage.vue
+pages/AdminRiskControlPage.vue

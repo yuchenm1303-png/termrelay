@@ -71,7 +71,7 @@ export const userNavigationGroups: NavGroupSpec[] = [
 export const adminNavigationGroups: NavGroupSpec[] = [
   { key: 'console', features: ['admin-dashboard', 'keys', 'admin-users'] },
   { key: 'resources', features: ['creative-canvas', 'admin-accounts', 'admin-groups', 'admin-channels', 'admin-monitor', 'admin-proxies', 'model-catalog'] },
-  { key: 'operations', features: ['admin-usage', 'admin-ops', 'admin-audit'] },
+  { key: 'operations', features: ['admin-usage', 'admin-ops', 'admin-risk', 'admin-audit'] },
   { key: 'transactions', features: ['admin-payment-dashboard', 'admin-orders', 'admin-plans', 'admin-subscriptions', 'admin-redeem', 'admin-promo', 'admin-affiliate-invites'] },
   { key: 'system', features: ['admin-announcements', 'admin-backup', 'admin-settings'] },
 ]
@@ -110,6 +110,7 @@ const navLabelKeys: Record<string, string> = {
   'admin-monitor': 'nav.adminChannelMonitor',
   'admin-backup': 'nav.adminBackup',
   'admin-proxies': 'nav.adminProxies',
+  'admin-risk': 'nav.adminRiskControl',
   'admin-subscriptions': 'nav.adminSubscriptions',
   'admin-affiliate-invites': 'nav.adminAffiliate',
   'admin-affiliate-rebates': 'nav.adminAffiliateRebates',
