@@ -65,6 +65,15 @@ const lastUsedLabel = computed(() => {
   }).format(date)
 })
 
+const createdLabel = computed(() => {
+  if (!props.item.created_at) return '—'
+  const date = new Date(props.item.created_at)
+  if (Number.isNaN(date.getTime())) return String(props.item.created_at)
+  return new Intl.DateTimeFormat(locale.value === 'zh-CN' ? 'zh-CN' : 'en-US', {
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
+  }).format(date)
+})
+
 const maskedKey = computed(() => {
   const value = rawKey.value
   if (!value) return '••••••••'
@@ -204,7 +213,7 @@ onBeforeUnmount(() => {
     <footer class="api-key-card-foot">
       <span class="api-key-created">
         <b>{{ t('workspace.createdAt') }}</b>
-        {{ item.created_at || '—' }}
+        {{ createdLabel }}
       </span>
       <button class="api-key-delete" type="button" @click="emit('remove', item.id)">{{ t('workspace.delete') }}</button>
     </footer>

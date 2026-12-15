@@ -1,4 +1,4 @@
-import { GROUP, USER, expect, test } from './support/mock-api'
+import { GROUP, USER, expect, reply, test } from './support/mock-api'
 
 test('switching to English relabels the console and survives a reload', async ({ page, signIn, pageErrors }) => {
   void pageErrors
@@ -39,4 +39,26 @@ test('creating an API key sends the chosen group and shows the secret once', asy
 
   await expect(dialog.locator('code')).toHaveText('sk-e2e-0123456789abcdef')
   expect(created).toMatchObject({ name: 'CI smoke key', group_id: GROUP.id })
+})
+
+test('the model marketplace is hidden and explains itself while it is switched off', async ({ page, api, signIn, pageErrors }) => {
+  void pageErrors
+  await signIn(USER, 'zh-CN')
+  api.on('GET', '/settings/public', { model_plaza_enabled: false })
+  api.on('GET', '/model-plaza', reply(404, { code: 404, message: 'Model plaza is not enabled' }))
+  await page.goto('/model-plaza')
+  await expect(page.getByText('模型广场未开启')).toBeVisible()
+  await expect(page.getByText('Model plaza is not enabled')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: '重新加载' })).toHaveCount(0)
+  await expect(page.locator('.workspace-sidebar')).not.toContainText('模型广场')
+})
+
+test('the model marketplace appears in the sidebar once it is switched on', async ({ page, api, signIn, pageErrors }) => {
+  void pageErrors
+  await signIn(USER, 'zh-CN')
+  api.on('GET', '/settings/public', { model_plaza_enabled: true, api_base_url: 'https://gw.example.test/api/v1' })
+  api.on('GET', '/model-plaza', { description: '', groups: [] })
+  await page.goto('/model-plaza')
+  await expect(page.locator('.workspace-sidebar')).toContainText('模型广场')
+  await expect(page.locator('main')).toContainText('https://gw.example.test/v1')
 })

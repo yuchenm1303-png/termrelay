@@ -35,6 +35,9 @@ interface PlatformSettings {
   passkey_enabled: boolean
   session_binding_enabled: boolean
   step_up_enabled: boolean
+  model_plaza_enabled: boolean
+  model_plaza_require_auth: boolean
+  model_plaza_description: string
 }
 
 interface SettingsForm extends PlatformSettings {
@@ -84,6 +87,9 @@ const form = reactive<SettingsForm>({
   passkey_enabled: false,
   session_binding_enabled: false,
   step_up_enabled: false,
+  model_plaza_enabled: false,
+  model_plaza_require_auth: false,
+  model_plaza_description: '',
 })
 
 function text(zh: string, en: string) {
@@ -125,6 +131,9 @@ function serializableState() {
     passkey_enabled: form.passkey_enabled,
     session_binding_enabled: form.session_binding_enabled,
     step_up_enabled: form.step_up_enabled,
+    model_plaza_enabled: form.model_plaza_enabled,
+    model_plaza_require_auth: form.model_plaza_require_auth,
+    model_plaza_description: form.model_plaza_description,
   })
 }
 
@@ -146,13 +155,13 @@ function applySettings(data: Partial<PlatformSettings>) {
     'github_oauth_enabled', 'github_oauth_client_secret_configured',
     'google_oauth_enabled', 'google_oauth_client_secret_configured',
     'turnstile_enabled', 'turnstile_secret_key_configured', 'totp_enabled', 'passkey_enabled',
-    'session_binding_enabled', 'step_up_enabled',
+    'session_binding_enabled', 'step_up_enabled', 'model_plaza_enabled', 'model_plaza_require_auth',
   ]
   const stringKeys: Array<keyof PlatformSettings> = [
     'site_name', 'site_subtitle', 'frontend_url', 'api_base_url', 'contact_info', 'doc_url',
     'github_oauth_client_id', 'github_oauth_redirect_url', 'github_oauth_frontend_redirect_url',
     'google_oauth_client_id', 'google_oauth_redirect_url', 'google_oauth_frontend_redirect_url',
-    'turnstile_site_key',
+    'turnstile_site_key', 'model_plaza_description',
   ]
 
   for (const key of boolKeys) {
@@ -196,6 +205,9 @@ function previewSettings(): PlatformSettings {
     passkey_enabled: false,
     session_binding_enabled: false,
     step_up_enabled: false,
+    model_plaza_enabled: false,
+    model_plaza_require_auth: false,
+    model_plaza_description: '',
   }
 }
 
@@ -325,6 +337,9 @@ async function saveSettings() {
       passkey_enabled: form.passkey_enabled,
       session_binding_enabled: form.session_binding_enabled,
       step_up_enabled: form.step_up_enabled,
+      model_plaza_enabled: form.model_plaza_enabled,
+      model_plaza_require_auth: form.model_plaza_require_auth,
+      model_plaza_description: form.model_plaza_description.trim(),
     }
     if (form.google_oauth_client_secret.trim()) payload.google_oauth_client_secret = form.google_oauth_client_secret.trim()
     if (form.github_oauth_client_secret.trim()) payload.github_oauth_client_secret = form.github_oauth_client_secret.trim()
@@ -544,6 +559,14 @@ onMounted(() => void loadSettings())
             </div>
           </section>
 
+          <section class="settings-card glass">
+            <header class="settings-card-head"><div><span class="section-kicker">MODELS</span><h2>{{ text('模型广场', 'Model marketplace') }}</h2><p>{{ text('向用户展示可用的模型、分组和价格。关闭时侧栏和快捷入口都不显示。', 'Shows available models, groups and prices to users. When off, the sidebar and shortcuts hide it.') }}</p></div><button class="switch-control" :class="{ on: form.model_plaza_enabled }" type="button" role="switch" :aria-checked="form.model_plaza_enabled" :aria-label="text('开启模型广场', 'Turn on model marketplace')" @click="form.model_plaza_enabled = !form.model_plaza_enabled"><span></span></button></header>
+            <div class="toggle-row"><div><strong>{{ text('需要登录才能查看', 'Require sign-in') }}</strong><small>{{ text('关闭时未登录访客也能查看公开分组', 'When off, signed-out visitors can see public groups') }}</small></div><button class="switch-control" :class="{ on: form.model_plaza_require_auth }" type="button" role="switch" :aria-checked="form.model_plaza_require_auth" :aria-label="text('需要登录才能查看', 'Require sign-in')" :disabled="!form.model_plaza_enabled" @click="form.model_plaza_require_auth = !form.model_plaza_require_auth"><span></span></button></div>
+            <div class="general-form">
+              <label class="settings-field field-wide"><span>{{ text('页面说明', 'Page description') }}</span><textarea v-model="form.model_plaza_description" rows="3" maxlength="2000" :placeholder="text('显示在模型广场顶部，可留空', 'Shown at the top of the marketplace; optional')"></textarea></label>
+            </div>
+          </section>
+
           <section class="settings-card glass domain-preview-card">
             <header class="settings-card-head compact-head"><div><span class="section-kicker">ROUTING</span><h2>{{ text('地址预览', 'URL preview') }}</h2><p>{{ text('根据当前填写内容实时生成，不会额外保存密钥。', 'Generated live from the values above; no secrets are exposed.') }}</p></div></header>
             <div class="route-preview-list">
@@ -656,6 +679,8 @@ onMounted(() => void loadSettings())
 .settings-field { min-width: 0; display: flex; flex-direction: column; gap: 7px; }
 .settings-field > span { color: #9ba2ab; font-size: .7rem; font-weight: 590; }
 .settings-field > span em { margin-left: 6px; padding: 2px 6px; border-radius: 9px; background: #11261f; color: #63b293; font-size: .59rem; font-style: normal; font-weight: 650; }
+.settings-field textarea { width: 100%; min-height: 72px; padding: 9px 11px; border: 1px solid #2c3037; border-radius: 7px; background: #090b0e; color: #e0e4e8; outline: none; font: inherit; font-size: .75rem; resize: vertical; }
+.settings-field textarea:focus { border-color: #3a6e96; }
 .settings-field input { width: 100%; height: 40px; padding: 0 11px; border: 1px solid #2c3037; border-radius: 7px; background: #090b0e; color: #e0e4e8; outline: none; font-size: .75rem; transition: .15s ease; }
 .settings-field input::placeholder { color: #4f5761; }
 .settings-field input:focus { border-color: #3a6e96; box-shadow: 0 0 0 3px rgba(47,150,232,.07); }

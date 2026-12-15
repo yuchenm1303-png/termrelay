@@ -5,6 +5,7 @@ import HomeTopbarControls from '../components/HomeTopbarControls.vue'
 import { paymentApi, type PublicSubscriptionPlan } from '../api/payment'
 import { interfacePreferences, setLocale, setTheme } from '../core/preferences'
 import { useSession } from '../core/session'
+import { featureVisible, gatewayOrigin, loadPublicFlags } from '../core/feature-flags'
 import claudeLogo from '../assets/providers/claude.svg'
 import geminiLogo from '../assets/providers/gemini.svg'
 import grokLogo from '../assets/providers/grok.svg'
@@ -40,7 +41,7 @@ let pointerGlowClientX = 0
 let pointerGlowClientY = 0
 let heroAuroraCleanup: (() => void) | null = null
 let journeyCleanup: (() => void) | null = null
-const apiBase = 'https://muxway.dev/v1'
+const apiBase = computed(() => `${gatewayOrigin()}/v1`)
 const logoUrl = `${import.meta.env.BASE_URL}muxway-mark.svg?v=20260920-ribbon`
 const consolePath = computed(() => isAdmin.value ? '/admin/dashboard' : '/dashboard')
 const isEnglish = computed(() => interfacePreferences.locale === 'en-US')
@@ -82,7 +83,7 @@ function validity(plan: PublicSubscriptionPlan) {
 function toggleLocale() { setLocale(isEnglish.value ? 'zh-CN' : 'en-US') }
 function toggleTheme() { setTheme(interfacePreferences.resolvedTheme === 'dark' ? 'light' : 'dark') }
 async function copyBase() {
-  await navigator.clipboard.writeText(apiBase)
+  await navigator.clipboard.writeText(apiBase.value)
   copied.value = true
   window.setTimeout(() => { copied.value = false }, 1400)
 }
@@ -335,6 +336,7 @@ function initPointerGlow() {
 }
 
 onMounted(async () => {
+  void loadPublicFlags()
   initRevealMotion()
   initPointerGlow()
   initHeroAuroraMotion()
@@ -407,7 +409,7 @@ const en = {
       <span class="home-reading-progress" aria-hidden="true"></span>
     </header>
     <main>
-      <section id="top" data-journey-section class="home-hero"><p class="home-eyebrow" data-reveal="hero-soft">{{ copy.hero[0] }}</p><h1 data-reveal="hero-title">{{ copy.hero[1] }}</h1><p class="home-hero-lead" data-reveal="hero-soft">{{ copy.hero[2] }}</p><p class="home-hero-copy" data-reveal="hero-soft">{{ copy.hero[3] }}</p><div class="home-hero-actions" data-reveal="hero-actions"><RouterLink class="home-primary" :to="isAuthenticated ? consolePath : '/register'">{{ copy.hero[4] }}</RouterLink><RouterLink class="home-secondary" to="/model-plaza">{{ copy.hero[5] }}</RouterLink></div><div class="home-model-rail"><span data-reveal="soft">{{ copy.hero[6] }}</span><div class="home-model-list"><span v-for="provider in providers" :key="provider.name" class="home-model-chip" data-reveal="chip"><img :src="provider.src" :alt="provider.name"><small>{{ provider.name }}</small></span></div></div><a class="home-scroll-cue" href="#pain">{{ isEnglish ? 'Discover more' : '向下探索' }}<i aria-hidden="true">↓</i></a></section>
+      <section id="top" data-journey-section class="home-hero"><p class="home-eyebrow" data-reveal="hero-soft">{{ copy.hero[0] }}</p><h1 data-reveal="hero-title">{{ copy.hero[1] }}</h1><p class="home-hero-lead" data-reveal="hero-soft">{{ copy.hero[2] }}</p><p class="home-hero-copy" data-reveal="hero-soft">{{ copy.hero[3] }}</p><div class="home-hero-actions" data-reveal="hero-actions"><RouterLink class="home-primary" :to="isAuthenticated ? consolePath : '/register'">{{ copy.hero[4] }}</RouterLink><RouterLink v-if="featureVisible('model-catalog')" class="home-secondary" to="/model-plaza">{{ copy.hero[5] }}</RouterLink></div><div class="home-model-rail"><span data-reveal="soft">{{ copy.hero[6] }}</span><div class="home-model-list"><span v-for="provider in providers" :key="provider.name" class="home-model-chip" data-reveal="chip"><img :src="provider.src" :alt="provider.name"><small>{{ provider.name }}</small></span></div></div><a class="home-scroll-cue" href="#pain">{{ isEnglish ? 'Discover more' : '向下探索' }}<i aria-hidden="true">↓</i></a></section>
       <section id="pain" data-journey-section class="home-section home-pain"><div class="home-heading" data-reveal="heading"><span>{{ copy.pain[0] }}</span><h2>{{ copy.pain[1] }}</h2><p>{{ copy.pain[2] }}</p></div><div class="home-card-grid"><article v-for="([title, text], index) in copy.pain[3]" :key="title" data-reveal="card" :class="{ 'is-emphasis': index === 3 }"><span>0{{ index + 1 }}</span><h3>{{ title }}</h3><p>{{ text }}</p></article></div></section>
       <section id="capabilities" data-journey-section class="home-section home-capabilities"><div class="home-heading" data-reveal="heading"><span>{{ copy.cap[0] }}</span><h2>{{ copy.cap[1] }}</h2><p>{{ copy.cap[2] }}</p></div><div class="home-card-grid"><article v-for="([title, text], index) in copy.cap[3]" :key="title" data-reveal="card" :class="{ 'is-emphasis': index === 0 || index === 3 }"><span>0{{ index + 1 }}</span><h3>{{ title }}</h3><p>{{ text }}</p></article></div></section>
       <section id="tools" data-journey-section class="home-section"><div class="home-heading" data-reveal="heading"><span>{{ copy.tools[0] }}</span><h2>{{ copy.tools[1] }}</h2><p>{{ copy.tools[2] }}</p></div><div class="home-tool-grid"><a v-for="tool in tools" :key="tool[1]" data-reveal="card" href="https://muxway.dev" target="_blank" rel="noreferrer"><b>{{ tool[0] }}</b><span>{{ tool[1] }}</span><i>↗</i></a></div><a class="home-inline-link" data-reveal="soft" href="https://muxway.dev" target="_blank" rel="noreferrer">{{ copy.tools[3] }} →</a></section>
@@ -417,6 +419,6 @@ const en = {
       <section id="faq" data-journey-section class="home-section home-answers"><div class="home-heading" data-reveal="heading"><span>{{ copy.faq[0] }}</span><h2>{{ copy.faq[1] }}</h2><p>{{ copy.faq[2] }}</p></div><div class="home-faq"><details v-for="([question, answer], index) in copy.faq[3]" data-reveal="faq" :key="question" :open="index === 0"><summary>{{ question }}<b>+</b></summary><p>{{ answer }}</p></details></div></section>
       <section class="home-closing" data-reveal="surface"><div><span>MUXWAY · 模枢</span><h2>{{ copy.closing[0] }}</h2><p>{{ copy.closing[1] }}</p></div><div><RouterLink class="home-primary" :to="isAuthenticated ? consolePath : '/register'">{{ copy.closing[2] }}</RouterLink><a class="home-secondary" href="https://muxway.dev" target="_blank" rel="noreferrer">{{ copy.closing[3] }}</a></div></section>
     </main>
-    <footer class="home-footer" data-reveal="soft"><div><RouterLink to="/home" class="home-brand"><img :src="logoUrl" alt="Muxway"><span><strong>Muxway</strong><small>· 模枢</small></span></RouterLink><p>{{ isEnglish ? 'Muxway unified AI API gateway.' : 'Muxway 模枢一站式 AI API 网关平台。' }}</p></div><div><RouterLink to="/model-plaza">{{ isEnglish ? 'Models and pricing' : '模型与价格' }}</RouterLink><RouterLink to="/key-usage">{{ isEnglish ? 'Usage lookup' : '用量查询' }}</RouterLink><a href="/ai-guide.html">{{ isEnglish ? 'Integration guide' : 'AI 接入说明' }}</a></div><small>© {{ new Date().getFullYear() }} Muxway 模枢</small></footer>
+    <footer class="home-footer" data-reveal="soft"><div><RouterLink to="/home" class="home-brand"><img :src="logoUrl" alt="Muxway"><span><strong>Muxway</strong><small>· 模枢</small></span></RouterLink><p>{{ isEnglish ? 'Muxway unified AI API gateway.' : 'Muxway 模枢一站式 AI API 网关平台。' }}</p></div><div><RouterLink v-if="featureVisible('model-catalog')" to="/model-plaza">{{ isEnglish ? 'Models and pricing' : '模型与价格' }}</RouterLink><RouterLink to="/key-usage">{{ isEnglish ? 'Usage lookup' : '用量查询' }}</RouterLink><a href="/ai-guide.html">{{ isEnglish ? 'Integration guide' : 'AI 接入说明' }}</a></div><small>© {{ new Date().getFullYear() }} Muxway 模枢</small></footer>
   </div>
 </template>

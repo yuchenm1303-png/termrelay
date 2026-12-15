@@ -75,7 +75,7 @@
   width: min(520px, 46vw);
   padding-top: 16px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 138px;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
 }
 

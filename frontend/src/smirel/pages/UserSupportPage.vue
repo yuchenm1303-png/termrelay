@@ -4,6 +4,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { api } from '../core/api'
+import { featureVisible } from '../core/feature-flags'
 import '../styles/console-table.css'
 
 const { t } = useI18n()
@@ -42,12 +43,12 @@ const endpoints = computed(() => [
   { key: 'gemini', value: `${baseUrl.value}/v1beta` },
 ])
 
-const steps = [
+const steps = computed(() => [
   { key: 'key', to: '/keys' },
-  { key: 'model', to: '/model-plaza' },
+  { key: 'model', to: featureVisible('model-catalog') ? '/model-plaza' : '' },
   { key: 'client', to: '' },
   { key: 'usage', to: '/usage' },
-]
+])
 
 const faqKeys = ['unauthorized', 'rateLimit', 'balance', 'leaked', 'lookup', 'billing']
 

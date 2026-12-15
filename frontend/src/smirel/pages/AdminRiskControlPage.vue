@@ -60,6 +60,8 @@ type Config = {
 
 type Status = {
   enabled: boolean
+  // Global switch in system settings; the config's own `enabled` does nothing while it is off.
+  risk_control_enabled: boolean
   mode: string
   worker_count: number
   active_workers: number
@@ -136,6 +138,26 @@ async function loadStatus(): Promise<void> {
     status.value = data
   } catch (caught) {
     error.value = getErrorMessage(caught)
+  }
+}
+
+const masterSaving = ref(false)
+
+async function toggleMaster(): Promise<void> {
+  if (!status.value) return
+  const next = !status.value.risk_control_enabled
+  if (!next && !window.confirm(t('riskAdmin.master.offConfirm'))) return
+  masterSaving.value = true
+  error.value = ''
+  notice.value = ''
+  try {
+    await api.put('/admin/settings', { risk_control_enabled: next })
+    notice.value = next ? t('riskAdmin.master.turnedOn') : t('riskAdmin.master.turnedOff')
+    await loadStatus()
+  } catch (caught) {
+    error.value = getErrorMessage(caught)
+  } finally {
+    masterSaving.value = false
   }
 }
 
@@ -466,10 +488,20 @@ onMounted(() => {
       </div>
     </header>
 
+    <div v-if="status" class="ct-panel risk-master" :class="{ off: !status.risk_control_enabled }">
+      <div>
+        <strong>{{ status.risk_control_enabled ? t('riskAdmin.master.on') : t('riskAdmin.master.off') }}</strong>
+        <small>{{ status.risk_control_enabled ? t('riskAdmin.master.onHint') : t('riskAdmin.master.offHint') }}</small>
+      </div>
+      <button type="button" class="ct-button" :class="{ primary: !status.risk_control_enabled }" :disabled="masterSaving" @click="toggleMaster">
+        {{ status.risk_control_enabled ? t('riskAdmin.master.turnOff') : t('riskAdmin.master.turnOn') }}
+      </button>
+    </div>
+
     <div v-if="status" class="ct-stats">
       <div class="ct-stat">
         <span>{{ t('riskAdmin.status.state') }}</span>
-        <strong :class="status.enabled ? 'risk-on' : 'risk-off'">{{ status.enabled ? t(`riskAdmin.mode.${status.mode}`) : t('riskAdmin.status.off') }}</strong>
+        <strong :class="status.enabled && status.risk_control_enabled ? 'risk-on' : 'risk-off'">{{ !status.risk_control_enabled ? t('riskAdmin.status.masterOff') : status.enabled ? t(`riskAdmin.mode.${status.mode}`) : t('riskAdmin.status.off') }}</strong>
       </div>
       <div class="ct-stat">
         <span>{{ t('riskAdmin.status.queue') }}</span>
@@ -798,4 +830,8 @@ onMounted(() => {
 .risk-checks { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .risk-save { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 14px; }
 .risk-save .ct-error { margin: 0; }
+.risk-master { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.risk-master strong { display: block; font-size: .86rem; }
+.risk-master small { display: block; margin-top: 4px; color: var(--ct-muted); font-size: .74rem; line-height: 1.5; }
+.risk-master.off { border-color: rgba(214, 160, 76, .45); }
 </style>

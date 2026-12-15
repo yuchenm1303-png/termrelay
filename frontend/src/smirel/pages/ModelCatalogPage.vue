@@ -4,6 +4,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AsyncDataReveal from '../components/AsyncDataReveal.vue'
 import { api, getErrorMessage, previewMode } from '../core/api'
 import { interfacePreferences } from '../core/preferences'
+import { gatewayOrigin } from '../core/feature-flags'
 
 type Pricing = {
   billing_mode?: string
@@ -142,6 +143,8 @@ const previewCatalog: PlazaResponse = {
 const isZh = computed(() => interfacePreferences.locale === 'zh-CN')
 const loading = ref(true)
 const error = ref('')
+// The backend answers 404 while the model plaza is switched off in settings.
+const plazaDisabled = ref(false)
 const description = ref('')
 const groups = ref<PlazaGroup[]>([])
 const search = ref('')
@@ -322,6 +325,7 @@ const activeGroup = computed(() =>
 async function loadCatalog() {
   loading.value = true
   error.value = ''
+  plazaDisabled.value = false
 
   if (previewMode) {
     description.value = isZh.value
@@ -340,7 +344,10 @@ async function loadCatalog() {
     if (groupId.value !== 'all' && !groups.value.some((group) => group.id === groupId.value)) groupId.value = 'all'
   } catch (e) {
     groups.value = []
-    error.value = getErrorMessage(e)
+    plazaDisabled.value = (e as { response?: { status?: number } })?.response?.status === 404
+    error.value = plazaDisabled.value
+      ? (isZh.value ? '管理员尚未开启模型广场。管理员可在「系统设置」中开启。' : 'The model marketplace is turned off. An administrator can turn it on in System settings.')
+      : getErrorMessage(e)
   } finally {
     loading.value = false
   }
@@ -575,16 +582,17 @@ onBeforeUnmount(() => {
               { label: isZh ? '路由数量' : 'Routes', value: 'routes' },
             ]"
             :aria-label="isZh ? '排序' : 'Sort'"
-            min-width="150px"
+            min-width="120px"
           />
         </div>
       </div>
     </header>
 
     <div v-if="error" class="market-error">
-      <strong>{{ isZh ? '模型目录暂不可用' : 'Catalog unavailable' }}</strong>
+      <strong v-if="plazaDisabled">{{ isZh ? '模型广场未开启' : 'Model marketplace is off' }}</strong>
+      <strong v-else>{{ isZh ? '模型目录暂不可用' : 'Catalog unavailable' }}</strong>
       <span>{{ error }}</span>
-      <button type="button" @click="loadCatalog">{{ isZh ? '重新加载' : 'Retry' }}</button>
+      <button v-if="!plazaDisabled" type="button" @click="loadCatalog">{{ isZh ? '重新加载' : 'Retry' }}</button>
     </div>
 
     <template v-else>
@@ -685,7 +693,7 @@ onBeforeUnmount(() => {
         </div>
         <div>
           <span>Base URL</span>
-          <code>https://muxway.dev/v1</code>
+          <code>{{ gatewayOrigin() }}/v1</code>
           <button class="catalog-refresh" type="button" :disabled="loading" @click="loadCatalog">{{ loading ? '…' : '↻' }}</button>
         </div>
       </section>
