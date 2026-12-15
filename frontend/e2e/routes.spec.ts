@@ -1,12 +1,11 @@
-import { adminNavigation, userNavigation, userSecondaryRoutes } from '../src/smirel/core/navigation'
+import { adminNavigation, userNavigation } from '../src/smirel/core/navigation'
 import { ADMIN, USER, expect, test } from './support/mock-api'
 
 // Every navigation entry must land on a rendered page: either its own, or the
 // page an unbuilt module redirects to. No uncaught errors, no bounce to login.
-const userItems = [...userNavigation, ...userSecondaryRoutes]
 
 test.describe('user navigation renders', () => {
-  for (const item of userItems) {
+  for (const item of userNavigation) {
     test(`${item.path} (${item.feature})`, async ({ page, signIn, pageErrors }) => {
       void pageErrors
       await signIn(USER)

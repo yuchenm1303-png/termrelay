@@ -10,6 +10,7 @@ export interface NavItem {
 export const userNavigation: NavItem[] = [
   { path: '/dashboard', name: 'Dashboard', label: '控制台', feature: 'dashboard', short: 'DB' },
   { path: '/create', name: 'CreativeCanvas', label: 'AI 创作', feature: 'creative-canvas', short: 'CR' },
+  { path: '/monitor', name: 'Monitor', label: '服务状态', feature: 'monitor', short: 'ST' },
   { path: '/keys', name: 'Keys', label: 'API 密钥', feature: 'keys', short: 'AK' },
   { path: '/usage', name: 'Usage', label: '用量统计', feature: 'usage', short: 'US' },
   { path: '/subscriptions', name: 'Subscriptions', label: '充值/订阅', feature: 'subscriptions', short: 'SB' },
@@ -19,12 +20,6 @@ export const userNavigation: NavItem[] = [
   { path: '/profile', name: 'Profile', label: '账户设置', feature: 'profile', short: 'AC' },
   { path: '/support', name: 'Support', label: '帮助与支持', feature: 'support', short: 'HP' },
   { path: '/announcements', name: 'Announcements', label: '系统公告', feature: 'announcements', short: 'AN' },
-]
-
-// Secondary user routes stay addressable for existing links and top-bar
-// shortcuts but do not compete with core tasks in the primary sidebar.
-export const userSecondaryRoutes: NavItem[] = [
-  { path: '/monitor', name: 'Monitor', label: '服务状态', feature: 'monitor', short: 'ST' },
 ]
 
 export const adminNavigation: NavItem[] = [
@@ -75,7 +70,7 @@ export const userNavigationGroups: NavGroupSpec[] = [
 
 export const adminNavigationGroups: NavGroupSpec[] = [
   { key: 'console', features: ['admin-dashboard', 'keys', 'admin-users'] },
-  { key: 'resources', features: ['creative-canvas', 'admin-accounts', 'admin-groups', 'admin-channels', 'model-catalog'] },
+  { key: 'resources', features: ['creative-canvas', 'admin-accounts', 'admin-groups', 'admin-channels', 'admin-monitor', 'model-catalog'] },
   { key: 'operations', features: ['admin-usage', 'admin-ops', 'admin-audit'] },
   { key: 'transactions', features: ['admin-payment-dashboard', 'admin-orders', 'admin-plans', 'admin-subscriptions', 'admin-redeem', 'admin-promo', 'admin-affiliate-invites'] },
   { key: 'system', features: ['admin-announcements', 'admin-settings'] },
@@ -112,6 +107,7 @@ const navLabelKeys: Record<string, string> = {
   'admin-plans': 'nav.adminPaymentPlans',
   'admin-redeem': 'nav.adminRedeem',
   'admin-promo': 'nav.adminPromo',
+  'admin-monitor': 'nav.adminChannelMonitor',
   'admin-subscriptions': 'nav.adminSubscriptions',
   'admin-affiliate-invites': 'nav.adminAffiliate',
   'admin-affiliate-rebates': 'nav.adminAffiliateRebates',

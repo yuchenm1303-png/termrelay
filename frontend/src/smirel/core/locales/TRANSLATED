@@ -31,3 +31,5 @@ components/CangyuanMediaSmokeTest.vue
 pages/AdminCompliancePage.vue
 pages/UserSupportPage.vue
 pages/AdminPromoCodesPage.vue
+pages/AdminChannelMonitorPage.vue
+pages/UserServiceStatusPage.vue

@@ -35,12 +35,14 @@ import UserAffiliatePage from '../smirel/pages/UserAffiliatePage.vue'
 import UserRedeemPage from '../smirel/pages/UserRedeemPage.vue'
 import UserAnnouncementsPage from '../smirel/pages/UserAnnouncementsPage.vue'
 import UserSupportPage from '../smirel/pages/UserSupportPage.vue'
+import UserServiceStatusPage from '../smirel/pages/UserServiceStatusPage.vue'
+import AdminChannelMonitorPage from '../smirel/pages/AdminChannelMonitorPage.vue'
 import ModelCatalogPage from '../smirel/pages/ModelCatalogPage.vue'
 import PublicPage from '../smirel/pages/PublicPage.vue'
 import NotFoundPage from '../smirel/pages/NotFoundPage.vue'
 import { isAuthenticated, isAdmin } from '../smirel/core/session'
 import { captureReferral } from '../smirel/core/referral'
-import { adminNavigation, userNavigation, userSecondaryRoutes, type NavItem } from '../smirel/core/navigation'
+import { adminNavigation, userNavigation, type NavItem } from '../smirel/core/navigation'
 
 // Dedicated page per workspace path. WorkspacePage only renders the views
 // listed in workspacePageFeatures; any other navigation entry without a page
@@ -56,6 +58,7 @@ const userPages: Record<string, Component> = {
   '/announcements': UserAnnouncementsPage,
   '/affiliate': UserAffiliatePage,
   '/support': UserSupportPage,
+  '/monitor': UserServiceStatusPage,
 }
 
 const adminPages: Record<string, Component> = {
@@ -64,6 +67,7 @@ const adminPages: Record<string, Component> = {
   '/admin/accounts': AdminAccountsPage,
   '/admin/groups': AdminGroupsPage,
   '/admin/channels/pricing': AdminChannelsPage,
+  '/admin/channels/monitor': AdminChannelMonitorPage,
   '/admin/orders/dashboard': AdminPaymentDashboardPage,
   '/admin/orders': AdminOrdersPage,
   '/admin/orders/plans': AdminPaymentPlansPage,
@@ -109,7 +113,7 @@ function workspaceRoute(item: NavItem, pages: Record<string, Component>, admin: 
 }
 
 const workspaceRoutes: RouteRecordRaw[] = [
-  ...[...userNavigation, ...userSecondaryRoutes].map((item) => workspaceRoute(item, userPages, false)),
+  ...userNavigation.map((item) => workspaceRoute(item, userPages, false)),
   ...adminNavigation.map((item) => workspaceRoute(item, adminPages, true)),
 ]
 
