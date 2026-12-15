@@ -25,6 +25,7 @@ import AdminRevenueSplitPage from '../smirel/pages/AdminRevenueSplitPage.vue'
 import AdminOrdersPage from '../smirel/pages/AdminOrdersPage.vue'
 import AdminCompliancePage from '../smirel/pages/AdminCompliancePage.vue'
 import AdminRedeemCodesPage from '../smirel/pages/AdminRedeemCodesPage.vue'
+import AdminPromoCodesPage from '../smirel/pages/AdminPromoCodesPage.vue'
 import AdminUsagePage from '../smirel/pages/AdminUsagePage.vue'
 import AdminAuditLogsPage from '../smirel/pages/AdminAuditLogsPage.vue'
 import AdminAnnouncementsPage from '../smirel/pages/AdminAnnouncementsPage.vue'
@@ -72,6 +73,7 @@ const adminPages: Record<string, Component> = {
   '/admin/audit-logs': AdminAuditLogsPage,
   '/admin/usage': AdminUsagePage,
   '/admin/redeem': AdminRedeemCodesPage,
+  '/admin/promo-codes': AdminPromoCodesPage,
   '/admin/announcements': AdminAnnouncementsPage,
   '/admin/subscriptions': AdminSubscriptionsPage,
   '/admin/affiliates/invites': AdminAffiliateRecordsPage,

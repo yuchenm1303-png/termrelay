@@ -51,6 +51,19 @@ export default {
       github: '使用 GitHub 继续',
       divider: '或使用邮箱',
     },
+    promo: {
+      label: '优惠码（选填）',
+      placeholder: '有优惠码可在此填写',
+      valid: '优惠码有效，注册后赠送 ${amount} 余额',
+      errors: {
+        PROMO_CODE_INVALID: '优惠码无效',
+        PROMO_CODE_NOT_FOUND: '优惠码不存在',
+        PROMO_CODE_EXPIRED: '优惠码已过期',
+        PROMO_CODE_DISABLED: '优惠码已停用',
+        PROMO_CODE_MAX_USED: '优惠码已被领完',
+        PROMO_CODE_ALREADY_USED: '你已使用过这个优惠码',
+      },
+    },
     fields: {
       email: '邮箱',
       password: '密码',
@@ -145,6 +158,19 @@ export default {
       google: 'Continue with Google',
       github: 'Continue with GitHub',
       divider: 'or use email',
+    },
+    promo: {
+      label: 'Promo code (optional)',
+      placeholder: 'Enter a promo code if you have one',
+      valid: 'Valid code: ${amount} credit after signup',
+      errors: {
+        PROMO_CODE_INVALID: 'Invalid promo code',
+        PROMO_CODE_NOT_FOUND: 'Promo code not found',
+        PROMO_CODE_EXPIRED: 'This promo code has expired',
+        PROMO_CODE_DISABLED: 'This promo code is disabled',
+        PROMO_CODE_MAX_USED: 'This promo code has been fully claimed',
+        PROMO_CODE_ALREADY_USED: 'You have already used this promo code',
+      },
     },
     fields: {
       email: 'Email',

@@ -30,3 +30,4 @@ components/CangyuanVideoSmokeTest.vue
 components/CangyuanMediaSmokeTest.vue
 pages/AdminCompliancePage.vue
 pages/UserSupportPage.vue
+pages/AdminPromoCodesPage.vue
