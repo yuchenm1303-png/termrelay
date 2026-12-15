@@ -21,17 +21,10 @@ export const userNavigation: NavItem[] = [
   { path: '/announcements', name: 'Announcements', label: '系统公告', feature: 'announcements', short: 'AN' },
 ]
 
-// Secondary user routes stay addressable for existing links, top-bar shortcuts and future
-// detail pages, but do not compete with core tasks in the primary sidebar.
+// Secondary user routes stay addressable for existing links and top-bar
+// shortcuts but do not compete with core tasks in the primary sidebar.
 export const userSecondaryRoutes: NavItem[] = [
-  { path: '/usage-records', name: 'UsageRecords', label: '使用记录', feature: 'usage-records', short: 'UR' },
-  { path: '/experience', name: 'Experience', label: '体验中心', feature: 'experience', short: 'EX' },
   { path: '/monitor', name: 'Monitor', label: '服务状态', feature: 'monitor', short: 'ST' },
-  { path: '/wallet', name: 'Wallet', label: '我的钱包', feature: 'wallet', short: 'WL' },
-  { path: '/purchase', name: 'Purchase', label: '购买服务', feature: 'purchase', short: 'BY' },
-  { path: '/tickets', name: 'Tickets', label: '工单中心', feature: 'tickets', short: 'TK' },
-  { path: '/available-channels', name: 'AvailableChannels', label: '可用渠道', feature: 'channels', short: 'CH' },
-  { path: '/batch-image', name: 'BatchImage', label: '批量图片', feature: 'batch-image', short: 'BI' },
 ]
 
 export const adminNavigation: NavItem[] = [
@@ -73,11 +66,11 @@ export interface NavGroupSpec {
 }
 
 export const userNavigationGroups: NavGroupSpec[] = [
-  { key: 'console', features: ['dashboard', 'keys', 'usage', 'usage-records'] },
-  { key: 'resources', features: ['creative-canvas', 'model-catalog', 'experience', 'monitor'] },
+  { key: 'console', features: ['dashboard', 'keys', 'usage'] },
+  { key: 'resources', features: ['creative-canvas', 'model-catalog', 'monitor'] },
   { key: 'billing', features: ['subscriptions', 'orders', 'redeem'] },
   { key: 'account', features: ['affiliate', 'profile'] },
-  { key: 'support', features: ['announcements'] },
+  { key: 'support', features: ['announcements', 'support'] },
 ]
 
 export const adminNavigationGroups: NavGroupSpec[] = [
@@ -97,20 +90,15 @@ const navLabelKeys: Record<string, string> = {
   dashboard: 'nav.dashboard',
   keys: 'nav.keys',
   usage: 'nav.usage',
-  'usage-records': 'nav.usageRecords',
-  experience: 'nav.experience',
   'creative-canvas': 'nav.createCanvas',
   monitor: 'nav.monitor',
-  wallet: 'nav.wallet',
   subscriptions: 'nav.subscriptions',
-  purchase: 'nav.purchase',
   orders: 'nav.orders',
   redeem: 'nav.redeem',
   affiliate: 'nav.affiliate',
   profile: 'nav.profile',
   announcements: 'nav.announcements',
   support: 'nav.support',
-  tickets: 'nav.tickets',
   'admin-dashboard': 'nav.adminDashboard',
   'admin-users': 'nav.adminUsers',
   'admin-accounts': 'nav.adminAccounts',

@@ -33,6 +33,7 @@ import AdminAffiliateRecordsPage from '../smirel/pages/AdminAffiliateRecordsPage
 import UserAffiliatePage from '../smirel/pages/UserAffiliatePage.vue'
 import UserRedeemPage from '../smirel/pages/UserRedeemPage.vue'
 import UserAnnouncementsPage from '../smirel/pages/UserAnnouncementsPage.vue'
+import UserSupportPage from '../smirel/pages/UserSupportPage.vue'
 import ModelCatalogPage from '../smirel/pages/ModelCatalogPage.vue'
 import PublicPage from '../smirel/pages/PublicPage.vue'
 import NotFoundPage from '../smirel/pages/NotFoundPage.vue'
@@ -42,8 +43,8 @@ import { adminNavigation, userNavigation, userSecondaryRoutes, type NavItem } fr
 
 // Dedicated page per workspace path. WorkspacePage only renders the views
 // listed in workspacePageFeatures; any other navigation entry without a page
-// here is a module that has not been built yet and redirects (see
-// pendingRedirects) instead of showing an empty "module pending" panel.
+// here is a module that has not been built yet and redirects to the
+// workspace dashboard instead of showing an empty "module pending" panel.
 const userPages: Record<string, Component> = {
   '/create': CreativeCanvasPage,
   '/keys': ApiKeysPage,
@@ -53,6 +54,7 @@ const userPages: Record<string, Component> = {
   '/redeem': UserRedeemPage,
   '/announcements': UserAnnouncementsPage,
   '/affiliate': UserAffiliatePage,
+  '/support': UserSupportPage,
 }
 
 const adminPages: Record<string, Component> = {
@@ -79,20 +81,22 @@ const adminPages: Record<string, Component> = {
 
 const workspacePageFeatures = new Set(['dashboard', 'profile', 'admin-ops', 'admin-settings'])
 
-// Closest real page for modules that are not built yet.
-const pendingRedirects: Record<string, string> = {
-  '/usage-records': '/usage',
-  '/wallet': '/subscriptions',
-  '/purchase': '/subscriptions',
-  '/available-channels': '/model-plaza',
-  '/experience': '/model-plaza',
-  '/batch-image': '/create',
-}
+// Retired user modules: their pages were folded into existing ones, so old
+// links and bookmarks land on the closest real page instead of a 404.
+const retiredRedirects: RouteRecordRaw[] = [
+  { path: '/usage-records', redirect: '/usage' },
+  { path: '/wallet', redirect: '/subscriptions' },
+  { path: '/purchase', redirect: '/subscriptions' },
+  { path: '/available-channels', redirect: '/model-plaza' },
+  { path: '/experience', redirect: '/model-plaza' },
+  { path: '/batch-image', redirect: '/create' },
+  { path: '/tickets', redirect: '/support' },
+]
 
 function workspaceRoute(item: NavItem, pages: Record<string, Component>, admin: boolean): RouteRecordRaw {
   const component = pages[item.path] || (workspacePageFeatures.has(item.feature) ? WorkspacePage : undefined)
   if (!component) {
-    return { path: item.path, redirect: pendingRedirects[item.path] || (admin ? '/admin/dashboard' : '/dashboard') }
+    return { path: item.path, redirect: admin ? '/admin/dashboard' : '/dashboard' }
   }
   return {
     path: item.path,
@@ -135,6 +139,7 @@ const routes: RouteRecordRaw[] = [
   { path: '/docs/batch-image', redirect: '/create' },
   { path: '/custom/:id', redirect: '/dashboard' },
   ...workspaceRoutes,
+  ...retiredRedirects,
   { path: '/admin', redirect: '/admin/dashboard' },
   { path: '/admin/channels', redirect: '/admin/channels/pricing' },
   { path: '/admin/affiliates', redirect: '/admin/affiliates/invites' },

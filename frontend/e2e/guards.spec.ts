@@ -24,7 +24,7 @@ test('signed-in users skip the login page', async ({ page, signIn, pageErrors })
 for (const [from, to, user] of [
   ['/wallet', '/subscriptions', USER],
   ['/available-channels', '/model-plaza', USER],
-  ['/tickets', '/dashboard', USER],
+  ['/tickets', '/support', USER],
   ['/admin/backup', '/admin/dashboard', ADMIN],
 ] as const) {
   test(`unbuilt module ${from} redirects to ${to}`, async ({ page, signIn, pageErrors }) => {
