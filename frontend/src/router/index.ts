@@ -25,6 +25,7 @@ import AdminRevenueSplitPage from '../smirel/pages/AdminRevenueSplitPage.vue'
 import AdminOrdersPage from '../smirel/pages/AdminOrdersPage.vue'
 import AdminCompliancePage from '../smirel/pages/AdminCompliancePage.vue'
 import AdminRedeemCodesPage from '../smirel/pages/AdminRedeemCodesPage.vue'
+import AdminPromoCodesPage from '../smirel/pages/AdminPromoCodesPage.vue'
 import AdminUsagePage from '../smirel/pages/AdminUsagePage.vue'
 import AdminAuditLogsPage from '../smirel/pages/AdminAuditLogsPage.vue'
 import AdminAnnouncementsPage from '../smirel/pages/AdminAnnouncementsPage.vue'
@@ -33,17 +34,24 @@ import AdminAffiliateRecordsPage from '../smirel/pages/AdminAffiliateRecordsPage
 import UserAffiliatePage from '../smirel/pages/UserAffiliatePage.vue'
 import UserRedeemPage from '../smirel/pages/UserRedeemPage.vue'
 import UserAnnouncementsPage from '../smirel/pages/UserAnnouncementsPage.vue'
+import UserSupportPage from '../smirel/pages/UserSupportPage.vue'
+import UserServiceStatusPage from '../smirel/pages/UserServiceStatusPage.vue'
+import AdminChannelMonitorPage from '../smirel/pages/AdminChannelMonitorPage.vue'
+import AdminBackupPage from '../smirel/pages/AdminBackupPage.vue'
+import AdminProxiesPage from '../smirel/pages/AdminProxiesPage.vue'
+import AdminRiskControlPage from '../smirel/pages/AdminRiskControlPage.vue'
+import AdminPromptAuditPage from '../smirel/pages/AdminPromptAuditPage.vue'
 import ModelCatalogPage from '../smirel/pages/ModelCatalogPage.vue'
 import PublicPage from '../smirel/pages/PublicPage.vue'
 import NotFoundPage from '../smirel/pages/NotFoundPage.vue'
 import { isAuthenticated, isAdmin } from '../smirel/core/session'
 import { captureReferral } from '../smirel/core/referral'
-import { adminNavigation, userNavigation, userSecondaryRoutes, type NavItem } from '../smirel/core/navigation'
+import { adminNavigation, userNavigation, type NavItem } from '../smirel/core/navigation'
 
 // Dedicated page per workspace path. WorkspacePage only renders the views
 // listed in workspacePageFeatures; any other navigation entry without a page
-// here is a module that has not been built yet and redirects (see
-// pendingRedirects) instead of showing an empty "module pending" panel.
+// here is a module that has not been built yet and redirects to the
+// workspace dashboard instead of showing an empty "module pending" panel.
 const userPages: Record<string, Component> = {
   '/create': CreativeCanvasPage,
   '/keys': ApiKeysPage,
@@ -53,6 +61,8 @@ const userPages: Record<string, Component> = {
   '/redeem': UserRedeemPage,
   '/announcements': UserAnnouncementsPage,
   '/affiliate': UserAffiliatePage,
+  '/support': UserSupportPage,
+  '/monitor': UserServiceStatusPage,
 }
 
 const adminPages: Record<string, Component> = {
@@ -61,6 +71,7 @@ const adminPages: Record<string, Component> = {
   '/admin/accounts': AdminAccountsPage,
   '/admin/groups': AdminGroupsPage,
   '/admin/channels/pricing': AdminChannelsPage,
+  '/admin/channels/monitor': AdminChannelMonitorPage,
   '/admin/orders/dashboard': AdminPaymentDashboardPage,
   '/admin/orders': AdminOrdersPage,
   '/admin/orders/plans': AdminPaymentPlansPage,
@@ -70,7 +81,12 @@ const adminPages: Record<string, Component> = {
   '/admin/audit-logs': AdminAuditLogsPage,
   '/admin/usage': AdminUsagePage,
   '/admin/redeem': AdminRedeemCodesPage,
+  '/admin/promo-codes': AdminPromoCodesPage,
   '/admin/announcements': AdminAnnouncementsPage,
+  '/admin/backup': AdminBackupPage,
+  '/admin/proxies': AdminProxiesPage,
+  '/admin/risk-control': AdminRiskControlPage,
+  '/admin/prompt-audit': AdminPromptAuditPage,
   '/admin/subscriptions': AdminSubscriptionsPage,
   '/admin/affiliates/invites': AdminAffiliateRecordsPage,
   '/admin/affiliates/rebates': AdminAffiliateRecordsPage,
@@ -79,20 +95,22 @@ const adminPages: Record<string, Component> = {
 
 const workspacePageFeatures = new Set(['dashboard', 'profile', 'admin-ops', 'admin-settings'])
 
-// Closest real page for modules that are not built yet.
-const pendingRedirects: Record<string, string> = {
-  '/usage-records': '/usage',
-  '/wallet': '/subscriptions',
-  '/purchase': '/subscriptions',
-  '/available-channels': '/model-plaza',
-  '/experience': '/model-plaza',
-  '/batch-image': '/create',
-}
+// Retired user modules: their pages were folded into existing ones, so old
+// links and bookmarks land on the closest real page instead of a 404.
+const retiredRedirects: RouteRecordRaw[] = [
+  { path: '/usage-records', redirect: '/usage' },
+  { path: '/wallet', redirect: '/subscriptions' },
+  { path: '/purchase', redirect: '/subscriptions' },
+  { path: '/available-channels', redirect: '/model-plaza' },
+  { path: '/experience', redirect: '/model-plaza' },
+  { path: '/batch-image', redirect: '/create' },
+  { path: '/tickets', redirect: '/support' },
+]
 
 function workspaceRoute(item: NavItem, pages: Record<string, Component>, admin: boolean): RouteRecordRaw {
   const component = pages[item.path] || (workspacePageFeatures.has(item.feature) ? WorkspacePage : undefined)
   if (!component) {
-    return { path: item.path, redirect: pendingRedirects[item.path] || (admin ? '/admin/dashboard' : '/dashboard') }
+    return { path: item.path, redirect: admin ? '/admin/dashboard' : '/dashboard' }
   }
   return {
     path: item.path,
@@ -103,7 +121,7 @@ function workspaceRoute(item: NavItem, pages: Record<string, Component>, admin: 
 }
 
 const workspaceRoutes: RouteRecordRaw[] = [
-  ...[...userNavigation, ...userSecondaryRoutes].map((item) => workspaceRoute(item, userPages, false)),
+  ...userNavigation.map((item) => workspaceRoute(item, userPages, false)),
   ...adminNavigation.map((item) => workspaceRoute(item, adminPages, true)),
 ]
 
@@ -135,6 +153,7 @@ const routes: RouteRecordRaw[] = [
   { path: '/docs/batch-image', redirect: '/create' },
   { path: '/custom/:id', redirect: '/dashboard' },
   ...workspaceRoutes,
+  ...retiredRedirects,
   { path: '/admin', redirect: '/admin/dashboard' },
   { path: '/admin/channels', redirect: '/admin/channels/pricing' },
   { path: '/admin/affiliates', redirect: '/admin/affiliates/invites' },

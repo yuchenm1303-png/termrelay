@@ -29,3 +29,11 @@ components/CangyuanMediaPricesModal.vue
 components/CangyuanVideoSmokeTest.vue
 components/CangyuanMediaSmokeTest.vue
 pages/AdminCompliancePage.vue
+pages/UserSupportPage.vue
+pages/AdminPromoCodesPage.vue
+pages/AdminChannelMonitorPage.vue
+pages/UserServiceStatusPage.vue
+pages/AdminBackupPage.vue
+pages/AdminProxiesPage.vue
+pages/AdminRiskControlPage.vue
+pages/AdminPromptAuditPage.vue

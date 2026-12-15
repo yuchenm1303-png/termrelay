@@ -15,7 +15,7 @@ import { useSession } from '../core/session'
 import { interfacePreferences } from '../core/preferences'
 import { estimatePasswordStrength } from '../core/password-strength'
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 
 const route = useRoute()
 const router = useRouter()
@@ -23,6 +23,13 @@ const { login, register, isAdmin } = useSession()
 interface PublicAuthSettings {
   turnstile_enabled?: boolean
   turnstile_site_key?: string
+  promo_code_enabled?: boolean
+}
+
+interface PromoCheck {
+  valid: boolean
+  bonus_amount?: number
+  error_code?: string
 }
 
 interface TurnstileApi {
@@ -53,6 +60,11 @@ const turnstileEnabled = ref(false)
 const turnstileSiteKey = ref('')
 const turnstileToken = ref('')
 const turnstileLoadError = ref('')
+const promoEnabled = ref(false)
+const promoCode = ref(typeof route.query.promo === 'string' ? route.query.promo.trim() : '')
+// Result of the last check, for the code it was made for.
+const promoCheck = ref<{ code: string; result: PromoCheck } | null>(null)
+const promoChecking = ref(false)
 let turnstileWidgetId: string | undefined
 
 const kind = computed(() => String(route.meta.authKind || 'login'))
@@ -171,6 +183,8 @@ async function loadPublicAuthSettings() {
   try {
     const { data } = await api.get<PublicAuthSettings>('/settings/public')
     turnstileEnabled.value = Boolean(data.turnstile_enabled)
+    promoEnabled.value = Boolean(data.promo_code_enabled)
+    if (promoEnabled.value && promoCode.value) void checkPromo()
     turnstileSiteKey.value = String(data.turnstile_site_key || '').trim()
     if (turnstileEnabled.value && !turnstileSiteKey.value) {
       turnstileLoadError.value = t('auth.turnstile.notConfigured')
@@ -208,12 +222,50 @@ function startOAuth(provider: OAuthProvider) {
   window.location.assign(buildOAuthStartUrl(provider, redirect))
 }
 
+const promoHint = computed(() => {
+  const check = promoCheck.value
+  if (!check || check.code !== promoCode.value.trim()) return null
+  if (check.result.valid) {
+    return { ok: true, text: t('auth.promo.valid', { amount: Number(check.result.bonus_amount || 0).toFixed(2) }) }
+  }
+  const code = String(check.result.error_code || 'PROMO_CODE_INVALID')
+  const key = `auth.promo.errors.${code}`
+  return { ok: false, text: te(key) ? t(key) : t('auth.promo.errors.PROMO_CODE_INVALID') }
+})
+
+async function checkPromo(): Promise<PromoCheck | null> {
+  const code = promoCode.value.trim()
+  if (!code) {
+    promoCheck.value = null
+    return null
+  }
+  if (promoCheck.value?.code === code) return promoCheck.value.result
+  promoChecking.value = true
+  try {
+    const { data } = await api.post<PromoCheck>('/auth/validate-promo-code', { code })
+    promoCheck.value = { code, result: data }
+    return data
+  } catch {
+    // Let the server decide at signup; an unavailable check must not block it.
+    return null
+  } finally {
+    promoChecking.value = false
+  }
+}
+
 async function submit() {
   error.value = ''
   message.value = ''
   if (kind.value === 'register' && password.value !== confirmPassword.value) {
     error.value = t('auth.errors.mismatch')
     return
+  }
+  if (kind.value === 'register' && promoEnabled.value && promoCode.value.trim()) {
+    const check = await checkPromo()
+    if (check && !check.valid) {
+      error.value = promoHint.value?.text || t('auth.promo.errors.PROMO_CODE_INVALID')
+      return
+    }
   }
   if (needsTurnstile.value && !turnstileToken.value) {
     error.value = turnstileLoadError.value || t('auth.turnstile.required')
@@ -235,7 +287,7 @@ async function submit() {
         : (isAdmin.value ? '/admin/dashboard' : '/dashboard')
       await router.push(redirect)
     } else if (kind.value === 'register') {
-      await register(email.value.trim(), password.value, turnstileTokenForRequest, storedReferral())
+      await register(email.value.trim(), password.value, turnstileTokenForRequest, storedReferral(), promoEnabled.value ? promoCode.value.trim() : '')
       clearReferral()
       const redirect = typeof route.query.redirect === 'string'
         ? route.query.redirect
@@ -417,6 +469,23 @@ async function submit() {
                 <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4 20 20M10.7 6.1A11 11 0 0 1 12 6c6 0 9.5 6 9.5 6a15.8 15.8 0 0 1-3.1 3.5M6.8 7.8C4.1 9.4 2.5 12 2.5 12s3.5 6 9.5 6c1.5 0 2.8-.4 4-1"/><path d="M10 10a3 3 0 0 0 4 4"/></svg>
               </button>
             </span>
+          </div>
+
+          <div v-if="kind === 'register' && promoEnabled" class="auth-field">
+            <label for="auth-promo">{{ t('auth.promo.label') }}</label>
+            <span class="auth-field-control">
+              <svg class="auth-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9V5.5A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5V9a3 3 0 0 0 0 6v3.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5V15a3 3 0 0 0 0-6Z"/><path d="M14 4v16" stroke-dasharray="2 2.5"/></svg>
+              <input
+                id="auth-promo"
+                v-model="promoCode"
+                type="text"
+                autocomplete="off"
+                maxlength="64"
+                :placeholder="t('auth.promo.placeholder')"
+                @blur="checkPromo"
+              />
+            </span>
+            <small v-if="promoHint" class="auth-promo-hint" :class="{ ok: promoHint.ok }" aria-live="polite">{{ promoHint.text }}</small>
           </div>
 
           <div v-if="kind === 'reset'" class="auth-field">
@@ -1080,6 +1149,10 @@ async function submit() {
   color: #70cf9d;
 }
 .auth-page.is-light .form-error { color: #ac3454; }
+.auth-promo-hint { color: #e99da6; font-size: .72rem; line-height: 1.45; }
+.auth-promo-hint.ok { color: #70cf9d; }
+.auth-page.is-light .auth-promo-hint { color: #ac3454; }
+.auth-page.is-light .auth-promo-hint.ok { color: #247950; }
 .auth-page.is-light .form-success { color: #247950; }
 .auth-card footer {
   display: flex;

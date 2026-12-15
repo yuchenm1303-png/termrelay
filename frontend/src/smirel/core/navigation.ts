@@ -10,6 +10,7 @@ export interface NavItem {
 export const userNavigation: NavItem[] = [
   { path: '/dashboard', name: 'Dashboard', label: '控制台', feature: 'dashboard', short: 'DB' },
   { path: '/create', name: 'CreativeCanvas', label: 'AI 创作', feature: 'creative-canvas', short: 'CR' },
+  { path: '/monitor', name: 'Monitor', label: '服务状态', feature: 'monitor', short: 'ST' },
   { path: '/keys', name: 'Keys', label: 'API 密钥', feature: 'keys', short: 'AK' },
   { path: '/usage', name: 'Usage', label: '用量统计', feature: 'usage', short: 'US' },
   { path: '/subscriptions', name: 'Subscriptions', label: '充值/订阅', feature: 'subscriptions', short: 'SB' },
@@ -19,19 +20,6 @@ export const userNavigation: NavItem[] = [
   { path: '/profile', name: 'Profile', label: '账户设置', feature: 'profile', short: 'AC' },
   { path: '/support', name: 'Support', label: '帮助与支持', feature: 'support', short: 'HP' },
   { path: '/announcements', name: 'Announcements', label: '系统公告', feature: 'announcements', short: 'AN' },
-]
-
-// Secondary user routes stay addressable for existing links, top-bar shortcuts and future
-// detail pages, but do not compete with core tasks in the primary sidebar.
-export const userSecondaryRoutes: NavItem[] = [
-  { path: '/usage-records', name: 'UsageRecords', label: '使用记录', feature: 'usage-records', short: 'UR' },
-  { path: '/experience', name: 'Experience', label: '体验中心', feature: 'experience', short: 'EX' },
-  { path: '/monitor', name: 'Monitor', label: '服务状态', feature: 'monitor', short: 'ST' },
-  { path: '/wallet', name: 'Wallet', label: '我的钱包', feature: 'wallet', short: 'WL' },
-  { path: '/purchase', name: 'Purchase', label: '购买服务', feature: 'purchase', short: 'BY' },
-  { path: '/tickets', name: 'Tickets', label: '工单中心', feature: 'tickets', short: 'TK' },
-  { path: '/available-channels', name: 'AvailableChannels', label: '可用渠道', feature: 'channels', short: 'CH' },
-  { path: '/batch-image', name: 'BatchImage', label: '批量图片', feature: 'batch-image', short: 'BI' },
 ]
 
 export const adminNavigation: NavItem[] = [
@@ -73,19 +61,19 @@ export interface NavGroupSpec {
 }
 
 export const userNavigationGroups: NavGroupSpec[] = [
-  { key: 'console', features: ['dashboard', 'keys', 'usage', 'usage-records'] },
-  { key: 'resources', features: ['creative-canvas', 'model-catalog', 'experience', 'monitor'] },
+  { key: 'console', features: ['dashboard', 'keys', 'usage'] },
+  { key: 'resources', features: ['creative-canvas', 'model-catalog', 'monitor'] },
   { key: 'billing', features: ['subscriptions', 'orders', 'redeem'] },
   { key: 'account', features: ['affiliate', 'profile'] },
-  { key: 'support', features: ['announcements'] },
+  { key: 'support', features: ['announcements', 'support'] },
 ]
 
 export const adminNavigationGroups: NavGroupSpec[] = [
   { key: 'console', features: ['admin-dashboard', 'keys', 'admin-users'] },
-  { key: 'resources', features: ['creative-canvas', 'admin-accounts', 'admin-groups', 'admin-channels', 'model-catalog'] },
-  { key: 'operations', features: ['admin-usage', 'admin-ops', 'admin-audit'] },
-  { key: 'transactions', features: ['admin-payment-dashboard', 'admin-orders', 'admin-plans', 'admin-subscriptions', 'admin-redeem', 'admin-affiliate-invites'] },
-  { key: 'system', features: ['admin-announcements', 'admin-settings'] },
+  { key: 'resources', features: ['creative-canvas', 'admin-accounts', 'admin-groups', 'admin-channels', 'admin-monitor', 'admin-proxies', 'model-catalog'] },
+  { key: 'operations', features: ['admin-usage', 'admin-ops', 'admin-risk', 'admin-prompt-audit', 'admin-audit'] },
+  { key: 'transactions', features: ['admin-payment-dashboard', 'admin-orders', 'admin-plans', 'admin-subscriptions', 'admin-redeem', 'admin-promo', 'admin-affiliate-invites'] },
+  { key: 'system', features: ['admin-announcements', 'admin-backup', 'admin-settings'] },
 ]
 
 // Routes that belong to whichever workspace (user/admin) the visitor is in.
@@ -97,20 +85,15 @@ const navLabelKeys: Record<string, string> = {
   dashboard: 'nav.dashboard',
   keys: 'nav.keys',
   usage: 'nav.usage',
-  'usage-records': 'nav.usageRecords',
-  experience: 'nav.experience',
   'creative-canvas': 'nav.createCanvas',
   monitor: 'nav.monitor',
-  wallet: 'nav.wallet',
   subscriptions: 'nav.subscriptions',
-  purchase: 'nav.purchase',
   orders: 'nav.orders',
   redeem: 'nav.redeem',
   affiliate: 'nav.affiliate',
   profile: 'nav.profile',
   announcements: 'nav.announcements',
   support: 'nav.support',
-  tickets: 'nav.tickets',
   'admin-dashboard': 'nav.adminDashboard',
   'admin-users': 'nav.adminUsers',
   'admin-accounts': 'nav.adminAccounts',
@@ -123,6 +106,12 @@ const navLabelKeys: Record<string, string> = {
   'admin-orders': 'nav.adminOrders',
   'admin-plans': 'nav.adminPaymentPlans',
   'admin-redeem': 'nav.adminRedeem',
+  'admin-promo': 'nav.adminPromo',
+  'admin-monitor': 'nav.adminChannelMonitor',
+  'admin-backup': 'nav.adminBackup',
+  'admin-proxies': 'nav.adminProxies',
+  'admin-risk': 'nav.adminRiskControl',
+  'admin-prompt-audit': 'nav.adminPromptAudit',
   'admin-subscriptions': 'nav.adminSubscriptions',
   'admin-affiliate-invites': 'nav.adminAffiliate',
   'admin-affiliate-rebates': 'nav.adminAffiliateRebates',

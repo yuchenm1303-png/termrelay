@@ -16,6 +16,8 @@ interface PlatformSettings {
   site_subtitle: string
   frontend_url: string
   api_base_url: string
+  contact_info: string
+  doc_url: string
   github_oauth_enabled: boolean
   github_oauth_client_id: string
   github_oauth_client_secret_configured: boolean
@@ -60,6 +62,8 @@ const form = reactive<SettingsForm>({
   site_subtitle: 'API SERVICE',
   frontend_url: '',
   api_base_url: '',
+  contact_info: '',
+  doc_url: '',
   github_oauth_enabled: false,
   github_oauth_client_id: '',
   github_oauth_client_secret_configured: false,
@@ -102,6 +106,8 @@ function serializableState() {
     site_subtitle: form.site_subtitle,
     frontend_url: form.frontend_url,
     api_base_url: form.api_base_url,
+    contact_info: form.contact_info,
+    doc_url: form.doc_url,
     github_oauth_enabled: form.github_oauth_enabled,
     github_oauth_client_id: form.github_oauth_client_id,
     github_oauth_client_secret: form.github_oauth_client_secret,
@@ -143,7 +149,7 @@ function applySettings(data: Partial<PlatformSettings>) {
     'session_binding_enabled', 'step_up_enabled',
   ]
   const stringKeys: Array<keyof PlatformSettings> = [
-    'site_name', 'site_subtitle', 'frontend_url', 'api_base_url',
+    'site_name', 'site_subtitle', 'frontend_url', 'api_base_url', 'contact_info', 'doc_url',
     'github_oauth_client_id', 'github_oauth_redirect_url', 'github_oauth_frontend_redirect_url',
     'google_oauth_client_id', 'google_oauth_redirect_url', 'google_oauth_frontend_redirect_url',
     'turnstile_site_key',
@@ -171,6 +177,8 @@ function previewSettings(): PlatformSettings {
     site_subtitle: 'API SERVICE',
     frontend_url: 'https://muxway.dev',
     api_base_url: 'https://muxway.dev',
+    contact_info: '',
+    doc_url: '',
     github_oauth_enabled: false,
     github_oauth_client_id: '',
     github_oauth_client_secret_configured: false,
@@ -301,6 +309,8 @@ async function saveSettings() {
       site_subtitle: form.site_subtitle.trim(),
       frontend_url: form.frontend_url.trim(),
       api_base_url: form.api_base_url.trim(),
+      contact_info: form.contact_info.trim(),
+      doc_url: form.doc_url.trim(),
       google_oauth_enabled: form.google_oauth_enabled,
       google_oauth_client_id: form.google_oauth_client_id.trim(),
       google_oauth_redirect_url: form.google_oauth_redirect_url.trim(),
@@ -523,6 +533,14 @@ onMounted(() => void loadSettings())
               <label class="settings-field"><span>{{ text('站点副标题', 'Site subtitle') }}</span><input v-model="form.site_subtitle" type="text" placeholder="API SERVICE" /></label>
               <label class="settings-field field-wide"><span>{{ text('前端访问地址', 'Frontend URL') }}</span><input v-model="form.frontend_url" type="url" placeholder="https://muxway.dev" /><small>{{ text('用于 OAuth 登录完成后返回用户控制台。', 'Used as the return origin after OAuth sign-in.') }}</small></label>
               <label class="settings-field field-wide"><span>{{ text('API 公网地址', 'Public API URL') }}</span><input v-model="form.api_base_url" type="url" placeholder="https://muxway.dev" /><small>{{ text('用于生成 OAuth 后端回调地址；可填写域名或完整 /api/v1 地址。', 'Used to generate backend OAuth callbacks; domain or full /api/v1 URL is accepted.') }}</small></label>
+            </div>
+          </section>
+
+          <section class="settings-card glass">
+            <header class="settings-card-head"><div><span class="section-kicker">SUPPORT</span><h2>{{ text('帮助与支持', 'Help & support') }}</h2><p>{{ text('显示在用户的「帮助与支持」页面，留空则不显示。', 'Shown on the user Help & Support page; leave empty to hide.') }}</p></div></header>
+            <div class="general-form">
+              <label class="settings-field field-wide"><span>{{ text('联系方式', 'Contact') }}</span><input v-model="form.contact_info" type="text" maxlength="500" :placeholder="text('例如：support@example.com 或 QQ 群 123456', 'e.g. support@example.com')" /></label>
+              <label class="settings-field field-wide"><span>{{ text('文档地址', 'Documentation URL') }}</span><input v-model="form.doc_url" type="url" placeholder="https://docs.example.com" /></label>
             </div>
           </section>
 
