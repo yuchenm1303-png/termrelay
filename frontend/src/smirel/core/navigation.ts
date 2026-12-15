@@ -73,7 +73,7 @@ export const adminNavigationGroups: NavGroupSpec[] = [
   { key: 'resources', features: ['creative-canvas', 'admin-accounts', 'admin-groups', 'admin-channels', 'admin-monitor', 'model-catalog'] },
   { key: 'operations', features: ['admin-usage', 'admin-ops', 'admin-audit'] },
   { key: 'transactions', features: ['admin-payment-dashboard', 'admin-orders', 'admin-plans', 'admin-subscriptions', 'admin-redeem', 'admin-promo', 'admin-affiliate-invites'] },
-  { key: 'system', features: ['admin-announcements', 'admin-settings'] },
+  { key: 'system', features: ['admin-announcements', 'admin-backup', 'admin-settings'] },
 ]
 
 // Routes that belong to whichever workspace (user/admin) the visitor is in.
@@ -108,6 +108,7 @@ const navLabelKeys: Record<string, string> = {
   'admin-redeem': 'nav.adminRedeem',
   'admin-promo': 'nav.adminPromo',
   'admin-monitor': 'nav.adminChannelMonitor',
+  'admin-backup': 'nav.adminBackup',
   'admin-subscriptions': 'nav.adminSubscriptions',
   'admin-affiliate-invites': 'nav.adminAffiliate',
   'admin-affiliate-rebates': 'nav.adminAffiliateRebates',

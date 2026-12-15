@@ -25,9 +25,9 @@ for (const [from, to, user] of [
   ['/wallet', '/subscriptions', USER],
   ['/available-channels', '/model-plaza', USER],
   ['/tickets', '/support', USER],
-  ['/admin/backup', '/admin/dashboard', ADMIN],
+  ['/purchase', '/subscriptions', USER],
 ] as const) {
-  test(`unbuilt module ${from} redirects to ${to}`, async ({ page, signIn, pageErrors }) => {
+  test(`retired module ${from} redirects to ${to}`, async ({ page, signIn, pageErrors }) => {
     void pageErrors
     await signIn(user)
     await page.goto(from)

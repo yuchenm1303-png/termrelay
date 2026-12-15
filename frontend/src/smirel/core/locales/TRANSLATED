@@ -33,3 +33,4 @@ pages/UserSupportPage.vue
 pages/AdminPromoCodesPage.vue
 pages/AdminChannelMonitorPage.vue
 pages/UserServiceStatusPage.vue
+pages/AdminBackupPage.vue
