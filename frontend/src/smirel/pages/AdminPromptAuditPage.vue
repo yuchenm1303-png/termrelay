@@ -23,8 +23,6 @@ type Snapshot = {
   prompt_hash: string
   redacted_preview: string
   full_prompt?: string
-  prompt_length: number
-  message_count: number
 }
 
 type Issue = { category: string; title: string; description: string; severity: string; score: number; evidence: string }
@@ -228,7 +226,8 @@ const purgeOpen = ref(false)
 const purgePreview = ref<Preview | null>(null)
 const purgeError = ref('')
 const purging = ref(false)
-const purgeUnfiltered = computed(() => Object.keys(appliedFilter.value).length === 0)
+// The backend only deletes by filter inside an explicit, applied date range.
+const purgeHasRange = computed(() => Boolean(appliedFilter.value.start_at && appliedFilter.value.end_at))
 
 async function openPurge(): Promise<void> {
   purgeOpen.value = true
@@ -453,7 +452,20 @@ watch(tab, (next) => {
   if (next === 'settings' && !form.value) void loadSettings()
 })
 
+// The risk-control master switch gates the audit; it lives on the Risk control page.
+const masterOff = ref(false)
+
+async function loadMaster(): Promise<void> {
+  try {
+    const { data } = await api.get<{ risk_control_enabled?: boolean }>('/admin/risk-control/status')
+    masterOff.value = data?.risk_control_enabled === false
+  } catch {
+    masterOff.value = false
+  }
+}
+
 onMounted(() => {
+  void loadMaster()
   void loadRuntime()
   void loadEvents()
 })
@@ -468,6 +480,11 @@ onMounted(() => {
         <p>{{ t('promptAudit.lead') }}</p>
       </div>
     </header>
+
+    <div v-if="masterOff" class="ct-panel pa-master">
+      <span>{{ t('promptAudit.masterOff') }}</span>
+      <RouterLink to="/admin/risk-control" class="ct-button small">{{ t('promptAudit.masterOffLink') }}</RouterLink>
+    </div>
 
     <div v-if="runtime" class="ct-stats">
       <div class="ct-stat">
@@ -542,7 +559,7 @@ onMounted(() => {
       <div class="pa-bulk">
         <span class="ct-muted">{{ selected.length ? t('promptAudit.events.selected', { count: selected.length }) : '' }}</span>
         <button type="button" class="ct-button danger" :disabled="!selected.length" @click="deleteSelected">{{ t('promptAudit.events.deleteSelected') }}</button>
-        <button type="button" class="ct-button danger" :disabled="!total" @click="openPurge">{{ t('promptAudit.events.deleteByFilter') }}</button>
+        <button type="button" class="ct-button danger" :disabled="!total || !purgeHasRange" :title="purgeHasRange ? undefined : t('promptAudit.events.deleteByFilterNeedsRange')" @click="openPurge">{{ t('promptAudit.events.deleteByFilter') }}</button>
       </div>
 
       <div class="ct-table-wrap">
@@ -712,7 +729,7 @@ onMounted(() => {
               <div><dt>{{ t('promptAudit.events.columns.request') }}</dt><dd class="mono">{{ detail.snapshot.model }} · {{ detail.snapshot.endpoint }}</dd></div>
               <div><dt>{{ t('promptAudit.detail.requestId') }}</dt><dd class="mono">{{ detail.snapshot.request_id || '—' }}</dd></div>
               <div><dt>{{ t('promptAudit.detail.endpoint') }}</dt><dd class="mono">{{ detail.guard_endpoint_id || '—' }} · {{ detail.latency_ms }} ms</dd></div>
-              <div><dt>{{ t('promptAudit.detail.length') }}</dt><dd>{{ t('promptAudit.detail.lengthValue', { chars: detail.snapshot.prompt_length, messages: detail.snapshot.message_count }) }}</dd></div>
+              <div v-if="detail.snapshot.full_prompt"><dt>{{ t('promptAudit.detail.length') }}</dt><dd>{{ t('promptAudit.detail.lengthValue', { chars: Array.from(detail.snapshot.full_prompt).length }) }}</dd></div>
               <div><dt>{{ t('promptAudit.detail.promptHash') }}</dt><dd class="mono pa-hash">{{ detail.snapshot.prompt_hash || '—' }}</dd></div>
             </dl>
             <template v-if="detail.issue_summaries?.length">
@@ -747,7 +764,6 @@ onMounted(() => {
           <p v-if="purgeError" class="ct-error" role="alert">{{ purgeError }}</p>
           <p v-if="!purgePreview && !purgeError" class="ct-muted">{{ t('promptAudit.purge.checking') }}</p>
           <template v-if="purgePreview">
-            <p v-if="purgeUnfiltered" class="ct-error">{{ t('promptAudit.purge.unfiltered') }}</p>
             <p>{{ purgePreview.matched_count ? t('promptAudit.purge.matched', { count: purgePreview.matched_count }) : t('promptAudit.purge.none') }}</p>
             <p v-if="purgePreview.expires_at" class="ct-muted">{{ t('promptAudit.purge.expires', { time: formatTime(purgePreview.expires_at) }) }}</p>
           </template>
@@ -799,4 +815,5 @@ onMounted(() => {
 .pa-issues small { margin-left: 8px; color: var(--ct-muted); }
 .pa-issues p { margin: 6px 0 0; overflow-wrap: anywhere; }
 .pa-prompt { max-height: 320px; margin: 0; padding: 10px; overflow: auto; border: 1px solid var(--ct-border); border-radius: 8px; background: var(--ct-bg-soft); font: .74rem/1.55 var(--ct-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.pa-master { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; border-color: rgba(214, 160, 76, .45); font-size: .8rem; line-height: 1.5; }
 </style>

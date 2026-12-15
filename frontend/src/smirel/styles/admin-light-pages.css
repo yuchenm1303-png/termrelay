@@ -1132,13 +1132,15 @@ html.smirel-app[data-theme='light'] .workspace-root .commercial-settings .switch
   background: #2583c3;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .commercial-settings .settings-field input {
+html.smirel-app[data-theme='light'] .workspace-root .commercial-settings .settings-field input,
+html.smirel-app[data-theme='light'] .workspace-root .commercial-settings .settings-field textarea {
   border-color: var(--ar-border-strong);
   background: var(--ar-surface);
   color: var(--ar-text);
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .commercial-settings .settings-field input::placeholder {
+html.smirel-app[data-theme='light'] .workspace-root .commercial-settings .settings-field input::placeholder,
+html.smirel-app[data-theme='light'] .workspace-root .commercial-settings .settings-field textarea::placeholder {
   color: var(--ar-subtle);
 }
 

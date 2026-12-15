@@ -598,6 +598,7 @@ watch(
                 :key="group.id"
                 type="button"
                 :class="{ selected: groupIds.includes(group.id) }"
+                :aria-pressed="groupIds.includes(group.id)"
                 @click="toggleGroup(group.id)"
               >
                 <span class="group-check">
@@ -606,7 +607,8 @@ watch(
                 <span><strong>{{ group.name || `Group #${group.id}` }}</strong><small>#{{ group.id }} · {{ group.platform || platform }}</small></span>
               </button>
             </div>
-            <p v-else class="group-empty">{{ t('createAccount.groups.empty', { name: selectedPlatform.label }) }}</p>
+            <p v-if="!isCangyuan && !groupsLoading && groups.length && !groupIds.length" class="group-empty group-warning" role="status">{{ t('createAccount.groups.noneSelected') }}</p>
+            <p v-else-if="!isCangyuan && !groupsLoading && !groups.length" class="group-empty">{{ t('createAccount.groups.empty', { name: selectedPlatform.label }) }}</p>
           </section>
 
           <label class="field notes-field">
@@ -822,6 +824,7 @@ watch(
 .group-options strong { overflow: hidden; color: #cdd2d8; font-size: .68rem; font-weight: 620; text-overflow: ellipsis; white-space: nowrap; }
 .group-options small { color: #66707b; font: 500 .58rem/1 var(--font-mono); }
 .group-empty { margin: 0; padding: 12px; border: 1px dashed #2c3038; border-radius: 9px; color: #69727e; font-size: .66rem; line-height: 1.5; }
+.group-warning { margin-top: 8px; border-style: solid; border-color: rgba(230, 170, 60, .35); background: rgba(230, 170, 60, .08); color: #d9a648; }
 .groups-loading { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .groups-loading i { height: 52px; border-radius: 9px; background: linear-gradient(90deg, #111318 20%, #181a20 50%, #111318 80%); background-size: 200% 100%; animation: upstream-shimmer 1.1s linear infinite; }
 

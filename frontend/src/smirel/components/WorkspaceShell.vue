@@ -195,7 +195,7 @@ const topbarLinks = computed<TopbarLink[]>(() => isAdminWorkspace.value
       { label: t('quick.monitor'), path: '/admin/ops', icon: 'activity' },
     ]
   : [
-      { label: t('quick.model'), path: '/model-plaza', icon: 'layers' },
+      ...(featureVisible('model-catalog') ? [{ label: t('quick.model'), path: '/model-plaza', icon: 'layers' }] : []),
       { label: t('quick.keys'), path: '/keys', icon: 'key' },
       { label: t('quick.usage'), path: '/usage', icon: 'chart' },
     ])

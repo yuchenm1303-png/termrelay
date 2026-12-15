@@ -4,6 +4,8 @@ import UiSelect from '../components/ui/UiSelect.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { api, getErrorMessage, previewMode } from '../core/api'
 import CreateUpstreamAccountModal from '../components/CreateUpstreamAccountModal.vue'
+import UpstreamOAuthModal, { type ReauthAccount } from '../components/UpstreamOAuthModal.vue'
+import { providerForAccount, type OAuthProviderId } from '../core/upstream-oauth'
 import CangyuanMediaPricesModal from '../components/CangyuanMediaPricesModal.vue'
 import EditUpstreamAccountModal from '../components/EditUpstreamAccountModal.vue'
 
@@ -56,6 +58,9 @@ const status = ref('')
 const accountType = ref('')
 const expandedAccountId = ref<number | null>(null)
 const showCreate = ref(false)
+const showOAuth = ref(false)
+const reauthAccount = ref<ReauthAccount | null>(null)
+const reauthProvider = ref<OAuthProviderId | null>(null)
 const showCangyuanPrices = ref(false)
 const editingAccount = ref<UpstreamAccount | null>(null)
 const groups = ref<GroupSummary[]>([])
@@ -389,6 +394,32 @@ function handleCreated() {
 }
 
 function editAccount(account: UpstreamAccount) { editingAccount.value = account }
+function reauthProviderFor(account: UpstreamAccount): OAuthProviderId | null {
+  return providerForAccount(String(account.platform || ''), String(account.type || ''))
+}
+function openReauth(account: UpstreamAccount) {
+  const provider = reauthProviderFor(account)
+  if (!provider) return
+  reauthProvider.value = provider
+  reauthAccount.value = {
+    id: account.id,
+    name: String(account.name || `#${account.id}`),
+    platform: String(account.platform || ''),
+    type: String(account.type || ''),
+    proxy_id: typeof account.proxy_id === 'number' ? account.proxy_id : null,
+    credentials: account.credentials || null,
+  }
+  showOAuth.value = true
+}
+function openOAuthCreate() {
+  reauthAccount.value = null
+  reauthProvider.value = null
+  showOAuth.value = true
+}
+function handleOAuthDone() {
+  if (!reauthAccount.value) page.value = 1
+  void loadAccounts()
+}
 function closeEdit() { editingAccount.value = null }
 function handleUpdated() { closeEdit(); void loadAccounts() }
 
@@ -479,6 +510,7 @@ onMounted(() => {
       </div>
       <div class="accounts-heading-actions">
         <button class="refresh-button" type="button" @click="showCangyuanPrices = true">{{ t('accountsAdmin.mediaPricing') }}</button>
+        <button class="refresh-button" type="button" @click="openOAuthCreate">{{ t('accountsAdmin.addOAuth') }}</button>
         <button class="create-account-button" type="button" @click="showCreate = true">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
           {{ t('accountsAdmin.add') }}
@@ -749,6 +781,7 @@ onMounted(() => {
                 </button>
                 <button type="button" :disabled="busyAccountId === item.id" @click="testAccount(item)">{{ t('accountsAdmin.actions.testConnection') }}</button>
                 <button type="button" :disabled="busyAccountId === item.id" @click="syncModels(item)">{{ t('accountsAdmin.actions.syncModels') }}</button>
+                <button v-if="reauthProviderFor(item)" type="button" @click="openReauth(item)">{{ t('accountsAdmin.actions.reauth') }}</button>
                 <button class="edit-account-button" type="button" @click="editAccount(item)">{{ t('accountsAdmin.actions.editAccount') }}</button>
               </div>
             </div>
@@ -781,6 +814,7 @@ onMounted(() => {
       </footer>
     </section>
     <CreateUpstreamAccountModal :show="showCreate" @close="showCreate = false" @created="handleCreated" />
+    <UpstreamOAuthModal :show="showOAuth" :account="reauthAccount" :initial-provider="reauthProvider" @close="showOAuth = false" @done="handleOAuthDone" />
     <CangyuanMediaPricesModal :show="showCangyuanPrices" @close="showCangyuanPrices = false" />
     <EditUpstreamAccountModal :show="Boolean(editingAccount)" :account="editingAccount" @close="closeEdit" @updated="handleUpdated" />
   </section>

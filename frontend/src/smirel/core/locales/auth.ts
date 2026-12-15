@@ -51,6 +51,10 @@ export default {
       github: '使用 GitHub 继续',
       divider: '或使用邮箱',
     },
+    passkey: {
+      signIn: '使用 Passkey 登录',
+      busy: '等待验证…',
+    },
     promo: {
       label: '优惠码（选填）',
       placeholder: '有优惠码可在此填写',
@@ -158,6 +162,10 @@ export default {
       google: 'Continue with Google',
       github: 'Continue with GitHub',
       divider: 'or use email',
+    },
+    passkey: {
+      signIn: 'Sign in with a passkey',
+      busy: 'Waiting for your device…',
     },
     promo: {
       label: 'Promo code (optional)',

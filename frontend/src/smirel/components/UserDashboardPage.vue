@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AsyncDataReveal from './AsyncDataReveal.vue'
+import { featureVisible, gatewayOrigin } from '../core/feature-flags'
 import '../styles/user-dashboard.css'
 import '../styles/user-dashboard-refresh.css'
 import '../styles/user-dashboard-lower.css'
@@ -31,14 +32,14 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const copied = ref(false)
-const apiBase = 'https://muxway.dev/v1'
+const apiBase = computed(() => `${gatewayOrigin()}/v1`)
 
 const activeKeys = computed(() => Number(props.stats?.active_api_keys || 0))
 const totalKeys = computed(() => Number(props.stats?.total_api_keys || 0))
 const keyRatio = computed(() => totalKeys.value > 0 ? Math.round((activeKeys.value / totalKeys.value) * 100) : 0)
 
 async function copyEndpoint() {
-  await navigator.clipboard.writeText(apiBase)
+  await navigator.clipboard.writeText(apiBase.value)
   copied.value = true
   window.setTimeout(() => { copied.value = false }, 1400)
 }
@@ -105,7 +106,7 @@ async function copyEndpoint() {
         <div class="user-endpoint-meta">
           <span><i></i>OpenAI Compatible</span>
           <span>Bearer API Key</span>
-          <RouterLink to="/model-plaza">{{ t('userDashboard.models') }} →</RouterLink>
+          <RouterLink v-if="featureVisible('model-catalog')" to="/model-plaza">{{ t('userDashboard.models') }} →</RouterLink>
         </div>
       </div>
     </section>
@@ -158,7 +159,7 @@ async function copyEndpoint() {
         </header>
         <nav>
           <RouterLink to="/keys"><span>01</span><strong>{{ t('nav.keys') }}</strong><b>→</b></RouterLink>
-          <RouterLink to="/model-plaza"><span>02</span><strong>{{ t('userDashboard.models') }}</strong><b>→</b></RouterLink>
+          <RouterLink v-if="featureVisible('model-catalog')" to="/model-plaza"><span>02</span><strong>{{ t('userDashboard.models') }}</strong><b>→</b></RouterLink>
           <RouterLink to="/usage"><span>03</span><strong>{{ t('nav.usage') }}</strong><b>→</b></RouterLink>
         </nav>
       </div>

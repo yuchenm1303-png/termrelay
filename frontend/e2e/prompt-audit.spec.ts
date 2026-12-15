@@ -62,14 +62,19 @@ test('delete by filter previews first and sends the confirmation token', async (
   await page.goto('/admin/prompt-audit')
   await page.getByRole('combobox', { name: '判定' }).selectOption('critical')
   await page.getByRole('button', { name: '查询' }).click()
+  // The backend only purges inside an explicit date range.
+  await expect(page.getByRole('button', { name: '按筛选条件删除' })).toBeDisabled()
+  await page.getByLabel('开始日期').fill('2026-11-01')
+  await page.getByLabel('结束日期').fill('2026-11-30')
+  await page.getByRole('button', { name: '查询' }).click()
   await page.getByRole('button', { name: '按筛选条件删除' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toContainText('匹配 12 条事件')
-  await expect(dialog).not.toContainText('将删除全部审计事件')
   await dialog.getByRole('button', { name: '删除 12 条' }).click()
   await expect(page.getByRole('status')).toContainText('已删除 12 条事件')
-  expect(previewed).toEqual({ decision: 'critical' })
-  expect(sent).toEqual({ filter: { decision: 'critical' }, snapshot_max_id: 99, filter_hash: 'fh', confirmation_token: 'tok', confirm: true })
+  const filter = { decision: 'critical', start_at: expect.any(String), end_at: expect.any(String) }
+  expect(previewed).toEqual(filter)
+  expect(sent).toEqual({ filter, snapshot_max_id: 99, filter_hash: 'fh', confirmation_token: 'tok', confirm: true })
 })
 
 test('settings keep saved tokens and reload on a version conflict', async ({ page, api, signIn, pageErrors }) => {
@@ -98,4 +103,14 @@ test('settings keep saved tokens and reload on a version conflict', async ({ pag
     endpoints: [{ id: 'ep-1', name: 'guard-a', clear_token: false }],
   })
   expect((bodies[1].endpoints as Record<string, unknown>[])[0]).not.toHaveProperty('token')
+})
+
+test('prompt audit warns when the risk control master switch is off', async ({ page, api, signIn, pageErrors }) => {
+  void pageErrors
+  await signIn(ADMIN)
+  api.on('GET', '/admin/risk-control/status', { enabled: false, risk_control_enabled: false })
+  await page.goto('/admin/prompt-audit')
+  await expect(page.getByText('风控总开关已关闭，Prompt 审计不会运行。')).toBeVisible()
+  await page.getByRole('link', { name: '前往风控开启' }).click()
+  await expect(page).toHaveURL((url) => url.pathname === '/admin/risk-control')
 })

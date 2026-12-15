@@ -63,3 +63,13 @@ test('bulk add parses proxy URLs and reports bad lines', async ({ page, api, sig
     ],
   })
 })
+
+test('a failed proxy test keeps its error visible after the list reloads', async ({ page, api, signIn, pageErrors }) => {
+  void pageErrors
+  await signIn(ADMIN)
+  api.on('GET', '/admin/proxies', { items: [PROXY], total: 1, page: 1, page_size: 50, pages: 1 })
+  api.on('POST', '/admin/proxies/2/test', { success: false, message: 'connection refused' })
+  await page.goto('/admin/proxies')
+  await page.getByRole('button', { name: '测试', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('HK-1 测试失败：connection refused')
+})

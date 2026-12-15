@@ -1,7 +1,7 @@
 import { ADMIN, expect, test } from './support/mock-api'
 
 const STATUS = {
-  enabled: true, mode: 'pre_block', worker_count: 4, active_workers: 1, queue_size: 32768, queue_length: 0,
+  enabled: true, risk_control_enabled: true, mode: 'pre_block', worker_count: 4, active_workers: 1, queue_size: 32768, queue_length: 0,
   queue_usage_percent: 0, processed: 120, errors: 2, dropped: 0, pre_block_checked: 80, pre_block_blocked: 3,
   pre_block_avg_latency_ms: 210, flagged_hash_count: 7,
 }
@@ -98,4 +98,25 @@ test('clearing fingerprints asks first and reports the count', async ({ page, ap
   page.once('dialog', (dialog) => void dialog.accept())
   await page.getByRole('button', { name: '清空' }).click()
   await expect(page.getByRole('status')).toContainText('已清空 7 条指纹')
+})
+
+test('the risk control master switch can be turned on from the risk page', async ({ page, api, signIn, pageErrors }) => {
+  void pageErrors
+  await signIn(ADMIN)
+  let masterOn = false
+  api.handle('GET', '/admin/risk-control/status', () => ({ ...STATUS, risk_control_enabled: masterOn }))
+  api.on('GET', '/admin/risk-control/logs', { items: [], total: 0, page: 1, page_size: 50, pages: 1 })
+  let sent: Record<string, unknown> = {}
+  api.handle('PUT', '/admin/settings', (_route, body) => {
+    sent = body as Record<string, unknown>
+    masterOn = true
+    return {}
+  })
+  await page.goto('/admin/risk-control')
+  await expect(page.getByText('风控总开关已关闭')).toBeVisible()
+  await expect(page.locator('.ct-stat').first()).toContainText('总开关已关闭')
+  await page.getByRole('button', { name: '开启总开关' }).click()
+  await expect(page.getByRole('status')).toContainText('已开启风控总开关')
+  await expect(page.getByText('风控总开关已开启')).toBeVisible()
+  expect(sent).toEqual({ risk_control_enabled: true })
 })

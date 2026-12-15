@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import WorkspaceNavIcon from './WorkspaceNavIcon.vue'
+import { featureVisible, loadPublicFlags } from '../core/feature-flags'
 import {
   clearNotifications,
   markAllNotificationsRead,
@@ -45,7 +46,7 @@ const quickLinks = computed(() => homeMode.value === 'admin' && isAdmin.value
       { label: t('quick.monitor'), path: '/admin/ops', icon: 'activity' },
     ]
   : [
-      { label: t('quick.model'), path: '/model-plaza', icon: 'layers' },
+      ...(featureVisible('model-catalog') ? [{ label: t('quick.model'), path: '/model-plaza', icon: 'layers' }] : []),
       { label: t('quick.keys'), path: '/keys', icon: 'key' },
       { label: t('quick.usage'), path: '/usage', icon: 'chart' },
     ])
@@ -89,6 +90,7 @@ function handleKeydown(event: KeyboardEvent) {
 }
 
 onMounted(() => {
+  void loadPublicFlags()
   document.addEventListener('pointerdown', handlePointerDown)
   document.addEventListener('keydown', handleKeydown)
 })

@@ -182,13 +182,14 @@ async function testProxy(proxy: Proxy): Promise<void> {
   notice.value = ''
   try {
     const { data } = await api.post<TestResult>(`/admin/proxies/${proxy.id}/test`)
+    // Reload first: load() clears error, which would hide a failed test result.
+    await load()
     if (data?.success) {
       const where = [data.city, data.region, data.country].filter(Boolean).join(', ')
       notice.value = t('proxiesAdmin.testOk', { name: proxy.name, latency: data.latency_ms ?? '—', ip: data.ip_address || '—', where: where || '—' })
     } else {
       error.value = t('proxiesAdmin.testFailed', { name: proxy.name, message: data?.message || '' })
     }
-    await load()
   } catch (caught) {
     error.value = getErrorMessage(caught)
   } finally {
