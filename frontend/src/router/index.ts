@@ -38,6 +38,7 @@ import UserSupportPage from '../smirel/pages/UserSupportPage.vue'
 import UserServiceStatusPage from '../smirel/pages/UserServiceStatusPage.vue'
 import AdminChannelMonitorPage from '../smirel/pages/AdminChannelMonitorPage.vue'
 import AdminBackupPage from '../smirel/pages/AdminBackupPage.vue'
+import AdminProxiesPage from '../smirel/pages/AdminProxiesPage.vue'
 import ModelCatalogPage from '../smirel/pages/ModelCatalogPage.vue'
 import PublicPage from '../smirel/pages/PublicPage.vue'
 import NotFoundPage from '../smirel/pages/NotFoundPage.vue'
@@ -81,6 +82,7 @@ const adminPages: Record<string, Component> = {
   '/admin/promo-codes': AdminPromoCodesPage,
   '/admin/announcements': AdminAnnouncementsPage,
   '/admin/backup': AdminBackupPage,
+  '/admin/proxies': AdminProxiesPage,
   '/admin/subscriptions': AdminSubscriptionsPage,
   '/admin/affiliates/invites': AdminAffiliateRecordsPage,
   '/admin/affiliates/rebates': AdminAffiliateRecordsPage,

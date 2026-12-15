@@ -142,6 +142,7 @@ const navIconByFeature: Record<string, string> = {
   'admin-promo': 'gift',
   'admin-monitor': 'activity',
   'admin-backup': 'server',
+  'admin-proxies': 'network',
   'admin-subscriptions': 'user-check',
   'admin-affiliate-invites': 'user-plus',
   'admin-announcements': 'bell',
