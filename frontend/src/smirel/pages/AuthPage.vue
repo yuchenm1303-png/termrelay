@@ -12,6 +12,7 @@ import {
   type OAuthProvider,
 } from '../core/api'
 import { useSession } from '../core/session'
+import { PasskeyCancelledError, passkeysSupported } from '../core/passkey'
 import { interfacePreferences } from '../core/preferences'
 import { estimatePasswordStrength } from '../core/password-strength'
 
@@ -19,11 +20,12 @@ const { t, te } = useI18n()
 
 const route = useRoute()
 const router = useRouter()
-const { login, register, isAdmin } = useSession()
+const { login, loginWithPasskey, register, isAdmin } = useSession()
 interface PublicAuthSettings {
   turnstile_enabled?: boolean
   turnstile_site_key?: string
   promo_code_enabled?: boolean
+  passkey_enabled?: boolean
 }
 
 interface PromoCheck {
@@ -61,6 +63,8 @@ const turnstileSiteKey = ref('')
 const turnstileToken = ref('')
 const turnstileLoadError = ref('')
 const promoEnabled = ref(false)
+const passkeyEnabled = ref(false)
+const passkeyBusy = ref(false)
 const promoCode = ref(typeof route.query.promo === 'string' ? route.query.promo.trim() : '')
 // Result of the last check, for the code it was made for.
 const promoCheck = ref<{ code: string; result: PromoCheck } | null>(null)
@@ -184,6 +188,7 @@ async function loadPublicAuthSettings() {
     const { data } = await api.get<PublicAuthSettings>('/settings/public')
     turnstileEnabled.value = Boolean(data.turnstile_enabled)
     promoEnabled.value = Boolean(data.promo_code_enabled)
+    passkeyEnabled.value = Boolean(data.passkey_enabled) && passkeysSupported()
     if (promoEnabled.value && promoCode.value) void checkPromo()
     turnstileSiteKey.value = String(data.turnstile_site_key || '').trim()
     if (turnstileEnabled.value && !turnstileSiteKey.value) {
@@ -220,6 +225,25 @@ function startOAuth(provider: OAuthProvider) {
   sessionStorage.setItem('smirel_oauth_provider', provider)
   sessionStorage.setItem('smirel_oauth_redirect', redirect)
   window.location.assign(buildOAuthStartUrl(provider, redirect))
+}
+
+async function signInWithPasskey() {
+  if (passkeyBusy.value) return
+  error.value = ''
+  message.value = ''
+  passkeyBusy.value = true
+  try {
+    await loginWithPasskey()
+    const redirect = typeof route.query.redirect === 'string'
+      ? route.query.redirect
+      : (isAdmin.value ? '/admin/dashboard' : '/dashboard')
+    await router.push(redirect)
+  } catch (caught) {
+    // Dismissing the browser prompt is not an error worth showing.
+    if (!(caught instanceof PasskeyCancelledError)) error.value = getErrorMessage(caught)
+  } finally {
+    passkeyBusy.value = false
+  }
 }
 
 const promoHint = computed(() => {
@@ -390,6 +414,12 @@ async function submit() {
               <span>{{ t('auth.oauth.github') }}</span>
             </button>
           </div>
+          <button v-if="kind === 'login' && passkeyEnabled" type="button" class="oauth-button passkey-button" :disabled="passkeyBusy" @click="signInWithPasskey">
+            <span class="oauth-provider-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" role="presentation"><circle cx="9" cy="8" r="3.5"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5 1.2 0 2.3.3 3.2 1"/><circle cx="17" cy="13.5" r="2.5"/><path d="M17 16v4.5l1.3-1.1m-1.3-1.4h1.4"/></svg>
+            </span>
+            <span>{{ passkeyBusy ? t('auth.passkey.busy') : t('auth.passkey.signIn') }}</span>
+          </button>
           <div class="oauth-divider"><span>{{ t('auth.oauth.divider') }}</span></div>
         </div>
 
@@ -846,6 +876,7 @@ async function submit() {
   line-height: 1.65;
 }
 .oauth-login { margin-top: 25px; }
+.passkey-button { width: 100%; margin-top: 11px; }
 .oauth-actions { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 11px; }
 .oauth-button {
   display: flex;

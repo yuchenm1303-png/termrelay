@@ -6,7 +6,7 @@ import { api } from './api'
  * sidebar entry is shown. Loaded once per page load; until then flagged
  * entries stay hidden so a disabled feature never flashes into the menu.
  */
-export const publicFlags = reactive({ loaded: false, affiliate_enabled: false, channel_monitor_enabled: false, model_plaza_enabled: false, api_base_url: '' })
+export const publicFlags = reactive({ loaded: false, affiliate_enabled: false, channel_monitor_enabled: false, model_plaza_enabled: false, passkey_enabled: false, api_base_url: '' })
 
 let pending: Promise<void> | null = null
 
@@ -17,6 +17,7 @@ export function loadPublicFlags(): Promise<void> {
         publicFlags.affiliate_enabled = Boolean(data?.affiliate_enabled)
         publicFlags.channel_monitor_enabled = Boolean(data?.channel_monitor_enabled)
         publicFlags.model_plaza_enabled = Boolean(data?.model_plaza_enabled)
+        publicFlags.passkey_enabled = Boolean(data?.passkey_enabled)
         publicFlags.api_base_url = typeof data?.api_base_url === 'string' ? data.api_base_url : ''
       })
       .catch(() => { /* keep flagged entries hidden */ })

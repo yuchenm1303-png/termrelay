@@ -43,3 +43,5 @@ pages/AdminOpsRealtimePage.vue
 pages/AdminOpsErrorsPage.vue
 pages/AdminOpsAlertsPage.vue
 pages/AdminOpsLogsPage.vue
+components/PasskeySecurityCard.vue
+components/NotifyEmailList.vue

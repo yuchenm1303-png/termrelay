@@ -1,6 +1,7 @@
 import { computed, readonly, reactive } from 'vue'
 import { api, previewMode } from './api'
 import i18n from './i18n'
+import { passkeyLogin } from './passkey'
 
 export interface SmirelUser {
   id: number
@@ -105,6 +106,11 @@ export async function login(email: string, password: string, turnstileToken = ''
   persist(data)
 }
 
+export async function loginWithPasskey() {
+  if (previewMode) return
+  persist(await passkeyLogin<AuthResult>())
+}
+
 export async function register(email: string, password: string, turnstileToken = '', affCode = '', promoCode = '') {
   if (previewMode) return
   const { data } = await api.post<AuthResult>('/auth/register', {
@@ -154,6 +160,7 @@ export function useSession() {
     isAdmin,
     previewMode,
     login,
+    loginWithPasskey,
     register,
     logout,
   }

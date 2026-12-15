@@ -5,6 +5,8 @@ import { useRouter } from 'vue-router'
 import { api, getErrorMessage, previewMode } from '../core/api'
 import { pushNotification } from '../core/notifications'
 import TotpSecurityCard from './TotpSecurityCard.vue'
+import PasskeySecurityCard from './PasskeySecurityCard.vue'
+import NotifyEmailList, { type NotifyEmailEntry } from './NotifyEmailList.vue'
 import { logout, restoreSession, useSession } from '../core/session'
 
 const { t, locale } = useI18n()
@@ -21,6 +23,7 @@ interface AccountProfile {
   last_active_at?: string | null
   balance_notify_enabled?: boolean
   balance_notify_threshold?: number | null
+  balance_notify_extra_emails?: NotifyEmailEntry[] | null
 }
 
 const router = useRouter()
@@ -483,6 +486,8 @@ onMounted(() => void loadProfile())
 
       <TotpSecurityCard />
 
+      <PasskeySecurityCard />
+
       <section class="account-card account-notification-card">
         <header class="account-card-head compact">
           <div>
@@ -513,6 +518,12 @@ onMounted(() => void loadProfile())
           <span>{{ t('account.alerts.threshold') }}</span>
           <div class="money-input"><span>$</span><input v-model.number="balanceNotifyThreshold" type="number" min="0" step="0.01" :disabled="!balanceNotifyEnabled" /></div>
         </label>
+
+        <NotifyEmailList
+          :entries="displayProfile.balance_notify_extra_emails"
+          :primary-email="displayProfile.email"
+          @updated="profile = $event as unknown as AccountProfile"
+        />
 
         <p v-if="notificationError" class="account-error">{{ notificationError }}</p>
         <footer class="account-card-footer">
