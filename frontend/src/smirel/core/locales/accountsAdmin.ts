@@ -47,6 +47,7 @@ export default {
     lead: '管理接入账号、调度状态与实时负载。',
     mediaPricing: '沧元媒体定价',
     add: '新增上游',
+    addOAuth: 'OAuth 授权接入',
     refreshData: '刷新数据',
     overview: '账户概览',
     stats: {
@@ -99,6 +100,7 @@ export default {
     ungrouped: '未分组',
     actions: {
       pauseScheduling: '暂停调度',
+      reauth: '重新授权',
       enableScheduling: '启用调度',
       pause: '暂停',
       enable: '启用',
@@ -181,6 +183,7 @@ export default {
     lead: 'Manage connected accounts, scheduling and live load.',
     mediaPricing: 'Cangyuan media pricing',
     add: 'Add upstream',
+    addOAuth: 'Connect with OAuth',
     refreshData: 'Refresh',
     overview: 'Account overview',
     stats: {
@@ -232,6 +235,7 @@ export default {
     },
     ungrouped: 'No group',
     actions: {
+      reauth: 'Re-authorize',
       pauseScheduling: 'Pause scheduling',
       enableScheduling: 'Enable scheduling',
       pause: 'Pause',

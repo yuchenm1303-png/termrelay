@@ -37,3 +37,4 @@ pages/AdminBackupPage.vue
 pages/AdminProxiesPage.vue
 pages/AdminRiskControlPage.vue
 pages/AdminPromptAuditPage.vue
+components/UpstreamOAuthModal.vue
