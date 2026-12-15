@@ -21,6 +21,7 @@ jobs:
       frontend: ${{ steps.filter.outputs.frontend }}
       backend: ${{ steps.filter.outputs.backend }}
       deploy: ${{ steps.filter.outputs.deploy }}
+      apple: ${{ steps.filter.outputs.apple }}
     steps:
       - uses: actions/checkout@v6
       - name: Detect affected areas
@@ -43,6 +44,7 @@ jobs:
               - 'frontend/tsconfig*.json'
               - 'frontend/vite.config.*'
               - 'frontend/eslint.config.*'
+              - 'frontend/e2e/**'
               - 'Makefile'
               - '.github/workflows/backend-ci.yml'
             backend:
@@ -55,11 +57,17 @@ jobs:
               - 'Dockerfile.*'
               - '.dockerignore'
               - '.github/workflows/backend-ci.yml'
+            apple:
+              # Only the macOS-specific script; see the apple-container job.
+              - 'deploy/apple-container.sh'
+              - 'deploy/tests/apple-container-test.sh'
 
-  shell:
+  # Portable deployment checks. These ran on macOS before, but none of them
+  # needs it, and a macOS runner is not always available to this repository.
+  deploy-scripts:
     needs: changes
     if: needs.changes.outputs.deploy == 'true'
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - name: Check deployment scripts
@@ -69,11 +77,23 @@ jobs:
           /bin/bash -n deploy/verify-postgres-backup.sh
           /bin/bash -n deploy/recovery-preflight.sh
           /bin/bash -n deploy/restore-postgres.sh
-          /bin/bash deploy/tests/apple-container-test.sh
           /bin/sh deploy/tests/docker-compose-security-test.sh
           /bin/sh deploy/tests/docker-runtime-resources-test.sh
           /bin/sh deploy/tests/recovery-safety-test.sh
           /bin/sh deploy/test-caddyfile-cache.sh
+
+  # apple-container.sh targets macOS (BSD stat, the Apple container CLI), so
+  # its lifecycle test needs a macOS runner. It runs only when that script or
+  # its test changes, so other deploy changes never wait on a macOS queue.
+  apple-container:
+    needs: changes
+    if: needs.changes.outputs.apple == 'true'
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Apple container lifecycle test
+        run: /bin/bash deploy/tests/apple-container-test.sh
 
   # Keep the historical "test" check name for compatibility, but run only the
   # unit suite here. Integration tests run in parallel in the next job.
@@ -137,6 +157,42 @@ jobs:
         run: pnpm install --frozen-lockfile --prefer-offline
       - name: Frontend lint, typecheck and full vitest
         run: make test-frontend
+
+  # Browser smoke tests: the production build served by vite preview, with
+  # every API call mocked in the browser. Catches pages that fail to render,
+  # broken route guards and redirects, and the login / API key flows.
+  frontend-e2e:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile --prefer-offline
+      - name: Install Chromium for Playwright
+        working-directory: frontend
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Build and run browser smoke tests
+        run: make test-frontend-e2e
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-results
+          path: frontend/test-results/
+          retention-days: 7
 
   golangci-lint:
     needs: changes

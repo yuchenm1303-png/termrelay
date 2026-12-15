@@ -1,4 +1,4 @@
-.PHONY: build build-backend build-frontend test test-backend test-frontend test-frontend-critical
+.PHONY: build build-backend build-frontend test test-backend test-frontend test-frontend-critical test-frontend-e2e
 
 FRONTEND_CRITICAL_VITEST := \
 	src/smirel/__tests__/purity.spec.ts \
@@ -37,6 +37,13 @@ test-frontend:
 	@pnpm --dir frontend run lint:check
 	@pnpm --dir frontend run typecheck
 	@pnpm --dir frontend exec vitest run
+
+# Browser smoke tests against the production build with a mocked API. Needs
+# a Chromium for Playwright: `pnpm --dir frontend exec playwright install chromium`.
+test-frontend-e2e:
+	@pnpm --dir frontend exec vite build
+	@pnpm --dir frontend exec tsc -p e2e
+	@pnpm --dir frontend run test:e2e
 
 test-frontend-critical:
 	@pnpm --dir frontend exec vitest run $(FRONTEND_CRITICAL_VITEST)
