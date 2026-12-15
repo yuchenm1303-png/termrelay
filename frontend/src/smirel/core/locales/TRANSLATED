@@ -38,3 +38,8 @@ pages/AdminProxiesPage.vue
 pages/AdminRiskControlPage.vue
 pages/AdminPromptAuditPage.vue
 components/UpstreamOAuthModal.vue
+components/OpsTabs.vue
+pages/AdminOpsRealtimePage.vue
+pages/AdminOpsErrorsPage.vue
+pages/AdminOpsAlertsPage.vue
+pages/AdminOpsLogsPage.vue

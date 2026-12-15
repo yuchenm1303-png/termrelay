@@ -38,6 +38,10 @@ import UserSupportPage from '../smirel/pages/UserSupportPage.vue'
 import UserServiceStatusPage from '../smirel/pages/UserServiceStatusPage.vue'
 import AdminChannelMonitorPage from '../smirel/pages/AdminChannelMonitorPage.vue'
 import AdminBackupPage from '../smirel/pages/AdminBackupPage.vue'
+import AdminOpsRealtimePage from '../smirel/pages/AdminOpsRealtimePage.vue'
+import AdminOpsErrorsPage from '../smirel/pages/AdminOpsErrorsPage.vue'
+import AdminOpsAlertsPage from '../smirel/pages/AdminOpsAlertsPage.vue'
+import AdminOpsLogsPage from '../smirel/pages/AdminOpsLogsPage.vue'
 import AdminProxiesPage from '../smirel/pages/AdminProxiesPage.vue'
 import AdminRiskControlPage from '../smirel/pages/AdminRiskControlPage.vue'
 import AdminPromptAuditPage from '../smirel/pages/AdminPromptAuditPage.vue'
@@ -120,9 +124,23 @@ function workspaceRoute(item: NavItem, pages: Record<string, Component>, admin: 
   }
 }
 
+// Detail pages under the operations overview; the sidebar keeps 运行监控 active.
+const opsDetailPages: Array<[string, string, Component]> = [
+  ['realtime', 'AdminOpsRealtime', AdminOpsRealtimePage],
+  ['errors', 'AdminOpsErrors', AdminOpsErrorsPage],
+  ['alerts', 'AdminOpsAlerts', AdminOpsAlertsPage],
+  ['logs', 'AdminOpsLogs', AdminOpsLogsPage],
+]
+
 const workspaceRoutes: RouteRecordRaw[] = [
   ...userNavigation.map((item) => workspaceRoute(item, userPages, false)),
   ...adminNavigation.map((item) => workspaceRoute(item, adminPages, true)),
+  ...opsDetailPages.map(([segment, name, component]): RouteRecordRaw => ({
+    path: `/admin/ops/${segment}`,
+    name,
+    component,
+    meta: { shell: 'workspace', requiresAuth: true, requiresAdmin: true, title: '运行监控', feature: 'admin-ops' },
+  })),
 ]
 
 const routes: RouteRecordRaw[] = [

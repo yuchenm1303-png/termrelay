@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import WorkspaceNavIcon from './WorkspaceNavIcon.vue'
+import OpsTabs from './OpsTabs.vue'
 import { api, getErrorMessage, previewMode } from '../core/api'
 import { interfacePreferences } from '../core/preferences'
 import '../styles/admin-ops.css'
@@ -193,6 +194,7 @@ onMounted(() => void load())
 
 <template>
   <div class="admin-ops-workspace">
+    <OpsTabs />
     <div class="ops-snapshot-bar">
       <div class="ops-snapshot-state" :class="{ ready: refreshedAt && !error && !stats.stats_stale, stale: stats.stats_stale }">
         <span class="ops-state-icon"><WorkspaceNavIcon name="activity" /></span>
