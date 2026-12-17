@@ -44,6 +44,9 @@ type creativeCanvasNode struct {
 	TaskID    string  `json:"taskId"`
 	TaskKeyID *int64  `json:"taskKeyId"`
 	Status    string  `json:"status"`
+	// Optional display metadata for a finished generation.
+	FailureReason   string `json:"failureReason,omitempty"`
+	ResultExpiresAt int64  `json:"resultExpiresAt,omitempty"`
 }
 
 type creativeCanvasLink struct {
@@ -104,7 +107,8 @@ func validateCreativeDocument(raw json.RawMessage, routeID string) ([]byte, stri
 	for _, node := range document.Nodes {
 		if !creativeCanvasIDPattern.MatchString(node.ID) || utf8.RuneCountInString(node.Title) > 90 ||
 			utf8.RuneCountInString(node.Prompt) > 6000 || len(node.Model) > 200 || len(node.Options) > 2500 ||
-			len(node.ResultURL) > 2048 || !isCreativeCoordinate(node.X) || !isCreativeCoordinate(node.Y) {
+			len(node.ResultURL) > 2048 || !isCreativeCoordinate(node.X) || !isCreativeCoordinate(node.Y) ||
+			utf8.RuneCountInString(node.FailureReason) > 240 || node.ResultExpiresAt < 0 || node.ResultExpiresAt > 1<<40 {
 			return nil, "", errors.New("invalid canvas node")
 		}
 		switch node.Kind {

@@ -52,12 +52,7 @@ func (h *CreativeCanvasHandler) QuoteMedia(c *gin.Context) {
 		creativeFail(c, http.StatusNotFound, "API Key not found")
 		return
 	}
-	if !key.IsActive() || key.IsExpired() || key.IsQuotaExhausted() ||
-		key.GroupID == nil || *key.GroupID <= 0 || key.Group == nil ||
-		key.Group.ID != *key.GroupID || !key.Group.IsActive() ||
-		key.Group.Platform != service.PlatformOpenAI ||
-		(kind == service.CangyuanImageGeneration && !service.GroupAllowsImageGeneration(key.Group)) ||
-		key.Group.IsSubscriptionType() {
+	if creativeMediaKeyProblem(key, kind) != "" {
 		creativeFail(c, http.StatusForbidden, "API Key or group is not eligible for media billing")
 		return
 	}
@@ -141,3 +136,30 @@ func matchCanvasPriceExpectation(h *CangyuanMediaHandler, c *gin.Context,
 
 // The quote response is never cached by intermediaries because its eligibility
 // and price are bound to a signed-in user and a particular API key ID.
+
+// creativeMediaKeyProblem names the first reason a key cannot pay for media
+// of this kind, or returns "" when it can. The codes are stable so the canvas
+// can explain each one; they reveal nothing beyond the owner's own key.
+func creativeMediaKeyProblem(key *service.APIKey, kind service.CangyuanMediaKind) string {
+	switch {
+	case key == nil:
+		return "key_missing"
+	case !key.IsActive():
+		return "key_inactive"
+	case key.IsExpired():
+		return "key_expired"
+	case key.IsQuotaExhausted():
+		return "key_quota_exhausted"
+	case key.GroupID == nil || *key.GroupID <= 0 || key.Group == nil || key.Group.ID != *key.GroupID:
+		return "group_missing"
+	case !key.Group.IsActive():
+		return "group_inactive"
+	case key.Group.Platform != service.PlatformOpenAI:
+		return "group_platform"
+	case key.Group.IsSubscriptionType():
+		return "group_subscription"
+	case kind == service.CangyuanImageGeneration && !service.GroupAllowsImageGeneration(key.Group):
+		return "group_image_disabled"
+	}
+	return ""
+}

@@ -197,3 +197,7 @@
 @media (prefers-reduced-motion:reduce) {
   .cc-page * { scroll-behavior:auto !important; transition-duration:.01ms !important; animation-duration:.01ms !important; }
 }
+.cc-node-failure { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; max-width:220px; text-align:center; color:#d58f8f; line-height:1.45; }
+.cc-task-info a { display:inline-block; margin-top:6px; color:inherit; font-weight:650; text-decoration:underline; }
+.cc-task-info span + a { margin-left:8px; }
+.cc-task-warning .cc-key-refresh { display:block; margin-top:8px; }

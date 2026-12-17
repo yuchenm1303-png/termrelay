@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -183,4 +184,29 @@ func TestCreativeCanvasListExposesOnlyCurrentUsersProjects(t *testing.T) {
 	require.Equal(t, http.StatusOK, response.Code)
 	require.Contains(t, response.Body.String(), "User 71 canvas")
 	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestCreativeCanvasDocumentAcceptsBoundedResultMetadata(t *testing.T) {
+	var doc map[string]any
+	require.NoError(t, json.Unmarshal(testCreativeDoc("cr_test"), &doc))
+	nodes, ok := doc["nodes"].([]any)
+	require.True(t, ok)
+	image, ok := nodes[1].(map[string]any)
+	require.True(t, ok)
+	image["failureReason"] = "上游额度不足"
+	image["resultExpiresAt"] = 1797657802
+	payload, _ := json.Marshal(doc)
+	_, _, err := validateCreativeDocument(payload, "cr_test")
+	require.NoError(t, err)
+
+	image["failureReason"] = strings.Repeat("x", 241)
+	payload, _ = json.Marshal(doc)
+	_, _, err = validateCreativeDocument(payload, "cr_test")
+	require.Error(t, err)
+
+	image["failureReason"] = ""
+	image["resultExpiresAt"] = -1
+	payload, _ = json.Marshal(doc)
+	_, _, err = validateCreativeDocument(payload, "cr_test")
+	require.Error(t, err)
 }

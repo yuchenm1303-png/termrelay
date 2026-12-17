@@ -12,7 +12,7 @@ import {
 import { readCreativeAsset, storeCreativeAsset } from '../core/creative-assets'
 import {
   listCloudProjects, getCloudProject, putCloudProject, deleteCloudProject, getCreativeMediaQuote,
-  type CreativeMediaQuote,
+  getCreativeMediaPresets, type CreativeMediaPreset, type CreativeMediaQuote,
 } from '../core/creative-cloud'
 import '../styles/creative-canvas.css'
 
@@ -32,7 +32,10 @@ type TaskResponse = {
   status?: CanvasTaskStatus
   video_url?: string
   data?: Array<{ url?: string }>
-  error?: { message?: string; type?: string }
+  expires_at?: number
+  refunded?: boolean
+  submitted?: boolean
+  error?: { message?: string; type?: string; code?: string }
 }
 type PointerDrag =
   | { mode: 'pan'; pointerId: number; clientX: number; clientY: number; panX: number; panY: number }
@@ -70,6 +73,10 @@ const apiKeys = ref<KeyOption[]>([])
 const selectedKeyId = ref('')
 const keyLoading = ref(false)
 let keyRequestEpoch = 0
+const presets = ref<CreativeMediaPreset[]>([])
+const presetsLoading = ref(false)
+const keyProblem = ref('')
+let presetEpoch = 0
 const quoteLoading = ref(false)
 const latestQuote = ref<CreativeMediaQuote | null>(null)
 const quotedNodeId = ref('')
@@ -119,6 +126,17 @@ const edges = computed(() => {
   })
 })
 const activeKey = computed(() => apiKeys.value.find(k => String(k.id) === selectedKeyId.value) || null)
+// Media billing only runs through OpenAI-platform groups; other keys stay
+// visible (so nothing looks "missing") but are labelled and sorted last.
+function keyUsable(key: KeyOption) { return !key.group?.platform || key.group.platform === 'openai' }
+const sortedKeys = computed(() => [...apiKeys.value].sort((a, b) => Number(keyUsable(b)) - Number(keyUsable(a))))
+const nodePresets = computed(() => selectedNode.value
+  ? presets.value.filter(item => item.kind === selectedNode.value!.kind) : [])
+const selectedPresetId = computed(() => {
+  const node = selectedNode.value
+  if (!node) return ''
+  return nodePresets.value.find(item => item.model === node.model && presetMatches(item, node.options))?.id || ''
+})
 // Preview 01: keep paid generation out of the general public UI until
 // authenticated exact USD price quotes are implemented.
 const isRunReady = computed(() => Boolean(state.user?.role === 'admin' &&
@@ -189,7 +207,7 @@ function queueCloudSave(targetId = project.value?.id) {
       cloudHashes.set(id, latest)
       cloudState.value = t('canvas.cloud.synced')
       if (JSON.stringify(shelf.value.projects.find(p => p.id === id)) !== latest) {
-        queueCloudSave() // A second edit arrived while the first write was pending.
+        queueCloudSave(id) // A second edit arrived while the first write was pending.
       }
     } catch (caught) {
       if (destroyed || cloudEpoch !== epoch || shelfOwnerId !== owner) return
@@ -307,7 +325,7 @@ function copyProject() {
   const nodes = old.nodes.map(node => {
     const id = creativeId()
     ids.set(node.id, id)
-    return { ...node, id, taskId: '', taskKeyId: null, status: 'idle' as CanvasTaskStatus }
+    return { ...node, id, taskId: '', taskKeyId: null, status: 'idle' as CanvasTaskStatus, failureReason: '' }
   })
   const copy = { ...blankProject(old.title + t('canvas.msg.copySuffix')), nodes,
     links: old.links.map(link => ({ id: creativeId(), from: ids.get(link.from)!, to: ids.get(link.to)! })) }
@@ -342,11 +360,28 @@ function insert(kind: CanvasNodeKind) {
   const centerX = bounds ? (bounds.width * 0.48 - panX.value) / zoom.value : 440
   const centerY = bounds ? (bounds.height * 0.48 - panY.value) / zoom.value : 300
   snapshot()
-  const count = project.value.nodes.length
-  const node = makeNode(kind, centerX - 147 + (count % 4) * 22, centerY - 105 + (count % 3) * 24)
+  const spot = freeSpot(centerX - nodeWidth / 2, centerY - nodeHeight / 2)
+  const node = makeNode(kind, spot.x, spot.y)
   project.value.nodes.push(node)
   selectedId.value = node.id
   feedback(t('canvas.msg.nodeAdded', { kind: kindName(kind) }))
+}
+// Search outward from the viewport centre for a slot that does not cover an
+// existing node, so a new node never hides the ones already on the board.
+const nodeHeight = 236
+function freeSpot(x: number, y: number): { x: number; y: number } {
+  const taken = project.value?.nodes || []
+  const overlaps = (px: number, py: number) => taken.some(n =>
+    px < n.x + nodeWidth + 24 && n.x < px + nodeWidth + 24 && py < n.y + nodeHeight + 24 && n.y < py + nodeHeight + 24)
+  for (let ring = 0; ring < 7; ring += 1) {
+    for (let step = 0; step < Math.max(1, ring * 8); step += 1) {
+      const angle = ring === 0 ? 0 : (step / (ring * 8)) * Math.PI * 2
+      const px = Math.round((x + Math.cos(angle) * ring * (nodeWidth + 36)) / 8) * 8
+      const py = Math.round((y + Math.sin(angle) * ring * (nodeHeight + 36)) / 8) * 8
+      if (!overlaps(px, py)) return { x: px, y: py }
+    }
+  }
+  return { x: x + 24, y: y + 24 }
 }
 function choose(id: string) { selectedId.value = id; error.value = '' }
 function duplicateNode() {
@@ -355,7 +390,7 @@ function duplicateNode() {
   const original = selectedNode.value
   const item: CreativeNode = {
     ...original, id: creativeId(), x: original.x + 42, y: original.y + 55,
-    taskId: '', taskKeyId: null, status: 'idle', resultUrl: '',
+    taskId: '', taskKeyId: null, status: 'idle', resultUrl: '', resultExpiresAt: 0, failureReason: '',
   }
   project.value.nodes.push(item)
   selectedId.value = item.id
@@ -572,7 +607,7 @@ async function hydrateAssets() {
   }
 }
 function displayMedia(node: CreativeNode): string {
-  return assetUrls[node.id] || safeMediaUrl(node.resultUrl)
+  return assetUrls[node.id] || (resultExpired(node) ? '' : safeMediaUrl(node.resultUrl))
 }
 function typeOfMedia(node: CreativeNode): 'image' | 'video' {
   return node.kind === 'video' ? 'video' : 'image'
@@ -584,6 +619,9 @@ function inputPrompt(node: CreativeNode): string {
   return (prior?.prompt || node.prompt).trim()
 }
 
+// The selected key ID (never the secret) is remembered per signed-in user so
+// a reload can resume task polling and keep the same billing choice.
+function keyPrefKey(owner = shelfOwnerId) { return 'muxway.creation.key.v1:' + owner }
 async function loadKeys() {
   if (previewMode) return
   const epoch = ++keyRequestEpoch
@@ -596,7 +634,16 @@ async function loadKeys() {
     if (destroyed || owner !== shelfOwnerId || epoch !== keyRequestEpoch) return
     const list = Array.isArray(response.data) ? response.data : (response.data.items || [])
     apiKeys.value = list.filter(key => key.status === 'active' && typeof key.key === 'string' && key.key.startsWith('sk-'))
-    if (apiKeys.value.length === 1) selectedKeyId.value = String(apiKeys.value[0].id)
+    const remembered = localStorage.getItem(keyPrefKey(owner)) || ''
+    const usable = apiKeys.value.filter(keyUsable)
+    if (apiKeys.value.some(key => String(key.id) === selectedKeyId.value)) {
+      // keep the user's current choice
+    } else if (apiKeys.value.some(key => String(key.id) === remembered)) {
+      selectedKeyId.value = remembered
+    } else if (usable.length === 1) {
+      selectedKeyId.value = String(usable[0].id)
+    }
+    resumePolling()
   } catch (err) {
     if (!destroyed && owner === shelfOwnerId && epoch === keyRequestEpoch) {
       problem(t('canvas.msg.keysFailed') + getErrorMessage(err))
@@ -605,13 +652,104 @@ async function loadKeys() {
     if (epoch === keyRequestEpoch) keyLoading.value = false
   }
 }
+
+async function loadPresets() {
+  if (previewMode) return
+  const epoch = ++presetEpoch
+  const owner = shelfOwnerId
+  const keyID = activeKey.value?.id
+  presetsLoading.value = true
+  try {
+    const result = await getCreativeMediaPresets(keyID)
+    if (destroyed || epoch !== presetEpoch || owner !== shelfOwnerId) return
+    presets.value = result.presets
+    keyProblem.value = result.key_problem
+  } catch {
+    if (destroyed || epoch !== presetEpoch) return
+    presets.value = []
+    keyProblem.value = ''
+  } finally {
+    if (epoch === presetEpoch) presetsLoading.value = false
+  }
+}
+function canonicalOptions(value: Record<string, unknown>): string {
+  return JSON.stringify(Object.keys(value).sort().reduce<Record<string, unknown>>((out, name) => {
+    out[name] = value[name]
+    return out
+  }, {}))
+}
+function presetMatches(preset: CreativeMediaPreset, optionsText: string): boolean {
+  try {
+    const parsed = JSON.parse(optionsText || '{}') as Record<string, unknown>
+    const own = { ...parsed }
+    delete own.canvas_use_input_image
+    if (preset.kind === 'image' && own.n === undefined) own.n = 1
+    const wanted = { ...preset.options }
+    if (preset.kind === 'image' && wanted.n === undefined) wanted.n = 1
+    return canonicalOptions(own) === canonicalOptions(wanted)
+  } catch { return false }
+}
+function applyPreset(node: CreativeNode, id: string) {
+  const preset = nodePresets.value.find(item => item.id === id)
+  if (!preset) return
+  snapshot()
+  const options: Record<string, unknown> = { ...preset.options }
+  if (node.kind === 'image' && options.n === undefined) options.n = 1
+  if (node.kind === 'video' && preset.needs_reference) options.canvas_use_input_image = true
+  node.model = preset.model
+  node.options = JSON.stringify(options)
+  latestQuote.value = null
+  feedback(t('canvas.media.presetApplied', { model: preset.model }))
+}
+function presetLabel(preset: CreativeMediaPreset): string {
+  const price = preset.total_sale_usd ? ' · $' + preset.total_sale_usd.replace(/0+$/, '').replace(/\.$/, '') : ''
+  const options = Object.entries(preset.options).filter(([name]) => name !== 'n')
+    .map(([name, value]) => name + '=' + String(value)).join(', ')
+  const reference = preset.needs_reference ? ' · ' + t('canvas.media.needsReference') : ''
+  const blocked = activeKey.value && !preset.available ? ' · ' + t('canvas.media.unavailable') : ''
+  return preset.model + (options ? ' (' + options + ')' : '') + price + reference + blocked
+}
+
+// Turn server messages (English, stable) into an explanation with a fix.
+const mediaErrorHints: Array<[RegExp, string]> = [
+  [/requests-per-minute|rate.?limit|too many requests/i, 'rateLimited'],
+  [/not eligible for media billing|Media group is unavailable/i, 'keyNotEligible'],
+  [/image generation/i, 'imageDisabled'],
+  [/balance-billed|subscription/i, 'subscriptionGroup'],
+  [/No schedulable media account|No available media account/i, 'noAccount'],
+  [/approved price|verified price|no enabled verified/i, 'noPrice'],
+  [/Insufficient balance|insufficient/i, 'balance'],
+  [/price changed|quote must be refreshed|Refresh the quote/i, 'priceChanged'],
+  [/API Key not found|Invalid API key/i, 'keyMissing'],
+  [/content|moderation|policy|safety|blocked/i, 'contentBlocked'],
+]
+function explainMediaError(message: string, status = 0): string {
+  const text = String(message || '')
+  if (status === 429) return t('canvas.media.err.rateLimited')
+  for (const [pattern, key] of mediaErrorHints) {
+    if (pattern.test(text)) return t('canvas.media.err.' + key) + (text ? '（' + text.slice(0, 120) + '）' : '')
+  }
+  return text || t('canvas.media.err.unknown', { status })
+}
+const keyProblemText = computed(() => keyProblem.value ? t('canvas.media.keyProblem.' + keyProblem.value) : '')
+
 function safeTaskId(value: unknown): string {
   return typeof value === 'string' && /^cyjob_[a-zA-Z0-9_-]{1,72}$/.test(value) ? value : ''
 }
-async function fetchTask(node: CreativeNode) {
+function resultExpired(node: CreativeNode): boolean {
+  return node.resultExpiresAt > 0 && node.resultExpiresAt * 1000 < Date.now()
+}
+function expiryText(node: CreativeNode): string {
+  if (!node.resultExpiresAt) return ''
+  return new Date(node.resultExpiresAt * 1000).toLocaleString()
+}
+type TaskCheck = 'running' | 'done' | 'retry' | 'stop'
+// One GET of the owner-scoped task. Never re-POSTs; transient failures and
+// rate limits ask the caller to back off instead of marking the node failed.
+async function fetchTask(node: CreativeNode, manual = true): Promise<TaskCheck> {
   const key = apiKeys.value.find(item => item.id === node.taskKeyId)
-  if (!key?.key) { problem(t('canvas.msg.originalKey')); return }
-  if (!safeTaskId(node.taskId) || pollingNodes[node.id]) return
+  if (!key?.key) { if (manual) problem(t('canvas.msg.originalKey')); return 'stop' }
+  if (!safeTaskId(node.taskId) || pollingNodes[node.id]) return 'stop'
   pollingNodes[node.id] = true
   try {
     const path = node.kind === 'video'
@@ -621,27 +759,81 @@ async function fetchTask(node: CreativeNode) {
       headers: { Authorization: 'Bearer ' + key.key, Accept: 'application/json' },
       method: 'GET', cache: 'no-store', credentials: 'omit',
     })
+    if (response.status === 429 || response.status >= 500) return 'retry'
     const data = await response.json() as TaskResponse
-    if (!response.ok) throw Error(t('canvas.msg.queryFailed') + response.status)
+    if (!response.ok) {
+      if (manual) problem(explainMediaError(data.error?.message || '', response.status))
+      return response.status === 404 ? 'stop' : 'retry'
+    }
     if (data.status) node.status = data.status
     if (node.status === 'completed') {
       const result = node.kind === 'video' ? data.video_url : data.data?.[0]?.url
       node.resultUrl = safeMediaUrl(result)
+      node.resultExpiresAt = Number.isSafeInteger(data.expires_at) ? Number(data.expires_at) : 0
+      node.failureReason = ''
+      saveNow()
       feedback(node.resultUrl ? t('canvas.msg.done') : t('canvas.msg.doneNoUrl'))
+      return 'done'
     }
-    if (node.status === 'failed') problem(t('canvas.msg.taskFailed'))
-  } catch (err) { problem(getErrorMessage(err)) }
-  finally { pollingNodes[node.id] = false }
+    if (node.status === 'failed') {
+      const reason = explainMediaError(data.error?.message || '')
+      node.failureReason = reason.slice(0, 240)
+      saveNow()
+      problem(t('canvas.media.taskFailed', { reason }) +
+        (data.refunded ? t('canvas.media.refunded') : t('canvas.media.refundPending')))
+      return 'done'
+    }
+    if (manual) feedback(t('canvas.media.stillRunning', { status: statusName(node.status) }))
+    return 'running'
+  } catch {
+    return 'retry'
+  } finally {
+    pollingNodes[node.id] = false
+  }
 }
-function pollUntilDone(node: CreativeNode, rounds: number) {
-  if (destroyed || rounds <= 0 || ['completed','failed','submit_unknown'].includes(node.status)) return
-  const timer = window.setTimeout(async () => {
-    pollingTimers.delete(timer)
-    if (destroyed) return
-    await fetchTask(node)
-    pollUntilDone(node, rounds - 1)
-  }, 6000)
-  pollingTimers.add(timer)
+// Videos routinely take minutes; images seconds. Poll on a per-kind budget
+// with exponential backoff on 429/5xx, and only one loop per node.
+const pollingLoops = new Set<string>()
+function startPolling(node: CreativeNode) {
+  if (pollingLoops.has(node.id) || !safeTaskId(node.taskId)) return
+  pollingLoops.add(node.id)
+  const base = node.kind === 'video' ? 10000 : 5000
+  const deadline = Date.now() + (node.kind === 'video' ? 25 : 4) * 60000
+  const owner = shelfOwnerId
+  let delay = base
+  const tick = () => {
+    const timer = window.setTimeout(async () => {
+      pollingTimers.delete(timer)
+      if (destroyed || owner !== shelfOwnerId || !project.value?.nodes.includes(node)) {
+        pollingLoops.delete(node.id); return
+      }
+      const outcome = await fetchTask(node, false)
+      if (outcome === 'done' || outcome === 'stop') { pollingLoops.delete(node.id); return }
+      if (Date.now() > deadline) {
+        pollingLoops.delete(node.id)
+        feedback(t('canvas.media.pollTimeout'))
+        return
+      }
+      delay = outcome === 'retry' ? Math.min(delay * 2, 60000) : base
+      tick()
+    }, delay)
+    pollingTimers.add(timer)
+  }
+  tick()
+}
+function resumePolling() {
+  for (const node of project.value?.nodes || []) {
+    if (safeTaskId(node.taskId) && ['reserved', 'queued', 'in_progress'].includes(node.status) &&
+      apiKeys.value.some(key => key.id === node.taskKeyId)) startPolling(node)
+  }
+}
+function unlockUnknown(node: CreativeNode) {
+  if (node.status !== 'submit_unknown') return
+  if (!window.confirm(t('canvas.media.unlockConfirm'))) return
+  node.status = 'idle'
+  node.taskId = ''
+  saveNow()
+  feedback(t('canvas.media.unlocked'))
 }
 function nodePayload(node: CreativeNode): Record<string, unknown> {
   if (!['image', 'video'].includes(node.kind)) throw Error(t('canvas.msg.cannotRun'))
@@ -716,7 +908,10 @@ const selectedQuote = computed(() => {
 
 async function runNode(node: CreativeNode) {
   if (state.user?.role !== 'admin') return problem(t('canvas.msg.adminOnly'))
-  if (!['image','video'].includes(node.kind) || runningNodes[node.id] || node.taskId ||
+  // A finished (completed/failed) task may be run again as a new paid job;
+  // a running or ambiguous one must never be resubmitted.
+  if (!['image','video'].includes(node.kind) || runningNodes[node.id] ||
+    (node.taskId && !['completed', 'failed'].includes(node.status)) ||
     node.status === 'submitting' || node.status === 'submit_unknown') return
   const key = activeKey.value
   if (!key?.key || key.status !== 'active') return problem(t('canvas.msg.needKeyDot'))
@@ -736,7 +931,7 @@ async function runNode(node: CreativeNode) {
         model: node.model.trim(), payload,
       })
     } catch (caught) {
-      return problem(t('canvas.msg.cancelledNoQuote') + getErrorMessage(caught))
+      return problem(t('canvas.msg.cancelledNoQuote') + explainMediaError(getErrorMessage(caught)))
     }
     if (destroyed || owner !== shelfOwnerId || keyID !== activeKey.value?.id ||
       !project.value.nodes.includes(node)) return problem(t('canvas.msg.switched'))
@@ -748,11 +943,16 @@ async function runNode(node: CreativeNode) {
 
     snapshot()
     node.status = 'submitting'
+    node.taskId = ''
     node.taskKeyId = key.id
     node.resultUrl = ''
+    node.resultExpiresAt = 0
+    node.failureReason = ''
     saveNow() // Persist uncertain state BEFORE the paid request.
+    let response: Response
+    let data: TaskResponse = {}
     try {
-      const response = await fetch(node.kind === 'image' ? '/v1/images/generations' : '/v1/videos', {
+      response = await fetch(node.kind === 'image' ? '/v1/images/generations' : '/v1/videos', {
         method: 'POST', cache: 'no-store', credentials: 'omit',
         headers: {
           Authorization: 'Bearer ' + key.key, 'Content-Type': 'application/json',
@@ -762,12 +962,26 @@ async function runNode(node: CreativeNode) {
         },
         body: JSON.stringify(payload),
       })
-      const data = await response.json() as TaskResponse
+    } catch {
+      node.status = 'submit_unknown'
+      saveNow()
+      return problem(t('canvas.msg.network'))
+    }
+    try { data = await response.json() as TaskResponse } catch { data = {} }
+    try {
       if (!response.ok) {
-        if ([400,401,402,403,404,413,415,422].includes(response.status) ||
-          (response.status === 409 && data.error?.type === 'price_changed')) {
-          node.status = 'failed'
-          return problem(data.error?.message || t('canvas.msg.rejected') + response.status)
+        const rejectedTask = safeTaskId(data.task_id)
+        // These answers are given before any upstream POST (or after a
+        // definite upstream refusal), so the node can be fixed and retried.
+        const definite = data.submitted === false || rejectedTask !== '' ||
+          [400, 401, 402, 403, 404, 413, 415, 422, 429].includes(response.status) ||
+          (response.status === 409 && ['price_changed', 'media_error'].includes(data.error?.type || ''))
+        if (definite) {
+          const reason = explainMediaError(data.error?.message || '', response.status)
+          node.taskId = rejectedTask
+          node.status = rejectedTask ? 'failed' : 'idle'
+          node.failureReason = reason.slice(0, 240)
+          return problem(reason)
         }
         node.status = 'submit_unknown'
         return problem(t('canvas.msg.uncertain', { status: response.status }))
@@ -778,12 +992,10 @@ async function runNode(node: CreativeNode) {
         return problem(t('canvas.msg.noTaskId'))
       }
       node.taskId = id
-      node.status = data.status || 'queued'
+      node.status = data.status === 'submit_unknown' ? 'submit_unknown' : (data.status || 'queued')
+      if (node.status === 'submit_unknown') return problem(t('canvas.msg.uncertain', { status: response.status }))
       feedback(t('canvas.msg.submitted'))
-      pollUntilDone(node, 18)
-    } catch {
-      node.status = 'submit_unknown'
-      problem(t('canvas.msg.network'))
+      startPolling(node)
     } finally {
       saveNow()
     }
@@ -797,6 +1009,12 @@ watch(shelf, () => {
   if (saveHandle) window.clearTimeout(saveHandle)
   saveHandle = window.setTimeout(() => saveNow(), 420)
 }, { deep: true })
+watch(selectedKeyId, (id) => {
+  try { if (id) localStorage.setItem(keyPrefKey(), id) } catch { /* storage may be full or blocked */ }
+  latestQuote.value = null
+  void loadPresets()
+})
+watch(() => shelf.value.activeId, () => resumePolling())
 watch(userId, (nextOwner) => {
   if (nextOwner === shelfOwnerId) return
   keyRequestEpoch += 1
@@ -816,8 +1034,12 @@ watch(userId, (nextOwner) => {
   redoStack.value = []
   for (const timer of pollingTimers) window.clearTimeout(timer)
   pollingTimers.clear()
+  presets.value = []
+  keyProblem.value = ''
+  pollingLoops.clear()
   void hydrateAssets()
   void loadKeys()
+  void loadPresets()
   void connectCloud()
 })
 onMounted(() => {
@@ -825,6 +1047,7 @@ onMounted(() => {
   saveNow() // Persist starter project even if the user does not edit it.
   void hydrateAssets()
   void loadKeys()
+  void loadPresets()
   void connectCloud()
 })
 onBeforeUnmount(() => {
@@ -947,7 +1170,9 @@ onBeforeUnmount(() => {
                   </template>
                   <div v-else class="cc-media-placeholder">
                     <span>{{ node.kind === 'video' ? '▷' : '▧' }}</span>
-                    <small>{{ node.status === 'idle' ? t('canvas.board.waiting') : statusName(node.status) }}</small>
+                    <small v-if="node.status === 'completed' && resultExpired(node)">{{ t('canvas.media.expired') }}</small>
+                    <small v-else-if="node.status === 'failed' && node.failureReason" class="cc-node-failure">{{ node.failureReason }}</small>
+                    <small v-else>{{ node.status === 'idle' ? t('canvas.board.waiting') : statusName(node.status) }}</small>
                   </div>
                 </template>
               </div>
@@ -993,6 +1218,13 @@ onBeforeUnmount(() => {
           <template v-if="selectedNode.kind === 'image' || selectedNode.kind === 'video'">
             <div class="cc-inspector-rule"></div>
             <div class="cc-inspector-group-title"><span>GENERATION</span><strong>{{ t('canvas.inspector.generation') }}</strong></div>
+            <label v-if="nodePresets.length" class="cc-field">{{ t('canvas.media.preset') }}
+              <select :value="selectedPresetId" @change="applyPreset(selectedNode!, ($event.target as HTMLSelectElement).value)">
+                <option value="">{{ selectedPresetId ? '' : t('canvas.media.presetCustom') }}</option>
+                <option v-for="item in nodePresets" :key="item.id" :value="item.id" :disabled="Boolean(activeKey) && !item.available">{{ presetLabel(item) }}</option>
+              </select>
+            </label>
+            <p v-else-if="!presetsLoading" class="cc-small-hint">{{ t('canvas.media.noPresets') }}</p>
             <label class="cc-field">{{ t('canvas.inspector.model') }}
               <input v-model="selectedNode.model" type="text" maxlength="200" :placeholder="selectedNode.kind === 'image' ? 'gpt-image-2.6' : 'omni-fast'" />
             </label>
@@ -1012,14 +1244,26 @@ onBeforeUnmount(() => {
             <label class="cc-field">{{ t('canvas.inspector.myKey') }}
               <select v-model="selectedKeyId">
                 <option value="">{{ t('canvas.inspector.chooseGroup') }}</option>
-                <option v-for="key in apiKeys" :key="key.id" :value="String(key.id)">{{ key.name || 'API Key #' + key.id }} · {{ key.group?.name || t('canvas.inspector.groupFallback') + key.group_id }}</option>
+                <option v-for="key in sortedKeys" :key="key.id" :value="String(key.id)">{{ key.name || 'API Key #' + key.id }} · {{ key.group?.name || t('canvas.inspector.groupFallback') + key.group_id }}{{ keyUsable(key) ? '' : ' · ' + t('canvas.media.keyNotMedia') }}</option>
               </select>
             </label>
+            <p v-if="activeKey && !keyUsable(activeKey)" class="cc-task-warning">{{ t('canvas.media.keyProblem.group_platform') }}</p>
+            <p v-else-if="keyProblemText" class="cc-task-warning">{{ keyProblemText }}</p>
             <button type="button" class="cc-key-refresh" :disabled="keyLoading" @click="loadKeys">{{ keyLoading ? t('canvas.inspector.loadingKeys') : t('canvas.inspector.refreshKeys') }}</button>
             <p v-if="!apiKeys.length" class="cc-small-hint">{{ t('canvas.inspector.noKeysBefore') }} <RouterLink to="/keys">{{ t('canvas.inspector.keysLink') }}</RouterLink> {{ t('canvas.inspector.noKeysAfter') }}</p>
             <div v-if="selectedNode.taskId" class="cc-task-info">{{ t('canvas.inspector.taskId') }} <strong>{{ selectedNode.taskId }}</strong><span>{{ t('canvas.inspector.taskStatus', { status: statusName(selectedNode.status) }) }}</span></div>
-            <div v-if="selectedNode.status === 'submit_unknown'" class="cc-task-warning">{{ t('canvas.inspector.submitUnknown') }}</div>
-            <template v-if="!selectedNode.taskId">
+            <div v-if="selectedNode.status === 'submit_unknown'" class="cc-task-warning">{{ t('canvas.inspector.submitUnknown') }}
+              <button type="button" class="cc-key-refresh" @click="unlockUnknown(selectedNode)">{{ t('canvas.media.unlock') }}</button>
+            </div>
+            <div v-if="selectedNode.status === 'failed' && selectedNode.failureReason" class="cc-task-warning">{{ t('canvas.media.failedReason', { reason: selectedNode.failureReason }) }}</div>
+            <div v-if="selectedNode.status === 'completed' && selectedNode.resultUrl" class="cc-task-info">
+              <template v-if="resultExpired(selectedNode)">{{ t('canvas.media.expiredHint') }}</template>
+              <template v-else>
+                <span v-if="selectedNode.resultExpiresAt">{{ t('canvas.media.expiresAt', { time: expiryText(selectedNode) }) }}</span>
+                <a :href="selectedNode.resultUrl" target="_blank" rel="noopener noreferrer" download>{{ t('canvas.media.download') }}</a>
+              </template>
+            </div>
+            <template v-if="!selectedNode.taskId || ['completed', 'failed'].includes(selectedNode.status)">
               <button type="button" class="cc-asset-button" :disabled="quoteLoading || !activeKey" @click="previewPrice(selectedNode)">
                 {{ quoteLoading ? t('canvas.inspector.quoting') : t('canvas.inspector.quote') }}
               </button>
@@ -1030,12 +1274,12 @@ onBeforeUnmount(() => {
                 <p>{{ t('canvas.inspector.quoteHint') }}</p>
               </div>
             </template>
-            <button v-if="!selectedNode.taskId" type="button" class="cc-run-button"
+            <button v-if="!selectedNode.taskId || ['completed', 'failed'].includes(selectedNode.status)" type="button" class="cc-run-button"
               :disabled="runningNodes[selectedNode.id] || !isRunReady || selectedNode.status === 'submitting' || selectedNode.status === 'submit_unknown'"
               @click="runNode(selectedNode)">
-              <span>✦</span> {{ state.user?.role !== 'admin' ? t('canvas.inspector.paidClosed') : runningNodes[selectedNode.id] ? t('canvas.inspector.submitting') : t('canvas.inspector.run') }}
+              <span>✦</span> {{ state.user?.role !== 'admin' ? t('canvas.inspector.paidClosed') : runningNodes[selectedNode.id] ? t('canvas.inspector.submitting') : selectedNode.taskId ? t('canvas.media.runAgain') : t('canvas.inspector.run') }}
             </button>
-            <button v-else type="button" class="cc-run-button cc-run-secondary" :disabled="pollingNodes[selectedNode.id]" @click="fetchTask(selectedNode)">
+            <button v-else type="button" class="cc-run-button cc-run-secondary" :disabled="pollingNodes[selectedNode.id]" @click="fetchTask(selectedNode).then(outcome => { if (outcome === 'running') startPolling(selectedNode!) })">
               {{ pollingNodes[selectedNode.id] ? t('canvas.inspector.polling') : t('canvas.inspector.poll') }}
             </button>
             <p class="cc-small-hint">{{ t('canvas.inspector.previewHint') }}</p>

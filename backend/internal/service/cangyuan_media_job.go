@@ -57,7 +57,10 @@ type CangyuanMediaJob struct {
 	PriceSnapshot  *CangyuanMediaPriceSnapshot `json:"price_snapshot,omitempty"`
 	// The original priced payload is pinned without persisting its prompt.
 	// Every paid submission must match this digest before any upstream POST.
-	PayloadSHA256   string `json:"payload_sha256,omitempty"`
+	PayloadSHA256 string `json:"payload_sha256,omitempty"`
+	// Sanitized provider reason, recorded once when the job becomes failed.
+	FailureCode     string `json:"failure_code,omitempty"`
+	FailureMessage  string `json:"failure_message,omitempty"`
 	IdempotencyHash string `json:"idempotency_hash,omitempty"`
 	Version         int64  `json:"version"`
 	CreatedAt       int64  `json:"created_at"`
@@ -193,7 +196,7 @@ func (s *CangyuanMediaJobService) MarkSubmissionUnknown(ctx context.Context, own
 
 // MarkSubmissionRejected records a definite 4xx response from the provider.
 // A failed task can safely release its frozen balance without another POST.
-func (s *CangyuanMediaJobService) MarkSubmissionRejected(ctx context.Context, owner CangyuanMediaJobOwner, id string) (*CangyuanMediaJob, error) {
+func (s *CangyuanMediaJobService) MarkSubmissionRejected(ctx context.Context, owner CangyuanMediaJobOwner, id string, reason ...CangyuanMediaFailure) (*CangyuanMediaJob, error) {
 	job, err := s.Get(ctx, owner, id)
 	if err != nil {
 		return nil, err
@@ -204,7 +207,11 @@ func (s *CangyuanMediaJobService) MarkSubmissionRejected(ctx context.Context, ow
 	if job.Status != CangyuanMediaJobSubmitting {
 		return nil, ErrCangyuanMediaJobState
 	}
-	return s.persistTransition(ctx, job, CangyuanMediaJobFailed, "", nil)
+	failure := CangyuanMediaFailure{}
+	if len(reason) > 0 {
+		failure = reason[0]
+	}
+	return s.persistTransition(ctx, job, CangyuanMediaJobFailed, "", nil, failure)
 }
 
 // AttachSubmitted links the ID returned from the one-and-only upstream POST.
@@ -220,7 +227,7 @@ func (s *CangyuanMediaJobService) AttachSubmitted(ctx context.Context, owner Can
 	if !cangyuanTaskIDPattern.MatchString(task.IDValue()) || !validCangyuanMediaJobTask(job.Kind, task) {
 		return nil, ErrCangyuanMediaJobState
 	}
-	return s.persistTransition(ctx, job, CangyuanMediaJobState(task.Status), task.IDValue(), task.ResultURLs(job.Kind))
+	return s.persistTransition(ctx, job, CangyuanMediaJobState(task.Status), task.IDValue(), task.ResultURLs(job.Kind), task.Failure())
 }
 
 // Observe persists a GET response. A completed/failed job is immutable and
@@ -243,7 +250,7 @@ func (s *CangyuanMediaJobService) Observe(ctx context.Context, owner CangyuanMed
 		if task.Status == "queued" {
 			return job, nil
 		}
-		return s.persistTransition(ctx, job, CangyuanMediaJobState(task.Status), job.UpstreamTaskID, task.ResultURLs(job.Kind))
+		return s.persistTransition(ctx, job, CangyuanMediaJobState(task.Status), job.UpstreamTaskID, task.ResultURLs(job.Kind), task.Failure())
 	case CangyuanMediaJobProcessing:
 		if task.Status == "queued" {
 			return nil, ErrCangyuanMediaJobState
@@ -251,17 +258,20 @@ func (s *CangyuanMediaJobService) Observe(ctx context.Context, owner CangyuanMed
 		if task.Status == "in_progress" {
 			return job, nil
 		}
-		return s.persistTransition(ctx, job, CangyuanMediaJobState(task.Status), job.UpstreamTaskID, task.ResultURLs(job.Kind))
+		return s.persistTransition(ctx, job, CangyuanMediaJobState(task.Status), job.UpstreamTaskID, task.ResultURLs(job.Kind), task.Failure())
 	default:
 		return nil, ErrCangyuanMediaJobState
 	}
 }
 
-func (s *CangyuanMediaJobService) persistTransition(ctx context.Context, original *CangyuanMediaJob, status CangyuanMediaJobState, taskID string, resultURLs []string) (*CangyuanMediaJob, error) {
+func (s *CangyuanMediaJobService) persistTransition(ctx context.Context, original *CangyuanMediaJob, status CangyuanMediaJobState, taskID string, resultURLs []string, failure ...CangyuanMediaFailure) (*CangyuanMediaJob, error) {
 	next := *original
 	next.Status = status
 	next.UpstreamTaskID = taskID
 	next.ResultURLs = append([]string(nil), resultURLs...)
+	if status == CangyuanMediaJobFailed && original.Status != CangyuanMediaJobFailed && len(failure) > 0 {
+		next.FailureCode, next.FailureMessage = failure[0].Code, failure[0].Message
+	}
 	next.Version++
 	next.UpdatedAt = time.Now().UTC().Unix()
 	if err := s.Store.CompareAndSwap(ctx, &next, original.Version); err != nil {
@@ -328,7 +338,7 @@ func (s *CangyuanMediaJobService) SubmitReserved(ctx context.Context, owner Cang
 	if submitErr != nil {
 		var rejected *CangyuanMediaRejectedError
 		if errors.As(submitErr, &rejected) {
-			failed, storeErr := s.MarkSubmissionRejected(storeCtx, owner, id)
+			failed, storeErr := s.MarkSubmissionRejected(storeCtx, owner, id, rejected.Failure)
 			if storeErr != nil {
 				return nil, nil, errors.Join(submitErr, fmt.Errorf("record rejected cangyuan media submission: %w", storeErr))
 			}
