@@ -189,7 +189,10 @@ func TestCreativeCanvasListExposesOnlyCurrentUsersProjects(t *testing.T) {
 func TestCreativeCanvasDocumentAcceptsBoundedResultMetadata(t *testing.T) {
 	var doc map[string]any
 	require.NoError(t, json.Unmarshal(testCreativeDoc("cr_test"), &doc))
-	image := doc["nodes"].([]any)[1].(map[string]any)
+	nodes, ok := doc["nodes"].([]any)
+	require.True(t, ok)
+	image, ok := nodes[1].(map[string]any)
+	require.True(t, ok)
 	image["failureReason"] = "上游额度不足"
 	image["resultExpiresAt"] = 1797657802
 	payload, _ := json.Marshal(doc)
