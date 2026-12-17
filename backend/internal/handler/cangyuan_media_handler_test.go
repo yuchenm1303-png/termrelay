@@ -156,3 +156,37 @@ func TestCangyuanMediaReadStorageFailuresRemainPrivate(t *testing.T) {
 	require.NotContains(t, w.Body.String(), "deadline")
 	require.Equal(t, "no-store", w.Header().Get("Cache-Control"))
 }
+
+func TestCangyuanMediaReadFailedTaskExplainsReasonAndRefund(t *testing.T) {
+	job := &service.CangyuanMediaJob{
+		ID: testCangyuanJobID, UserID: 8, APIKeyID: 13, AccountID: 29,
+		Model: "video-fixture", Kind: service.CangyuanVideoGeneration,
+		Status: service.CangyuanMediaJobFailed, BillingState: "released",
+		FailureCode: "video_disabled", FailureMessage: "Account has no video quota",
+	}
+	handler := NewCangyuanMediaHandler(&service.CangyuanMediaJobService{Store: &cangyuanMediaReadStore{job: job}}, nil, nil, nil)
+	r := newCangyuanMediaHandlerTestRouter(handler, service.CangyuanMediaJobOwner{UserID: 8, APIKeyID: 13})
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/v1/videos/"+testCangyuanJobID, nil))
+	require.Equal(t, http.StatusOK, w.Code)
+	var body struct {
+		Status   string `json:"status"`
+		Refunded bool   `json:"refunded"`
+		Error    struct {
+			Type, Code, Message string
+		} `json:"error"`
+	}
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &body))
+	require.Equal(t, "failed", body.Status)
+	require.True(t, body.Refunded)
+	require.Equal(t, "generation_failed", body.Error.Type)
+	require.Equal(t, "video_disabled", body.Error.Code)
+	require.Equal(t, "Account has no video quota", body.Error.Message)
+
+	// Older jobs without a stored reason still get an explanation.
+	job.FailureCode, job.FailureMessage, job.BillingState = "", "", "held"
+	w = httptest.NewRecorder()
+	r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/v1/videos/"+testCangyuanJobID, nil))
+	require.Contains(t, w.Body.String(), "failed to generate")
+	require.Contains(t, w.Body.String(), `"refunded":false`)
+}

@@ -37,6 +37,23 @@ export interface CreativeQuoteRequest {
   model: string
   payload: Record<string, unknown>
 }
+export interface CreativeMediaPreset {
+  id: string
+  kind: 'image' | 'video'
+  model: string
+  options: Record<string, unknown>
+  needs_reference: boolean
+  tier: string
+  units: number
+  unit_sale_price_usd: string
+  total_sale_usd: string
+  available: boolean
+  unavailable_reason?: string
+}
+export interface CreativeMediaPresetList {
+  presets: CreativeMediaPreset[]
+  key_problem: string
+}
 const projectsPath = '/creative/projects'
 
 export async function listCloudProjects(): Promise<CloudProjectMetadata[]> {
@@ -63,4 +80,14 @@ export async function getCreativeMediaQuote(input: CreativeQuoteRequest): Promis
     throw Error(i18n.global.t('canvasCore.cloud.quoteUnverified'))
   }
   return result.data
+}
+export async function getCreativeMediaPresets(apiKeyId?: number): Promise<CreativeMediaPresetList> {
+  const result = await api.get<CreativeMediaPresetList>('/creative/media/presets',
+    { params: apiKeyId ? { api_key_id: apiKeyId } : {} })
+  const presets = Array.isArray(result.data?.presets) ? result.data.presets : []
+  return {
+    presets: presets.filter(item => (item.kind === 'image' || item.kind === 'video') &&
+      typeof item.model === 'string' && item.model.length > 0 && item.options && typeof item.options === 'object'),
+    key_problem: typeof result.data?.key_problem === 'string' ? result.data.key_problem : '',
+  }
 }

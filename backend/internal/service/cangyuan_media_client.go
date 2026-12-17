@@ -41,6 +41,7 @@ var cangyuanTaskIDPattern = regexp.MustCompile(`^[a-zA-Z0-9_-]{1,256}$`)
 // rejection: the upstream might already be generating and must be reconciled.
 type CangyuanMediaRejectedError struct {
 	StatusCode int
+	Failure    CangyuanMediaFailure
 }
 
 func (e *CangyuanMediaRejectedError) Error() string {
@@ -71,6 +72,9 @@ type CangyuanMediaTask struct {
 		URL string `json:"url"`
 	} `json:"data,omitempty"`
 	Usage json.RawMessage `json:"usage,omitempty"`
+	// raw keeps the bounded response body so a failed task's reason can be
+	// extracted without trusting any particular provider error shape.
+	raw []byte
 }
 
 func (k CangyuanMediaKind) path() (string, error) {
@@ -325,7 +329,8 @@ func (c *CangyuanMediaClient) do(ctx context.Context, method, path string, paylo
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		if method == http.MethodPost && isCangyuanMediaDefiniteRejection(resp.StatusCode) {
-			return nil, &CangyuanMediaRejectedError{StatusCode: resp.StatusCode}
+			body, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+			return nil, &CangyuanMediaRejectedError{StatusCode: resp.StatusCode, Failure: parseCangyuanMediaFailure(body)}
 		}
 		return nil, fmt.Errorf("cangyuan media upstream returned HTTP %d", resp.StatusCode)
 	}
@@ -337,5 +342,6 @@ func (c *CangyuanMediaClient) do(ctx context.Context, method, path string, paylo
 	if err := json.Unmarshal(body, &task); err != nil {
 		return nil, errors.New("cangyuan media upstream returned malformed JSON")
 	}
+	task.raw = body
 	return &task, nil
 }

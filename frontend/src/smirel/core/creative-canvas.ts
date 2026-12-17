@@ -19,6 +19,10 @@ export interface CreativeNode {
   taskId: string
   taskKeyId: number | null
   status: CanvasTaskStatus
+  /** Sanitized server reason for the last failed generation, if any. */
+  failureReason: string
+  /** Unix seconds after which the provider deletes resultUrl (0 = unknown). */
+  resultExpiresAt: number
 }
 
 export interface CreativeLink { id: string; from: string; to: string }
@@ -67,6 +71,7 @@ export function makeNode(kind: CanvasNodeKind, x: number, y: number): CreativeNo
     title: i18n.global.t(`canvas.kinds.${kind}`), prompt: '', model: kind === 'image' ? 'gpt-image-2.6' : kind === 'video' ? 'omni-fast' : '',
     options: kind === 'image' ? '{"n":1}' : '{}',
     resultUrl: '', assetId: '', taskId: '', taskKeyId: null, status: 'idle',
+    failureReason: '', resultExpiresAt: 0,
   }
 }
 
@@ -112,6 +117,9 @@ export function normalizeProject(raw: unknown): CreativeProject | null {
       status: item.status === 'submitting' && !item.taskId
         ? 'submit_unknown'
         : statuses.includes(item.status) ? item.status : 'idle',
+      failureReason: clipped(item.failureReason, 240),
+      resultExpiresAt: Number.isSafeInteger(item.resultExpiresAt) && Number(item.resultExpiresAt) > 0
+        ? Math.min(Number(item.resultExpiresAt), 2 ** 40) : 0,
     })
   }
   const links: CreativeLink[] = []
@@ -189,6 +197,6 @@ export function importCreativeProject(input: string): CreativeProject {
   return { ...doc, id: creativeId(), title: doc.title + i18n.global.t('canvasCore.data.importSuffix'), createdAt: now, updatedAt: now,
     // Imported projects cannot take over another user's private media job or
     // local IndexedDB asset ID. Keep prompt/model history and HTTPS results.
-    nodes: doc.nodes.map(node => ({ ...node, status: 'idle', taskId: '', taskKeyId: null, assetId: '' })),
+    nodes: doc.nodes.map(node => ({ ...node, status: 'idle', taskId: '', taskKeyId: null, assetId: '', failureReason: '' })),
   }
 }

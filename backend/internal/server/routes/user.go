@@ -82,6 +82,7 @@ func RegisterUserRoutes(
 			creative.PUT("/projects/:id", h.CreativeCanvas.Put)
 			creative.DELETE("/projects/:id", h.CreativeCanvas.Delete)
 			creative.POST("/media/quote", h.CreativeCanvas.QuoteMedia)
+			creative.GET("/media/presets", h.CreativeCanvas.ListMediaPresets)
 		}
 
 		// API Key管理

@@ -166,7 +166,9 @@ func (h *CangyuanMediaHandler) TrySubmit(c *gin.Context, kind service.CangyuanMe
 		if errors.Is(err, service.ErrCangyuanMediaPriceChanged) {
 			errorType = "price_changed"
 		}
-		c.JSON(status, gin.H{"error": gin.H{"type": errorType, "message": message}})
+		// The upstream POST never happened on this path, so a client may
+		// safely correct the request and submit again.
+		c.JSON(status, gin.H{"error": gin.H{"type": errorType, "message": message}, "submitted": false})
 		return true
 	}
 	if job == nil {
@@ -176,8 +178,13 @@ func (h *CangyuanMediaHandler) TrySubmit(c *gin.Context, kind service.CangyuanMe
 		return true
 	}
 	if err != nil && job.Status == service.CangyuanMediaJobFailed {
+		failure := cangyuanMediaFailureBody(job)
+		failure["type"] = "media_error"
+		if job.FailureMessage == "" {
+			failure["message"] = "Upstream rejected the media request"
+		}
 		c.JSON(http.StatusUnprocessableEntity, gin.H{
-			"error":   gin.H{"type": "media_error", "message": "Upstream rejected the media request"},
+			"error":   failure,
 			"task_id": job.ID,
 			"status":  "failed",
 		})

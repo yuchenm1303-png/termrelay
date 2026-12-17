@@ -117,8 +117,27 @@ func (h *CangyuanMediaHandler) get(c *gin.Context, expectedKind service.Cangyuan
 			}
 			response["data"] = data
 		}
+	case service.CangyuanMediaJobFailed:
+		response["error"] = cangyuanMediaFailureBody(job)
+		response["refunded"] = job.BillingState == "released"
 	case service.CangyuanMediaJobSubmitUnknown:
 		response["message"] = "Upstream submission status is unknown; task requires reconciliation"
 	}
 	c.JSON(http.StatusOK, response)
+}
+
+// cangyuanMediaFailureBody is the owner-visible failure reason. The message
+// was sanitized when recorded; a generic text covers older jobs without one.
+func cangyuanMediaFailureBody(job *service.CangyuanMediaJob) gin.H {
+	body := gin.H{"type": "generation_failed", "message": "The upstream provider failed to generate this media"}
+	if job == nil {
+		return body
+	}
+	if job.FailureMessage != "" {
+		body["message"] = job.FailureMessage
+	}
+	if job.FailureCode != "" {
+		body["code"] = job.FailureCode
+	}
+	return body
 }

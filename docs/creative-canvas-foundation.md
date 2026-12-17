@@ -12,6 +12,18 @@ This is the first incremental implementation of the image/video creative workben
 - Generated outputs appear on nodes only after a successful, settled backend task. Existing price/entitlement/escrow checks continue to reject unapproved models/options.
 - During Preview 01, only administrators see an enabled paid-run button; all other users can edit the canvas but cannot submit paid media from this route. Every paid POST requires a direct click and browser confirmation. A job ID is stored immediately; on timeout/unknown state, the node blocks repeat submissions. Only GET status calls are automatically repeated.
 
+## Generation hardening (2026-12)
+
+Verified against production: image generation (`gpt-image-2.6`, `{"n":1}`) completes in about 20 s through the `cangyuan-media-sandbox` group; `omni-fast` video jobs are accepted but fail upstream, now with a recorded reason.
+
+- **Approved presets**: `GET /api/v1/creative/media/presets?api_key_id=` lists every enabled, admin-approved price as a model + options preset with its sale price, and whether the chosen key can use it (`key_problem` / `unavailable_reason`). The inspector fills model and options from a preset; hand-typed JSON stays available as "custom".
+- **Failure reasons**: the media client keeps the provider's failure text (`error.message`, `fail_reason`, `failure_reason`), sanitized (no URLs, keys or IPs, ≤200 chars), on the job as `failure_code` / `failure_message`. `GET /v1/{images/generations,videos}/:id` returns `error` and `refunded` for failed jobs; rejected submissions return the reason too.
+- **Safe retries**: responses given before any upstream POST carry `"submitted": false`. The canvas treats those, 429 and other definite 4xx answers as "not submitted" and keeps the node runnable; only ambiguous 5xx/network failures lock it as `submit_unknown`, which the owner can unlock after checking usage.
+- **Polling**: images every 5 s for 4 min, videos every 10 s for 25 min, doubling up to 60 s on 429/5xx; one loop per node; in-flight tasks resume after reload (the chosen key ID, never the secret, is remembered per user).
+- **Results**: `resultExpiresAt` is stored from `expires_at` (provider links last about 48 h); the inspector shows the deadline and a download link, and expired links are hidden instead of rendering broken images. Finished or failed nodes can be generated again (a new paid job with a new confirmation).
+- **Keys**: keys outside OpenAI-platform groups are labelled "cannot generate" and sorted last; the canvas auto-selects the only usable key.
+- New nodes are placed where they do not cover existing nodes; a cloud save that raced a second edit now re-saves the same project.
+
 ## Explicit MVP limits
 
 - Canvas drafts and uploaded media are **browser-local only**. There is no cloud sync, cross-device persistence, binary export, team collaboration, or server file workspace. Local browser data can be cleared; users should export their project JSON for structural backups. JSON does not contain uploaded binary assets.
