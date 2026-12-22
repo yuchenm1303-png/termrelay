@@ -293,7 +293,6 @@ onBeforeUnmount(() => { if (pollTimer) clearTimeout(pollTimer) })
   <section class="workspace-page ct-page backup-page">
     <header class="ct-heading">
       <div>
-        <div class="ct-eyebrow"><i></i><span>BACKUPS</span></div>
         <h1>{{ t('backupAdmin.title') }}</h1>
         <p>{{ t('backupAdmin.lead') }}</p>
       </div>
@@ -444,7 +443,6 @@ onBeforeUnmount(() => { if (pollTimer) clearTimeout(pollTimer) })
         <section v-if="restoring" class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="backup-restore-title">
           <header>
             <div>
-              <span class="ct-eyebrow"><i></i><span>RESTORE</span></span>
               <h2 id="backup-restore-title">{{ t('backupAdmin.restore.title') }}</h2>
             </div>
             <button type="button" class="ct-button" @click="restoring = null">{{ t('common.close') }}</button>

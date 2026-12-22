@@ -39,22 +39,6 @@ html.smirel-app[data-theme='light'] .workspace-root .ops-host-page .admin-ops-wo
   padding: 9px 2px 24px;
   align-items: start;
 }
-.workspace-root .ops-host-page .ops-page-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--ws-muted, #8999ae);
-  font-size: 11px;
-  line-height: 1.4;
-  font-weight: 720;
-  letter-spacing: .12em;
-}
-.workspace-root .ops-host-page .ops-page-eyebrow::before {
-  content: '';
-  width: 19px;
-  height: 1px;
-  background: #85aadf;
-}
 .workspace-root .ops-host-page .ops-page-heading h1 {
   margin-top: 11px;
   font-size: clamp(29px, 2.25vw, 35px);

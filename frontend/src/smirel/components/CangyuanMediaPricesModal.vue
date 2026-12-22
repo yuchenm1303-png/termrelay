@@ -228,7 +228,6 @@ function close() {
       <section class="cy-pricing-panel" role="dialog" aria-modal="true" :aria-label="t('mediaPrices.dialogLabel')">
         <header class="cy-pricing-head">
           <div>
-            <span class="cy-pricing-kicker">CANGYUAN · MEDIA PRICING</span>
             <h2>{{ t('mediaPrices.title') }}</h2>
             <p>{{ t('mediaPrices.lead') }}</p>
           </div>
@@ -339,7 +338,6 @@ function close() {
 .cy-pricing-overlay { position:fixed; inset:0; z-index:1100; display:grid; place-items:center; padding:16px; background:rgba(4,8,13,.72); backdrop-filter:blur(16px); }
 .cy-pricing-panel { width:min(920px,100%); max-height:min(94vh,980px); overflow:auto; border:1px solid var(--border-color,rgba(155,166,172,.24)); border-radius:20px; background:var(--bg-card,#151b22); color:var(--text-primary,#f0f3f5); padding:24px; box-shadow:0 34px 100px rgba(0,0,0,.32); }
 .cy-pricing-head { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; }
-.cy-pricing-kicker { font-size:10px; font-weight:700; letter-spacing:.13em; color:var(--text-secondary,#9da8b0); }
 .cy-pricing-head h2 { font-size:22px; margin:5px 0 8px; letter-spacing:-.025em; }
 .cy-pricing-head p { font-size:12px; max-width:650px; color:var(--text-secondary,#9da8b0); line-height:1.6; margin:0; }
 .cy-pricing-close { border:0; background:transparent; font-size:27px; color:inherit; padding:0 8px; cursor:pointer; }

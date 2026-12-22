@@ -159,7 +159,6 @@ async function startOneVideo() {
   <section class="cy-video-qa">
     <div class="cy-video-head">
       <div>
-        <span class="cy-video-kicker">CANGYUAN · CONTROLLED VIDEO QA</span>
         <h3>{{ t('smokeTest.video.title') }}</h3>
         <i18n-t keypath="smokeTest.video.lead" tag="p" scope="global"><template #model><code>omni-fast</code></template></i18n-t>
       </div>
@@ -186,7 +185,6 @@ async function startOneVideo() {
 <style scoped>
 .cy-video-qa { margin:20px 0; padding:21px; background:var(--bg-card,rgba(140,150,160,.05)); color:var(--text-primary,inherit); border:1px solid var(--border-color,rgba(140,150,160,.22)); border-radius:17px; }
 .cy-video-head { display:flex; justify-content:space-between; align-items:flex-start; gap:15px; }
-.cy-video-kicker { font-size:10px; letter-spacing:.15em; font-weight:700; color:var(--text-secondary,#8d999f); }
 .cy-video-qa h3 { font-size:16px; margin:6px 0; font-weight:700; }
 .cy-video-qa p { font-size:12px; line-height:1.7; margin:0; color:var(--text-secondary,#929da5); }
 .cy-video-qa code { font-family:ui-monospace,monospace; font-size:11px; }

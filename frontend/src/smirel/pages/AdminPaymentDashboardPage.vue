@@ -146,7 +146,6 @@ function userName(u: TopUserStat): string {
   <section class="workspace-page payment-overview">
     <header class="payment-heading">
       <div>
-        <div class="payment-eyebrow"><i></i><span>PAYMENT OPERATIONS</span></div>
         <h1>{{ t('payment.admin.title') }}</h1>
         <p>{{ t('payment.admin.description') }}</p>
       </div>
@@ -164,24 +163,24 @@ function userName(u: TopUserStat): string {
 
     <div class="payment-summary-grid">
       <article class="payment-summary-card tone-success">
-        <header><span>{{ t('payment.admin.todayAmount') }}</span><span class="summary-icon">¥</span></header>
+        <header><span>{{ t('payment.admin.todayAmount') }}</span></header>
         <strong>{{ formatAmount(stats?.today_amount) }}</strong>
-        <footer><span>{{ t('payment.admin.totalAmountHint', { value: formatAmount(stats?.total_amount) }) }}</span><i></i></footer>
+        <footer><span>{{ t('payment.admin.totalAmountHint', { value: formatAmount(stats?.total_amount) }) }}</span></footer>
       </article>
       <article class="payment-summary-card tone-neutral">
-        <header><span>{{ t('payment.admin.successOrders') }}</span><span class="summary-icon">#</span></header>
+        <header><span>{{ t('payment.admin.successOrders') }}</span></header>
         <strong>{{ formatCount(stats?.today_count) }}</strong>
-        <footer><span>{{ t('payment.admin.successOrdersHint', { value: formatCount(stats?.total_count) }) }}</span><i></i></footer>
+        <footer><span>{{ t('payment.admin.successOrdersHint', { value: formatCount(stats?.total_count) }) }}</span></footer>
       </article>
       <article class="payment-summary-card tone-success">
-        <header><span>{{ t('payment.admin.successRate') }}</span><span class="summary-icon">%</span></header>
+        <header><span>{{ t('payment.admin.successRate') }}</span></header>
         <strong>{{ successRate.toFixed(1) }}%</strong>
-        <footer><span>{{ t('payment.admin.successRateHint', { completed: completedTotal, failed: unfinishedTotal }) }}</span><i></i></footer>
+        <footer><span>{{ t('payment.admin.successRateHint', { completed: completedTotal, failed: unfinishedTotal }) }}</span></footer>
       </article>
       <article class="payment-summary-card tone-warning">
-        <header><span>{{ t('payment.admin.pendingCount') }}</span><span class="summary-icon">⏳</span></header>
+        <header><span>{{ t('payment.admin.pendingCount') }}</span></header>
         <strong>{{ formatCount(stats?.pending_orders) }}</strong>
-        <footer><span>{{ t('payment.admin.pendingHint') }}</span><i></i></footer>
+        <footer><span>{{ t('payment.admin.pendingHint') }}</span></footer>
       </article>
     </div>
 
@@ -189,7 +188,6 @@ function userName(u: TopUserStat): string {
       <section class="payment-panel trend-panel">
         <header class="panel-heading">
           <div>
-            <span class="panel-kicker">REVENUE</span>
             <h2>{{ t('payment.admin.trendTitle') }}</h2>
           </div>
           <div class="trend-total">
@@ -212,7 +210,6 @@ function userName(u: TopUserStat): string {
       <section class="payment-panel channel-panel">
         <header class="panel-heading">
           <div>
-            <span class="panel-kicker">CHANNELS</span>
             <h2>{{ t('payment.admin.channelTitle') }}</h2>
           </div>
         </header>
@@ -234,7 +231,6 @@ function userName(u: TopUserStat): string {
       <section class="payment-panel recent-panel">
         <header class="panel-heading">
           <div>
-            <span class="panel-kicker">RECENT</span>
             <h2>{{ t('payment.admin.recentTitle') }}</h2>
           </div>
           <RouterLink class="outline-link small" to="/admin/orders">{{ t('payment.adminOrders.title') }} <b>→</b></RouterLink>
@@ -267,7 +263,6 @@ function userName(u: TopUserStat): string {
       <section class="payment-panel top-users-panel">
         <header class="panel-heading">
           <div>
-            <span class="panel-kicker">USERS</span>
             <h2>{{ t('payment.admin.topUsersTitle') }}</h2>
           </div>
         </header>
@@ -290,8 +285,6 @@ function userName(u: TopUserStat): string {
 .payment-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; gap: 24px; }
 .payment-heading h1 { margin: 0; color: #f7f8fa; font-size: clamp(1.9rem, 2.4vw, 2.35rem); line-height: 1.08; font-weight: 680; letter-spacing: -.043em; }
 .payment-heading p { max-width: 640px; margin: 10px 0 0; color: #858d97; font-size: .88rem; line-height: 1.6; }
-.payment-eyebrow { display: inline-flex; align-items: center; gap: 8px; color: #6ec0f5; font: 700 .67rem/1 var(--font-mono); letter-spacing: .13em; }
-.payment-eyebrow i { width: 5px; height: 5px; border-radius: 50%; background: #6ec0f5; }
 .payment-heading-actions { display: inline-flex; align-items: center; gap: 12px; }
 .refresh-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; background: #16191f; border: 1px solid #2a2f37; color: #d6dbe1; font: 500 .8rem/1 ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: border-color .2s; }
 .refresh-btn:hover:not(:disabled) { border-color: #3d4754; }
@@ -306,8 +299,6 @@ function userName(u: TopUserStat): string {
 .payment-summary-card header { display: flex; align-items: center; justify-content: space-between; color: #858d97; font-size: .78rem; }
 .payment-summary-card strong { display: block; margin: 8px 0 4px; color: #f7f8fa; font: 680 1.55rem/1.1 ui-sans-serif, system-ui, sans-serif; letter-spacing: -.03em; }
 .payment-summary-card footer { color: #6c727b; font-size: .72rem; }
-.payment-summary-card footer i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #3d4754; margin-left: 4px; vertical-align: middle; }
-.summary-icon { font-size: 1rem; color: #6c727b; }
 .tone-success { border-color: rgba(72, 187, 153, .3); }
 .tone-warning { border-color: rgba(237, 187, 56, .3); }
 .tone-neutral { border-color: #1d2128; }
@@ -316,7 +307,6 @@ function userName(u: TopUserStat): string {
 .payment-panel { padding: 22px 24px; border-radius: 14px; background: #11141a; border: 1px solid #1d2128; }
 .panel-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 12px; }
 .panel-heading h2 { margin: 4px 0 0; color: #f7f8fa; font-size: 1.1rem; font-weight: 600; letter-spacing: -.01em; }
-.panel-kicker { color: #6ec0f5; font: 700 .65rem/1 var(--font-mono); letter-spacing: .12em; }
 .trend-total { text-align: right; }
 .trend-total span { display: block; color: #6c727b; font-size: .7rem; }
 .trend-total strong { color: #f7f8fa; font: 600 1rem/1 ui-sans-serif, system-ui, sans-serif; }

@@ -75,7 +75,6 @@ onMounted(loadStatus)
 <template>
   <main class="compliance-page">
     <section class="compliance-card">
-      <div class="eyebrow">ADMINISTRATOR COMPLIANCE</div>
       <h1>{{ t('compliance.title') }}</h1>
 
       <p v-if="loading" class="muted">{{ t('compliance.loading') }}</p>

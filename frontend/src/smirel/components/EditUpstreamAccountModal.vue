@@ -89,7 +89,7 @@ watch(() => props.show, (visible) => { if (visible) void load() })
 
 <template>
   <Teleport to="body"><UiDialog :open="show && !!account" class="backdrop" @close="close"><section v-if="account" class="dialog" role="dialog" aria-modal="true" aria-labelledby="edit-account-title">
-    <header><div><span>UPSTREAM ACCOUNT</span><h2 id="edit-account-title">{{ t('editAccount.title') }}</h2><p>{{ t('editAccount.hint') }}</p></div><button type="button" :aria-label="t('common.close')" @click="close">×</button></header>
+    <header><div><h2 id="edit-account-title">{{ t('editAccount.title') }}</h2><p>{{ t('editAccount.hint') }}</p></div><button type="button" :aria-label="t('common.close')" @click="close">×</button></header>
     <main>
       <label>{{ t('editAccount.name') }}<input v-model="name" maxlength="80" /></label>
       <div class="protocol-card">
@@ -105,7 +105,7 @@ watch(() => props.show, (visible) => { if (visible) void load() })
       <section class="group-section"><div class="section-title"><strong>{{ t('editAccount.groups') }}</strong><small>{{ t('editAccount.groupsHint') }}</small></div><div v-if="groups.length" class="groups"><button v-for="group in groups" :key="group.id" type="button" :class="{ selected: groupIds.includes(group.id) }" @click="toggleGroup(group.id)">{{ groupIds.includes(group.id) ? '✓ ' : '' }}{{ group.name || `Group #${group.id}` }}</button></div><p v-else>{{ t('editAccount.noGroups') }}</p></section>
       <p v-if="error" class="error">{{ error }}</p>
     </main>
-    <footer><button type="button" @click="close">{{ t('common.cancel') }}</button><button type="button" :disabled="!canSave" @click="submit">{{ saving ? t('editAccount.saving') : t('editAccount.save') }}</button></footer>
+    <footer><button type="button" @click="close">{{ t('common.cancel') }}</button><button type="button" class="primary" :disabled="!canSave" @click="submit">{{ saving ? t('editAccount.saving') : t('editAccount.save') }}</button></footer>
   </section></UiDialog></Teleport>
 </template>
 

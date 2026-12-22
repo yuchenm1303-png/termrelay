@@ -6,6 +6,7 @@ import { useSession } from '../core/session'
 import { paymentApi, type CheckoutInfoResponse, type CheckoutPlan, type LedgerBalanceBreakdown, type MethodLimits, type PaymentType, type RefundLedgerEntry, type CreateOrderResponse } from '../api/payment'
 import { usePaymentCheckout } from '../composables/usePaymentCheckout'
 import { getErrorMessage } from '../core/api'
+import { creditedBalance, formatBalance, formatCurrency, paymentFee, subscriptionBaseAmount } from '../core/money'
 import PaymentMethodsPicker from './payment/PaymentMethodsPicker.vue'
 import PaymentOrderSummary from './payment/PaymentOrderSummary.vue'
 
@@ -250,17 +251,6 @@ const subscriptionPickerAmount = computed(() => {
   return sortedPlans.value.length ? sortedPlans.value[0].price : 0
 })
 
-const balanceCurrency = computed(() => info.value?.subscription_usd_to_cny_rate ? 'CNY' : 'CNY')
-
-const fmtBalance = computed(() => {
-  const cur = balanceCurrency.value
-  try {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur, maximumFractionDigits: 2 }).format(props.balance || 0)
-  } catch {
-    return `${cur} ${(props.balance || 0).toFixed(2)}`
-  }
-})
-
 function onPlanCardClick(planId: number) {
   selectedPlanId.value = planId
   if (!selectedMethod.value) {
@@ -299,14 +289,13 @@ async function loadLedger() {
   }
 }
 
-function fmtMoney(v: number | null | undefined, currency = 'CNY'): string {
-  const n = typeof v === 'number' && Number.isFinite(v) ? v : 0
-  try {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency, maximumFractionDigits: 2 }).format(n)
-  } catch {
-    return `${currency} ${n.toFixed(2)}`
-  }
-}
+const feeRate = computed(() => Number(info.value?.recharge_fee_rate || 0))
+const rechargeCredit = computed(() => creditedBalance(effectiveAmount.value, info.value?.balance_recharge_multiplier))
+const rechargeTotal = computed(() => effectiveAmount.value + paymentFee(effectiveAmount.value, feeRate.value, selectedMethodCurrency.value))
+
+const selectedPlan = computed(() => sortedPlans.value.find((p) => p.id === selectedPlanId.value) || null)
+const selectedPlanBase = computed(() =>
+  subscriptionBaseAmount(selectedPlan.value?.price || 0, info.value?.subscription_usd_to_cny_rate, selectedMethodCurrency.value))
 
 function fmtDate(s: string | undefined): string {
   if (!s) return '—'
@@ -321,7 +310,7 @@ function entryLabel(e: RefundLedgerEntry): string {
 }
 
 function ledgerEntryAmount(e: RefundLedgerEntry): string {
-  return fmtMoney(e.direction === 'debit' ? -e.amount : e.amount)
+  return formatBalance(e.direction === 'debit' ? -e.amount : e.amount)
 }
 
 const frozenTotal = computed(() => {
@@ -333,7 +322,7 @@ const frozenTotal = computed(() => {
 const ledgerGapHint = computed(() => {
   const gap = ledgerBreakdown.value?.ledger_gap || 0
   if (gap <= 0.005) return ''
-  return t('payment.ledger.gapHint', { value: fmtMoney(gap) })
+  return t('payment.ledger.gapHint', { value: formatBalance(gap) })
 })
 </script>
 
@@ -354,23 +343,23 @@ const ledgerGapHint = computed(() => {
     <template v-else-if="tab === 'recharge'">
       <section class="wallet-card">
         <div class="wallet-balance">
-          <span class="wallet-kicker"><i></i>{{ t('payment.balance') }}</span>
-          <strong>{{ fmtBalance }}</strong>
+          <span class="wallet-kicker">{{ t('payment.balance') }}</span>
+          <strong>{{ formatBalance(balance) }}</strong>
           <p>{{ t('payment.balanceHint') }}</p>
         </div>
 
         <dl v-if="ledgerBreakdown" class="wallet-stats">
           <div>
             <dt>{{ t('payment.ledger.principal') }}</dt>
-            <dd class="mono">{{ fmtMoney(ledgerBreakdown.active_principal_left) }}</dd>
+            <dd class="mono">{{ formatBalance(ledgerBreakdown.active_principal_left) }}</dd>
           </div>
           <div>
             <dt>{{ t('payment.ledger.bonus') }}</dt>
-            <dd class="mono">{{ fmtMoney(ledgerBreakdown.active_bonus_left) }}</dd>
+            <dd class="mono">{{ formatBalance(ledgerBreakdown.active_bonus_left) }}</dd>
           </div>
           <div v-if="frozenTotal > 0">
             <dt>{{ t('payment.ledger.frozen') }}</dt>
-            <dd class="mono">{{ fmtMoney(frozenTotal) }}</dd>
+            <dd class="mono">{{ formatBalance(frozenTotal) }}</dd>
           </div>
         </dl>
 
@@ -407,7 +396,7 @@ const ledgerGapHint = computed(() => {
                   <small>{{ t('payment.chooseAmountHint') }}</small>
                 </div>
               </div>
-              <span class="amount-preview">{{ fmtMoney(effectiveAmount) }}</span>
+              <span class="amount-preview">{{ formatCurrency(effectiveAmount, selectedMethodCurrency) }}</span>
             </header>
 
             <div class="amount-grid">
@@ -445,6 +434,7 @@ const ledgerGapHint = computed(() => {
               </div>
             </header>
             <PaymentMethodsPicker
+              :fee-rate="feeRate"
               v-model="selectedMethod"
               :methods="info?.methods || {}"
               :limits="effectiveLimits"
@@ -460,15 +450,14 @@ const ledgerGapHint = computed(() => {
               <span class="section-index">03</span>
               <div>
                 <strong>{{ t('payment.summary') }}</strong>
-                <small>{{ t('payment.secure') }}</small>
               </div>
             </div>
           </header>
 
           <PaymentOrderSummary
             :amount="effectiveAmount"
-            :fee-rate="selectedMethodLimits?.fee_rate || 0"
-            :pay-amount="(selectedMethodLimits && selectedMethodLimits.fee_rate > 0) ? effectiveAmount * (1 - selectedMethodLimits.fee_rate / 100) : effectiveAmount"
+            :fee-rate="feeRate"
+            :credit="rechargeCredit"
             :currency="selectedMethodCurrency"
           />
 
@@ -481,7 +470,7 @@ const ledgerGapHint = computed(() => {
             @click="submitRecharge"
           >
             <span>{{ checkout.submitting.value ? t('payment.submitting') : t('payment.submit') }}</span>
-            <b v-if="effectiveAmount">{{ fmtMoney(effectiveAmount, selectedMethodCurrency) }}</b>
+            <b v-if="effectiveAmount">{{ formatCurrency(rechargeTotal, selectedMethodCurrency) }}</b>
           </button>
           <small class="secure">{{ t('payment.secure') }}</small>
         </aside>
@@ -547,8 +536,8 @@ const ledgerGapHint = computed(() => {
         </article>
       </section>
 
-      <PaymentMethodsPicker v-if="methodCount > 0" v-model="selectedMethod" :methods="info?.methods || {}" :limits="effectiveLimits" :amount="subscriptionPickerAmount" />
-      <PaymentOrderSummary v-if="selectedPlanId" :amount="sortedPlans.find((p) => p.id === selectedPlanId)?.price || 0" :fee-rate="selectedMethodLimits?.fee_rate || 0" :currency="sortedPlans.find((p) => p.id === selectedPlanId)?.currency || 'CNY'" :product-name="sortedPlans.find((p) => p.id === selectedPlanId)?.name" />
+      <PaymentMethodsPicker v-if="methodCount > 0" v-model="selectedMethod" :methods="info?.methods || {}" :limits="effectiveLimits" :amount="subscriptionPickerAmount" :fee-rate="feeRate" />
+      <PaymentOrderSummary v-if="selectedPlan" :amount="selectedPlanBase" :fee-rate="feeRate" :currency="selectedMethodCurrency" :product-name="selectedPlan.name" />
       <p v-if="checkout.error.value" class="error">{{ checkout.error.value }}</p>
     </template>
   </div>
@@ -621,14 +610,6 @@ const ledgerGapHint = computed(() => {
     radial-gradient(circle at 0 0, color-mix(in srgb, var(--billing-accent, #79c4f5) 10%, transparent), transparent 34%),
     var(--billing-surface, rgba(15,18,24,.78));
   box-shadow: var(--billing-shadow, 0 18px 48px rgba(0,0,0,.15));
-}
-
-.wallet-card::after {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 3px;
-  background: linear-gradient(180deg, var(--billing-accent, #79c4f5), color-mix(in srgb, var(--billing-accent, #79c4f5) 12%, transparent));
 }
 
 .wallet-balance {

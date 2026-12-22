@@ -216,7 +216,6 @@ onMounted(() => { void load() })
   <section class="workspace-page ct-page admin-usage-page">
     <header class="ct-heading">
       <div>
-        <div class="ct-eyebrow"><i></i><span>USAGE RECORDS</span></div>
         <h1>{{ t('usageAdmin.title') }}</h1>
         <p>{{ t('usageAdmin.lead') }}</p>
       </div>

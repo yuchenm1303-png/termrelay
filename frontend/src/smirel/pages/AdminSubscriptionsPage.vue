@@ -246,7 +246,6 @@ onMounted(() => {
   <section class="workspace-page ct-page subscriptions-admin-page">
     <header class="ct-heading">
       <div>
-        <div class="ct-eyebrow"><i></i><span>SUBSCRIPTIONS</span></div>
         <h1>{{ t('subscriptionsAdmin.title') }}</h1>
         <p>{{ t('subscriptionsAdmin.lead') }}</p>
       </div>
@@ -347,7 +346,6 @@ onMounted(() => {
         <section class="ct-modal subscription-assign" role="dialog" aria-modal="true" aria-labelledby="subscription-assign-title">
           <header>
             <div>
-              <span class="ct-eyebrow"><i></i><span>ASSIGN</span></span>
               <h2 id="subscription-assign-title">{{ t('subscriptionsAdmin.assign') }}</h2>
             </div>
             <button type="button" class="ct-button" @click="showAssign = false">{{ t('common.close') }}</button>

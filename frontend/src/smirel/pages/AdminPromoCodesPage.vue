@@ -296,7 +296,6 @@ onMounted(() => {
   <section class="workspace-page ct-page promo-page">
     <header class="ct-heading">
       <div>
-        <div class="ct-eyebrow"><i></i><span>PROMO CODES</span></div>
         <h1>{{ t('promoAdmin.title') }}</h1>
         <p>{{ t('promoAdmin.lead') }}</p>
       </div>
@@ -391,7 +390,6 @@ onMounted(() => {
         <section class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="promo-form-title">
           <header>
             <div>
-              <span class="ct-eyebrow"><i></i><span>{{ editing ? 'EDIT' : 'CREATE' }}</span></span>
               <h2 id="promo-form-title">{{ formTitle }}</h2>
             </div>
             <button type="button" class="ct-button" @click="closeForm">{{ t('common.close') }}</button>
@@ -433,7 +431,6 @@ onMounted(() => {
         <section v-if="usageFor" class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="promo-usage-title">
           <header>
             <div>
-              <span class="ct-eyebrow"><i></i><span>USAGES</span></span>
               <h2 id="promo-usage-title">{{ t('promoAdmin.usagesTitle', { code: usageFor.code }) }}</h2>
             </div>
             <button type="button" class="ct-button" @click="usageFor = null">{{ t('common.close') }}</button>

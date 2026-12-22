@@ -27,18 +27,6 @@
   position: relative;
 }
 
-.user-console-lower .user-lifetime-panel > header::after,
-.user-console-lower .user-quick-panel > header::after {
-  content: '';
-  width: 28px;
-  height: 2px;
-  position: absolute;
-  right: 5px;
-  bottom: 14px;
-  border-radius: 999px;
-  background: #343a43;
-}
-
 .user-console-lower .user-lifetime-panel > header span,
 .user-console-lower .user-quick-panel > header span {
   color: #788493;
@@ -81,21 +69,6 @@
   background: #0c0e12;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .015);
   transition: border-color .15s ease, background-color .15s ease;
-}
-
-.user-console-lower .user-lifetime-panel dl > div::before {
-  content: '';
-  width: 24px;
-  height: 3px;
-  position: absolute;
-  top: 0;
-  left: 16px;
-  border-radius: 0 0 999px 999px;
-  background: #3f4853;
-}
-
-.user-console-lower .user-lifetime-panel dl > div:first-child::before {
-  background: #3b9ee8;
 }
 
 .user-console-lower .user-lifetime-panel dl > div:hover {

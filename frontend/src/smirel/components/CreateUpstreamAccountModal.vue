@@ -428,7 +428,6 @@ watch(
       <section class="upstream-create-dialog" role="dialog" aria-modal="true" aria-labelledby="upstream-create-title">
         <header class="create-dialog-head">
           <div>
-            <span class="create-kicker">UPSTREAM CONNECTION</span>
             <div class="create-title-row">
               <h2 id="upstream-create-title">{{ t('createAccount.title') }}</h2>
               <span class="protocol-badge"><i></i> {{ selectedPlatform.badge }}</span>
@@ -682,14 +681,6 @@ watch(
   align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
-}
-
-.create-kicker {
-  display: block;
-  margin-bottom: 9px;
-  color: #68727e;
-  font: 650 .64rem/1 var(--font-mono);
-  letter-spacing: .11em;
 }
 
 .create-title-row { display: flex; align-items: center; gap: 11px; }

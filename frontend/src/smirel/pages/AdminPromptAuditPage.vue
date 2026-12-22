@@ -476,7 +476,6 @@ onMounted(() => {
   <section class="workspace-page ct-page audit-page">
     <header class="ct-heading">
       <div>
-        <div class="ct-eyebrow"><i></i><span>PROMPT AUDIT</span></div>
         <h1>{{ t('promptAudit.title') }}</h1>
         <p>{{ t('promptAudit.lead') }}</p>
       </div>
@@ -714,7 +713,6 @@ onMounted(() => {
         <section v-if="detailId !== null" class="ct-modal pa-detail" role="dialog" aria-modal="true" aria-labelledby="pa-detail-title">
           <header>
             <div>
-              <span class="ct-eyebrow"><i></i><span>EVENT</span></span>
               <h2 id="pa-detail-title">{{ t('promptAudit.detail.title', { id: detailId }) }}</h2>
             </div>
             <button type="button" class="ct-button" @click="closeDetail">{{ t('common.close') }}</button>
@@ -757,7 +755,6 @@ onMounted(() => {
         <section class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="pa-purge-title">
           <header>
             <div>
-              <span class="ct-eyebrow"><i></i><span>DELETE</span></span>
               <h2 id="pa-purge-title">{{ t('promptAudit.purge.title') }}</h2>
             </div>
             <button type="button" class="ct-button" @click="purgeOpen = false">{{ t('common.close') }}</button>

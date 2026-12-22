@@ -170,7 +170,6 @@ onMounted(() => {
   <section class="workspace-page ct-page affiliate-admin-page">
     <header class="ct-heading">
       <div>
-        <div class="ct-eyebrow"><i></i><span>AFFILIATE</span></div>
         <h1>{{ t('affiliateAdmin.title') }}</h1>
         <p>{{ t('affiliateAdmin.lead') }}</p>
       </div>

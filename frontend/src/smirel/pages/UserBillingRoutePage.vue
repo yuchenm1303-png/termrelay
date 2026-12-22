@@ -11,7 +11,6 @@ const title = computed(() => locale.value === 'zh-CN' ? '充值/订阅' : 'Recha
 const description = computed(() => locale.value === 'zh-CN'
   ? '为账户充值余额，或选择适合你的订阅方案。'
   : 'Add account balance or choose a subscription plan that fits your needs.')
-const eyebrow = computed(() => 'BILLING & PLANS')
 const assurance = computed(() => locale.value === 'zh-CN' ? '安全支付 · 即时开通' : 'Secure payment · Instant activation')
 const accountBalance = computed(() => Number(state.user?.balance || 0))
 </script>
@@ -20,7 +19,6 @@ const accountBalance = computed(() => Number(state.user?.balance || 0))
   <section class="workspace-page billing-route-page">
     <header class="page-heading billing-heading">
       <div class="billing-heading-copy">
-        <span class="billing-eyebrow">{{ eyebrow }}</span>
         <h1>{{ title }}</h1>
         <p>{{ description }}</p>
       </div>
@@ -107,34 +105,8 @@ const accountBalance = computed(() => Number(state.user?.balance || 0))
   border-bottom: 1px solid var(--billing-border);
 }
 
-.billing-heading::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 96px;
-  height: 2px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--billing-accent), transparent);
-}
-
 .billing-heading-copy {
   min-width: 0;
-}
-
-.billing-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  margin-bottom: 10px;
-  padding: 0 9px;
-  border: 1px solid var(--billing-border);
-  border-radius: 999px;
-  background: var(--billing-accent-soft);
-  color: var(--billing-accent);
-  font-size: 0.62rem;
-  font-weight: 760;
-  letter-spacing: 0.13em;
 }
 
 .billing-heading h1 {

@@ -1,0 +1,73 @@
+/* Standalone public pages: 404, usage lookup, legal, callbacks, payment result.
+ * They used to sit on a photo wallpaper behind dark glass, which turned into a
+ * grey slab with unreadable text in the light theme. */
+html.smirel-app[data-theme] .public-page {
+  --page: #0d121b;
+  --surface: #131922;
+  --line: #252d38;
+  --text: #eef2f6;
+  --muted: #94a0ad;
+  background: var(--page);
+  color: var(--text);
+}
+html.smirel-app[data-theme='light'] .public-page {
+  --page: #f8faff;
+  --surface: #fff;
+  --line: #e3e8ed;
+  --text: #1c2630;
+  --muted: #5f6c79;
+}
+html.smirel-app[data-theme] .public-page > .site-environment { display: none; }
+html.smirel-app[data-theme] .public-page > .glass {
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.smirel-app[data-theme] .public-page > .public-topbar {
+  border-color: transparent;
+  background: none;
+}
+html.smirel-app[data-theme] .public-page .public-topbar > div {
+  gap: 20px;
+  color: var(--muted);
+  font-size: .82rem;
+}
+html.smirel-app[data-theme] .public-page .public-topbar > div a:hover { color: var(--text); }
+html.smirel-app[data-theme] .public-page .brand-link small {
+  color: var(--muted);
+  font-size: .66rem;
+  letter-spacing: .04em;
+}
+html.smirel-app[data-theme] .public-page > .public-surface {
+  width: min(520px, 100%);
+  min-height: 0;
+  margin-top: 16vh;
+  padding: 36px;
+  border-radius: 16px;
+}
+html.smirel-app[data-theme] .public-page .public-surface h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.6rem;
+  font-weight: 680;
+}
+html.smirel-app[data-theme] .public-page .public-surface > p {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: .9rem;
+  line-height: 1.65;
+}
+html.smirel-app[data-theme] .public-page .public-actions { margin-top: 26px; gap: 10px; }
+html.smirel-app[data-theme] .public-page .not-found > a { margin-top: 26px; }
+html.smirel-app[data-theme] .public-page :is(.primary-button, .secondary-button) {
+  font-size: .84rem;
+  font-weight: 600;
+}
+html.smirel-app[data-theme] .public-page .secondary-button {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--text);
+}
+html.smirel-app[data-theme] .public-page .secondary-button:hover { border-color: var(--muted); }

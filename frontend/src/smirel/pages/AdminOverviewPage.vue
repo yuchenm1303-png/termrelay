@@ -54,9 +54,9 @@ function percent(part: unknown, total: unknown) {
 }
 
 const managementLinks = [
-  { to: '/admin/ops', icon: 'activity', kicker: 'OPERATIONS', label: 'nav.adminOps', description: 'workspace.descriptions.adminOps' },
-  { to: '/admin/groups', icon: 'layers', kicker: 'ROUTING', label: 'nav.adminGroups', description: 'workspace.descriptions.adminGroups' },
-  { to: '/admin/orders/dashboard', icon: 'wallet', kicker: 'PAYMENT', label: 'nav.adminPayment', description: 'workspace.descriptions.adminPayment' },
+  { to: '/admin/ops', icon: 'activity', label: 'nav.adminOps', description: 'workspace.descriptions.adminOps' },
+  { to: '/admin/groups', icon: 'layers', label: 'nav.adminGroups', description: 'workspace.descriptions.adminGroups' },
+  { to: '/admin/orders/dashboard', icon: 'wallet', label: 'nav.adminPayment', description: 'workspace.descriptions.adminPayment' },
 ]
 
 const activeUserRate = computed(() => percent(stats.value.active_users, stats.value.total_users))
@@ -115,7 +115,6 @@ onMounted(() => void load())
   <section class="workspace-page admin-overview">
     <header class="page-heading admin-page-heading">
       <div class="admin-heading-copy">
-        <div class="admin-heading-eyebrow"><i></i><span>{{ t('admin.eyebrow') }}</span></div>
         <h1>{{ t('admin.title') }}</h1>
         <p>{{ t('admin.description') }}</p>
       </div>
@@ -204,7 +203,6 @@ onMounted(() => void load())
     <section class="glass admin-ops-panel">
       <header class="admin-ops-head">
         <div>
-          <span class="admin-ops-kicker">{{ t('admin.operationsOverview') }}</span>
           <strong>{{ t('admin.resourcePerformance') }}</strong>
         </div>
         <div class="admin-ops-state" :class="{ ready: snapshot }"><i></i>{{ snapshot ? t('admin.snapshotSynced') : t('admin.waitingSync') }}</div>
@@ -213,19 +211,19 @@ onMounted(() => void load())
       <div class="admin-health-grid">
         <div class="admin-health-stat">
           <span class="admin-health-icon"><WorkspaceNavIcon name="chart" /></span>
-          <div><span>{{ t('admin.todayToken') }}</span><strong>{{ compact(stats.today_tokens) }}</strong><small>TODAY</small></div>
+          <div><span>{{ t('admin.todayToken') }}</span><strong>{{ compact(stats.today_tokens) }}</strong></div>
         </div>
         <div class="admin-health-stat">
           <span class="admin-health-icon"><WorkspaceNavIcon name="wallet" /></span>
-          <div><span>{{ t('admin.todayCost') }}</span><strong>{{ money(stats.today_actual_cost) }}</strong><small>USD</small></div>
+          <div><span>{{ t('admin.todayCost') }}</span><strong>{{ money(stats.today_actual_cost) }}</strong></div>
         </div>
         <div class="admin-health-stat">
           <span class="admin-health-icon"><WorkspaceNavIcon name="activity" /></span>
-          <div><span>{{ t('admin.averageResponse') }}</span><strong>{{ duration(stats.average_duration_ms) }}</strong><small>LATENCY</small></div>
+          <div><span>{{ t('admin.averageResponse') }}</span><strong>{{ duration(stats.average_duration_ms) }}</strong></div>
         </div>
         <div class="admin-health-stat">
           <span class="admin-health-icon"><WorkspaceNavIcon name="key" /></span>
-          <div><span>API Keys</span><strong>{{ compact(stats.total_api_keys) }}</strong><small>TOTAL</small></div>
+          <div><span>API Keys</span><strong>{{ compact(stats.total_api_keys) }}</strong></div>
         </div>
       </div>
     </section>
@@ -238,7 +236,7 @@ onMounted(() => void load())
       <div class="admin-management-links">
         <RouterLink v-for="link in managementLinks" :key="link.to" :to="link.to">
           <span class="admin-management-icon"><WorkspaceNavIcon :name="link.icon" /></span>
-          <span class="admin-management-copy"><small>{{ link.kicker }}</small><strong>{{ t(link.label) }}</strong><b>{{ t(link.description) }}</b></span>
+          <span class="admin-management-copy"><strong>{{ t(link.label) }}</strong><b>{{ t(link.description) }}</b></span>
           <i>→</i>
         </RouterLink>
       </div>
@@ -284,17 +282,6 @@ onMounted(() => void load())
 
 .admin-heading-copy { min-width: 0; }
 
-.admin-heading-eyebrow {
-  margin-bottom: 13px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #66717e;
-  font: 700 .66rem/1 var(--font-mono);
-  letter-spacing: .11em;
-}
-
-.admin-heading-eyebrow i,
 .admin-live-label i {
   width: 6px;
   height: 6px;
@@ -457,7 +444,6 @@ onMounted(() => void load())
 .admin-ops-panel::after { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(255,255,255,.014) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.014) 1px, transparent 1px); background-size: 32px 32px; mask-image: linear-gradient(to bottom, rgba(0,0,0,.55), transparent 72%); }
 .admin-ops-head { position: relative; z-index: 1; min-height: 72px; padding: 0 22px; border-bottom: 1px solid #22272e; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .admin-ops-head > div:first-child { display: flex; flex-direction: column; gap: 5px; }
-.admin-ops-kicker { color: #68727e; font-size: .67rem; font-weight: 650; }
 .admin-ops-head strong { color: #dce0e5; font-size: .84rem; font-weight: 620; }
 .admin-ops-state { min-height: 28px; padding: 0 9px; border: 1px solid #2a2f37; border-radius: 999px; display: inline-flex; align-items: center; gap: 7px; color: #7b848f; background: #111318; font-size: .66rem; font-weight: 570; }
 .admin-ops-state i { width: 6px; height: 6px; border-radius: 50%; background: #69727d; }

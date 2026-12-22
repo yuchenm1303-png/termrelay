@@ -58,18 +58,6 @@ html.smirel-app[data-theme='light'] .workspace-root .module-panel p {
   color: #68717c;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .workspace-topbar-link:hover {
-  border-color: #dde2e8;
-  background: #f6f8fa;
-  color: #252a31;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .workspace-topbar-link.active {
-  border-color: #cdddea;
-  background: #edf5fb;
-  color: #155e98;
-}
-
 html.smirel-app[data-theme='light'] .workspace-root .workspace-topbar-divider,
 html.smirel-app[data-theme='light'] .workspace-root .table-head,
 html.smirel-app[data-theme='light'] .workspace-root .table-row {

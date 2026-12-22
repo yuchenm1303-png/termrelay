@@ -406,7 +406,6 @@ onMounted(() => void loadProfile())
       <section class="account-card account-profile-card">
         <header class="account-card-head">
           <div>
-            <span class="account-card-kicker">PROFILE</span>
             <h3>{{ t('account.profile.title') }}</h3>
             <p>{{ t('account.profile.lead') }}</p>
           </div>
@@ -452,7 +451,6 @@ onMounted(() => void loadProfile())
       <section class="account-card account-security-card">
         <header class="account-card-head">
           <div>
-            <span class="account-card-kicker">SECURITY</span>
             <h3>{{ t('account.password.title') }}</h3>
             <p>{{ t('account.password.lead') }}</p>
           </div>
@@ -492,7 +490,6 @@ onMounted(() => void loadProfile())
       <section class="account-card account-notification-card">
         <header class="account-card-head compact">
           <div>
-            <span class="account-card-kicker">NOTIFICATION</span>
             <h3>{{ t('account.alerts.title') }}</h3>
             <p>{{ t('account.alerts.lead') }}</p>
           </div>
@@ -538,7 +535,6 @@ onMounted(() => void loadProfile())
       <section class="account-card account-session-card">
         <header class="account-card-head compact">
           <div>
-            <span class="account-card-kicker">SESSION</span>
             <h3>{{ t('account.session.title') }}</h3>
             <p>{{ t('account.session.lead') }}</p>
           </div>
@@ -570,7 +566,6 @@ onMounted(() => void loadProfile())
       <section class="account-card account-danger-card">
         <header class="account-card-head compact">
           <div>
-            <span class="account-card-kicker danger-kicker">DANGER ZONE</span>
             <h3>{{ t('account.delete.title') }}</h3>
             <p>{{ t('account.delete.lead') }}</p>
           </div>
@@ -853,15 +848,6 @@ onMounted(() => void loadProfile())
 
 .account-card-head.compact {
   min-height: 50px;
-}
-
-.account-card-kicker {
-  display: block;
-  margin-bottom: 7px;
-  color: #557184;
-  font-size: .62rem;
-  font-weight: 760;
-  letter-spacing: .14em;
 }
 
 .account-card-head h3 {
@@ -1281,10 +1267,6 @@ onMounted(() => void loadProfile())
   grid-column: 1 / -1;
   border-color: #3d282e;
   background: linear-gradient(180deg, rgba(28, 18, 21, .9), rgba(18, 15, 18, .96));
-}
-
-.danger-kicker {
-  color: #9d5f67;
 }
 
 .delete-account-row {

@@ -482,7 +482,6 @@ onMounted(() => {
   <section class="workspace-page ct-page risk-page">
     <header class="ct-heading">
       <div>
-        <div class="ct-eyebrow"><i></i><span>RISK CONTROL</span></div>
         <h1>{{ t('riskAdmin.title') }}</h1>
         <p>{{ t('riskAdmin.lead') }}</p>
       </div>

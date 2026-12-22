@@ -8,6 +8,8 @@ const props = defineProps<{
   methods: Record<string, MethodLimits>
   limits: { global_min: number; global_max: number }
   amount: number
+  /** The site-wide fee the server actually charges, in percent. */
+  feeRate: number
 }>()
 
 const emit = defineEmits<{
@@ -21,7 +23,6 @@ interface MethodOption {
   key: string
   raw: PaymentType
   displayName: string
-  feeRate: number
   currency: string
   singleMin: number
   singleMax: number
@@ -77,7 +78,6 @@ const options = computed<MethodOption[]>(() => {
       key,
       raw: key as PaymentType,
       displayName: m.display_name || groupLabel(group),
-      feeRate: m.fee_rate,
       currency: m.currency,
       singleMin: m.single_min,
       singleMax: m.single_max,
@@ -143,7 +143,7 @@ function isPicked(opt: MethodOption) {
         >
           <strong>{{ opt.displayName }}</strong>
           <small>
-            <template v-if="opt.feeRate > 0">{{ opt.feeRate }}%</template>
+            <template v-if="feeRate > 0">{{ t('payment.feeLabel') }} {{ feeRate }}%</template>
             <template v-else>{{ t('payment.feeValue') }}</template>
             <span> · {{ opt.currency }}</span>
           </small>

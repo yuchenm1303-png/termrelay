@@ -41,6 +41,8 @@ export default {
     trend: {
       tokens: 'Token 使用趋势',
       cost: '费用趋势',
+      peak: '峰值',
+      average: '均值',
       tokensAria: 'Token 使用趋势曲线图',
       costAria: '费用趋势曲线图',
       requests: '{count} 次请求',
@@ -119,6 +121,8 @@ export default {
     trend: {
       tokens: 'Token usage trend',
       cost: 'Cost trend',
+      peak: 'Peak',
+      average: 'Average',
       tokensAria: 'Token usage trend chart',
       costAria: 'Cost trend chart',
       requests: '{count} requests',

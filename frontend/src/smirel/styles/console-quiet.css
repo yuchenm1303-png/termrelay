@@ -1,0 +1,217 @@
+/* Quiet console: one accent, flat surfaces, no ornament. Loaded last.
+ *
+ * Pages grew their own primary buttons (light blue, dark blue, near-black) and
+ * tinted, glowing cards. Everything here is a shared decision about those two
+ * things and the navigation; page layout stays with the pages. */
+.smirel-app {
+  --brand: #1d74c9;
+  --brand-hover: #1866b3;
+  --brand-tint: rgba(74, 160, 232, .13);
+  --brand-text: #8cc8f5;
+  --quiet-surface: #101319;
+  --quiet-line: #252b33;
+  --quiet-icon: #8b98a5;
+}
+.smirel-app[data-theme='light'] {
+  --brand-tint: rgba(29, 116, 201, .085);
+  --brand-text: #155e98;
+  --quiet-surface: #fff;
+  --quiet-line: #e3e8ed;
+  --quiet-icon: #71808e;
+}
+
+/* Primary action ---------------------------------------------------------
+ * !important because older theme sheets reach up to id specificity, and
+ * dialogs render outside .workspace-root. Home and sign-in keep their own. */
+.smirel-app :is(
+  .workspace-root, .public-page, [data-dialog-overlay]
+) :is(
+  .primary-button, .primary-btn, .ct-button.primary, .btn.primary, .account-button.primary,
+  .pk-button.primary, .totp-button.primary, .step-up-button.primary,
+  .keys-primary-button, .admin-users-primary-button, .user-primary-action,
+  .cy-pricing-primary, .cy-test-primary, .cy-video-primary, .save-button, .create-button,
+  .accept-button, button.primary, a.primary
+):not(.action, .danger) {
+  border-color: transparent !important;
+  background: var(--brand) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+.smirel-app :is(
+  .workspace-root, .public-page, [data-dialog-overlay]
+) :is(
+  .primary-button, .primary-btn, .ct-button.primary, .btn.primary, .account-button.primary,
+  .pk-button.primary, .totp-button.primary, .step-up-button.primary,
+  .keys-primary-button, .admin-users-primary-button, .user-primary-action,
+  .cy-pricing-primary, .cy-test-primary, .cy-video-primary, .save-button, .create-button,
+  .accept-button, button.primary, a.primary
+):not(.action, .danger, :disabled):hover {
+  background: var(--brand-hover) !important;
+}
+.smirel-app :is(.workspace-root, .public-page, [data-dialog-overlay]) :is(
+  .primary-button, .primary-btn, .primary, .keys-primary-button, .admin-users-primary-button,
+  .save-button, .create-button, .accept-button
+):disabled {
+  opacity: .45;
+}
+
+/* Sidebar: a tint marks the current page; no bar, border or gradient. */
+html.smirel-app[data-theme] .workspace-root .workspace-nav a.active,
+html.smirel-app[data-theme] .workspace-root .workspace-nav a.active:hover {
+  border-color: transparent;
+  background: var(--brand-tint);
+  color: var(--brand-text);
+  box-shadow: none;
+}
+html.smirel-app[data-theme] .workspace-root .workspace-nav a.active > span,
+html.smirel-app[data-theme] .workspace-root .workspace-nav a.active .workspace-nav-icon {
+  color: inherit;
+}
+.workspace-root .workspace-nav .workspace-nav-label::before {
+  display: none;
+}
+
+/* Metric cards and panels: flat surface, hairline border. */
+html.smirel-app[data-theme] .workspace-root .workspace-canvas :is(
+  .keys-overview .keys-overview-card,
+  .api-key-card,
+  .usage-summary-card,
+  .analytics-panel,
+  .usage-log-panel,
+  .orders-page .stat,
+  .payment-summary-card,
+  .admin-metric-card,
+  .admin-users-summary-card,
+  .wallet-card,
+  .amount-card,
+  .method-shell,
+  .checkout-sidebar,
+  .pricing-card
+) {
+  border-color: var(--quiet-line);
+  background: var(--quiet-surface);
+  box-shadow: none;
+}
+html.smirel-app[data-theme] .workspace-root .workspace-canvas .pricing-card.selected {
+  border-color: var(--brand);
+}
+html.smirel-app[data-theme] .workspace-root .workspace-canvas :is(
+  .admin-metric-card, .admin-users-summary-card, .api-key-card
+)::before,
+html.smirel-app[data-theme] .workspace-root .workspace-canvas :is(
+  .admin-metric-card, .admin-users-summary-card, .api-key-card
+)::after {
+  display: none;
+}
+
+/* Their icons are signposts, not badges: one grey, no tile. */
+html.smirel-app[data-theme] .workspace-root .workspace-canvas :is(
+  .keys-overview .keys-metric-icon,
+  .usage-summary-card .summary-icon,
+  .orders-page .stat-icon,
+  .admin-users-summary-card .admin-users-summary-icon
+) {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  align-self: center;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--quiet-icon);
+}
+
+/* Dashboard lower row: plain figures and a link list instead of cards in cards. */
+html.smirel-app[data-theme] .workspace-root .user-console-lower .user-lifetime-panel dl {
+  gap: 0;
+}
+html.smirel-app[data-theme] .workspace-root .user-console-lower .user-lifetime-panel dl > div {
+  min-height: 0;
+  padding: 6px 18px 10px;
+  border: 0;
+  border-left: 1px solid var(--quiet-line);
+  border-radius: 0;
+  gap: 14px;
+  background: none;
+  box-shadow: none;
+}
+html.smirel-app[data-theme] .workspace-root .user-console-lower .user-lifetime-panel dl > div:first-child {
+  padding-left: 5px;
+  border-left: 0;
+}
+html.smirel-app[data-theme] .workspace-root .user-console-lower .user-lifetime-panel dd {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+html.smirel-app[data-theme] .workspace-root .user-console-lower .user-quick-panel nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+html.smirel-app[data-theme] .workspace-root .user-console-lower .user-quick-panel nav a {
+  min-height: 46px;
+  padding: 0 5px;
+  border: 0;
+  border-top: 1px solid var(--quiet-line);
+  border-radius: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+html.smirel-app[data-theme] .workspace-root .user-console-lower .user-quick-panel nav a:hover strong {
+  color: var(--brand-text);
+}
+html.smirel-app[data-theme] .workspace-root .user-console-lower .user-quick-panel nav :is(strong, b) {
+  margin: 0;
+}
+html.smirel-app[data-theme] .workspace-root .user-console-lower .user-quick-panel nav strong {
+  font-size: .86rem;
+}
+html.smirel-app[data-theme] .workspace-root .user-console-lower .user-quick-panel nav b {
+  width: auto;
+  height: auto;
+  border: 0;
+  background: none;
+  color: var(--quiet-icon);
+}
+
+@media (max-width: 620px) {
+  html.smirel-app[data-theme] .workspace-root .user-console-lower .user-lifetime-panel dl > div {
+    padding: 13px 5px;
+    border-left: 0;
+    border-top: 1px solid var(--quiet-line);
+  }
+
+  /* Icon-only control: drop the caret that squeezed the globe to a dot. */
+  .workspace-root .workspace-main .workspace-language-button::after { display: none; }
+  .workspace-root .workspace-main .workspace-utility-button svg { flex: 0 0 18px; }
+
+  /* Refresh sits beside the title rather than taking a full row. */
+  .workspace-root .user-console-page .user-console-heading { flex-direction: row; }
+  .workspace-root .user-console-page .user-console-refresh { align-self: flex-start; flex: 0 0 auto; }
+}
+
+/* Overview tiles keep a plain icon; the arrow and tinted tile are redundant
+ * because the whole card is the link. */
+.workspace-root .admin-overview .admin-metric-arrow { display: none; }
+html.smirel-app[data-theme] .workspace-root .workspace-canvas .admin-overview :is(
+  .admin-metric-icon, .admin-ops-icon, .admin-management-icon
+) {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--quiet-icon);
+}
+
+/* The empty state set white text on what is a white card in the light theme. */
+html.smirel-app[data-theme='light'] .workspace-root .orders-page .empty p { color: #2b3742; }
+html.smirel-app[data-theme='light'] .workspace-root .orders-page .empty small { color: #687480; }
+
+/* Usage: the chart carries the panel, so no tint behind it. */
+html.smirel-app[data-theme] .workspace-root .user-usage-page :is(.trend-chart, .trend-heading) { background: none; }
+html.smirel-app[data-theme] .workspace-root .user-usage-page .trend-heading > div:first-child { padding-left: 0; }
+html.smirel-app[data-theme] .workspace-root .user-usage-page .period-switch { box-shadow: none; }

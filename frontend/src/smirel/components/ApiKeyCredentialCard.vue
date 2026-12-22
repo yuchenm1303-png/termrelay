@@ -138,7 +138,6 @@ onBeforeUnmount(() => {
         </span>
         <div>
           <strong>{{ item.name || `Key #${item.id}` }}</strong>
-          <small>API KEY</small>
         </div>
       </div>
       <span class="api-key-state" :class="{ 'is-inactive': item.status && item.status !== 'active' }"><i></i>{{ labels.status[item.status || 'active'] || item.status }}</span>

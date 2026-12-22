@@ -159,7 +159,6 @@ onMounted(load)
   <section class="workspace-page ct-page audit-page">
     <header class="ct-heading">
       <div>
-        <div class="ct-eyebrow"><i></i><span>AUDIT TRAIL</span></div>
         <h1>{{ t('auditLogs.title') }}</h1>
         <p>{{ t('auditLogs.lead') }}</p>
       </div>

@@ -213,7 +213,6 @@ watch(() => props.show, (visible) => {
       <section class="ct-modal oauth-modal" role="dialog" aria-modal="true" aria-labelledby="oauth-modal-title">
         <header>
           <div>
-            <span class="ct-eyebrow"><i></i><span>OAUTH</span></span>
             <h2 id="oauth-modal-title">{{ account ? t('upstreamOAuth.reauthTitle', { name: account.name }) : t('upstreamOAuth.title') }}</h2>
           </div>
           <button type="button" class="ct-button" :disabled="finishing" @click="close">{{ t('common.close') }}</button>

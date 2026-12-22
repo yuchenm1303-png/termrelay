@@ -558,7 +558,6 @@ onBeforeUnmount(() => {
   <section class="workspace-page model-market-page">
     <header class="model-market-heading">
       <div class="market-heading-copy">
-        <span class="market-kicker">MODEL MARKETPLACE</span>
         <div class="market-title-line">
           <h1>{{ isZh ? '模型广场' : 'Model Marketplace' }}</h1>
           <span class="market-count">{{ models.length }} {{ isZh ? '个模型' : 'models' }}</span>

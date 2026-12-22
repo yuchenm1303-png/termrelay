@@ -341,7 +341,6 @@ onMounted(() => void load())
   <section class="workspace-page user-usage-page">
     <header class="usage-heading">
       <div class="usage-heading-copy">
-        <span class="usage-eyebrow"><i></i>USAGE ANALYTICS</span>
         <h1>{{ t('usage.title') }}</h1>
         <p>{{ t('usage.lead') }}</p>
       </div>
@@ -444,7 +443,6 @@ onMounted(() => void load())
       <article class="analytics-panel trend-panel">
         <header class="panel-heading trend-heading">
           <div>
-            <small>TREND</small>
             <h2>{{ metric === 'tokens' ? t('usage.trend.tokens') : t('usage.trend.cost') }}</h2>
           </div>
           <div class="panel-total">
@@ -455,8 +453,8 @@ onMounted(() => void load())
 
         <div class="trend-chart">
           <div class="trend-chart-meta" aria-hidden="true">
-            <span><em>PEAK</em><strong>{{ formatTrendMetric(trendPeakValue) }}</strong></span>
-            <span><em>AVG</em><strong>{{ formatTrendMetric(trendAverageValue) }}</strong></span>
+            <span><em>{{ t('usage.trend.peak') }}</em><strong>{{ formatTrendMetric(trendPeakValue) }}</strong></span>
+            <span><em>{{ t('usage.trend.average') }}</em><strong>{{ formatTrendMetric(trendAverageValue) }}</strong></span>
           </div>
 
           <svg
@@ -556,7 +554,6 @@ onMounted(() => void load())
       <article class="analytics-panel distribution-panel model-distribution-panel">
         <header class="panel-heading">
           <div>
-            <small>MODEL MIX</small>
             <h2>{{ t('usage.models.title') }}</h2>
           </div>
           <span class="panel-caption model-distribution-caption">{{ metric === 'tokens' ? t('usage.analysis.byTokens') : t('usage.analysis.byCost') }}</span>
@@ -586,7 +583,6 @@ onMounted(() => void load())
       <article class="analytics-panel distribution-panel endpoint-panel">
         <header class="panel-heading">
           <div>
-            <small>ENDPOINT</small>
             <h2>{{ t('usage.endpoints.title') }}</h2>
           </div>
           <span class="panel-caption">{{ t('usage.endpoints.count', { count: endpointBreakdown.length }) }}</span>
@@ -607,7 +603,6 @@ onMounted(() => void load())
       <article class="analytics-panel overview-panel">
         <header class="panel-heading">
           <div>
-            <small>PROFILE</small>
             <h2>{{ t('usage.overview.title') }}</h2>
           </div>
           <span class="panel-caption">{{ t('usage.overview.range') }}</span>
@@ -624,7 +619,6 @@ onMounted(() => void load())
     <section class="usage-log-panel">
       <header class="usage-log-heading">
         <div>
-          <small>REQUEST LOG</small>
           <h2>{{ t('usage.records.title') }}</h2>
           <p>{{ t('usage.records.lead') }}</p>
         </div>
@@ -692,16 +686,6 @@ onMounted(() => void load())
 }
 
 .usage-heading-copy { min-width: 0; }
-.usage-eyebrow {
-  margin-bottom: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #69727c;
-  font: 700 .64rem/1 var(--font-mono);
-  letter-spacing: .12em;
-}
-.usage-eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: #54c99a; box-shadow: 0 0 0 4px rgba(84,201,154,.06); }
 .usage-heading h1 { margin: 0; color: #f5f6f7; font-size: 2.25rem; line-height: 1.03; font-weight: 720; letter-spacing: -.045em; }
 .usage-heading p { margin: 10px 0 0; color: #7b838d; font-size: .88rem; line-height: 1.65; }
 .usage-heading-actions { display: flex; align-items: center; gap: 9px; }
@@ -978,16 +962,6 @@ onMounted(() => void load())
   background:
     radial-gradient(circle at 94% -8%, rgba(89, 160, 211, .075), transparent 34%),
     #0e1013;
-}
-
-.model-distribution-panel::before {
-  content: '';
-  position: absolute;
-  z-index: 0;
-  inset: 0 56px auto;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(103, 184, 238, .34), transparent);
-  pointer-events: none;
 }
 
 .model-distribution-panel > * {

@@ -415,10 +415,6 @@ html.smirel-app[data-theme='light'] .workspace-root .workspace-topbar-title {
   color: #1c2630;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .workspace-topbar-link {
-  color: #5e6b78;
-}
-
 html.smirel-app[data-theme='light'] .workspace-root .workspace-utility-dismiss {
   background: transparent !important;
   backdrop-filter: none !important;

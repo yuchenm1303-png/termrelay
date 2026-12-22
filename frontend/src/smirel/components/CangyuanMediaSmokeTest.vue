@@ -163,7 +163,6 @@ async function startSingleImage() {
   <section class="cy-test">
     <div class="cy-test-head">
       <div>
-        <span class="cy-test-kicker">CANGYUAN · CONTROLLED QA</span>
         <h3>{{ t('smokeTest.image.title') }}</h3>
         <i18n-t keypath="smokeTest.image.lead" tag="p" scope="global"><template #model><code>gpt-image-2.6</code></template></i18n-t>
       </div>
@@ -189,7 +188,6 @@ async function startSingleImage() {
 <style scoped>
 .cy-test { margin:20px 0; padding:21px; background:var(--bg-card,rgba(140,150,160,.05)); color:var(--text-primary,inherit); border:1px solid var(--border-color,rgba(140,150,160,.22)); border-radius:17px; }
 .cy-test-head { display:flex; justify-content:space-between; align-items:flex-start; gap:15px; }
-.cy-test-kicker { font-size:10px; letter-spacing:.15em; font-weight:700; color:var(--text-secondary,#8d999f); }
 .cy-test h3 { font-size:16px; margin:6px 0; font-weight:700; }
 .cy-test p { font-size:12px; line-height:1.7; margin:0; color:var(--text-secondary,#929da5); }
 .cy-test code { font-family:ui-monospace,monospace; font-size:11px; }

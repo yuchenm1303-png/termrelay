@@ -129,7 +129,6 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer) })
   <section class="workspace-page ct-page status-page">
     <header class="ct-heading">
       <div>
-        <div class="ct-eyebrow"><i></i><span>STATUS</span></div>
         <h1>{{ t('serviceStatus.title') }}</h1>
         <p>{{ t('serviceStatus.lead') }}</p>
       </div>

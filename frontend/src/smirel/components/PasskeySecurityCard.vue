@@ -135,7 +135,6 @@ onMounted(load)
   <section v-if="loading || loadError || visible" class="account-card pk-card">
     <header class="pk-head">
       <div>
-        <span class="pk-kicker">PASSKEYS</span>
         <h3>{{ t('security.passkey.title') }}</h3>
         <p>{{ t('security.passkey.lead') }}</p>
       </div>
@@ -214,7 +213,6 @@ onMounted(load)
 /* Same --account-* tokens as the TOTP card, so both themes are covered. */
 .pk-card { grid-column: 1 / -1; min-width: 0; border-radius: 12px; padding: 22px; color: var(--account-text, #eef2f6); }
 .pk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-.pk-kicker { color: var(--account-subtle, #67717d); font-size: .63rem; font-weight: 700; letter-spacing: .12em; }
 .pk-head h3 { margin: 6px 0 0; font-size: 1rem; }
 .pk-head p { margin: 6px 0 0; color: var(--account-muted, #858e99); font-size: .74rem; line-height: 1.6; max-width: 620px; }
 .pk-muted { margin: 14px 0 0; color: var(--account-muted, #858e99); font-size: .74rem; line-height: 1.6; }

@@ -155,7 +155,6 @@ onMounted(() => { void load() })
   <section class="workspace-page ct-page ops-errors-page">
     <header class="ct-heading">
       <div>
-        <div class="ct-eyebrow"><i></i><span>ERRORS</span></div>
         <h1>{{ t('opsCenter.errors.title') }}</h1>
         <p>{{ t('opsCenter.errors.lead') }}</p>
       </div>
@@ -249,7 +248,6 @@ onMounted(() => { void load() })
         <section v-if="detail" class="ct-modal ct-drawer" role="dialog" aria-modal="true" aria-labelledby="ops-error-title">
           <header>
             <div>
-              <span class="ct-eyebrow"><i></i><span>{{ kind === 'request' ? 'REQUEST ERROR' : 'UPSTREAM ERROR' }}</span></span>
               <h2 id="ops-error-title">{{ t('opsCenter.errors.detail.title', { id: detail.id }) }}</h2>
             </div>
             <button type="button" class="ct-button" @click="detail = null">{{ t('common.close') }}</button>
