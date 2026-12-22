@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import UiDialog from './ui/UiDialog.vue'
 import { api, getErrorMessage, previewMode } from '../core/api'
 import { pushNotification } from '../core/notifications'
 import TotpSecurityCard from './TotpSecurityCard.vue'
@@ -588,7 +589,7 @@ onMounted(() => void loadProfile())
       </section>
     </div>
 
-    <div v-if="showDeleteDialog" class="delete-dialog-backdrop" role="presentation" @click.self="closeDeleteAccountDialog">
+    <UiDialog :open="showDeleteDialog" class="delete-dialog-backdrop" @close="closeDeleteAccountDialog">
       <section class="delete-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-account-title">
         <div class="delete-dialog-icon" aria-hidden="true">!</div>
         <h3 id="delete-account-title">{{ t('account.delete.confirmTitle') }}</h3>
@@ -619,7 +620,7 @@ onMounted(() => void loadProfile())
           </button>
         </div>
       </section>
-    </div>
+    </UiDialog>
   </div>
 </template>
 

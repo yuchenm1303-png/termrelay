@@ -1078,7 +1078,7 @@ html.smirel-app .user-usage-page .overview-panel {
     inset 0 1px 0 rgba(255, 255, 255, .018),
     0 12px 30px rgba(0, 0, 0, .075);
   transition:
-    transform .2s cubic-bezier(.2, .75, .25, 1),
+    transform .2s var(--motion-ease-standard),
     border-color .2s ease,
     box-shadow .2s ease;
 }

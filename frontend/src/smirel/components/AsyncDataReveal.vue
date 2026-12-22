@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { inject, ref, watch } from 'vue'
-import { workspaceRouteSettledKey } from '../core/route-motion'
+import { ref, watch } from 'vue'
 
 const props = withDefaults(defineProps<{ ready: boolean; contentMotion?: boolean }>(), { contentMotion: true })
-const routeSettled = inject(workspaceRouteSettledKey, ref(true))
 const resolved = ref(false)
 
-// Latch after first success. Later refreshes preserve the visible cards.
-watch([() => props.ready, routeSettled], ([dataReady, routeReady]) => {
-  if (dataReady && routeReady) resolved.value = true
+// Reveal as soon as data is ready, even mid route transition: waiting for the
+// page to settle first only makes a fast response look slow. Latched after the
+// first success, so later refreshes preserve the visible cards.
+watch(() => props.ready, (ready) => {
+  if (ready) resolved.value = true
 }, { immediate: true })
 </script>
 

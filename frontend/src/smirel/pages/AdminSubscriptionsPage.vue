@@ -4,6 +4,7 @@
 // quota windows, revoke and restore.
 import { useI18n } from 'vue-i18n'
 import { computed, onMounted, ref } from 'vue'
+import UiDialog from '../components/ui/UiDialog.vue'
 import { api, getErrorMessage } from '../core/api'
 import { newIdempotencyKey, resolveUserInput } from '../core/admin-users'
 import '../styles/console-table.css'
@@ -342,7 +343,7 @@ onMounted(() => {
     </footer>
 
     <Teleport to="body">
-      <div v-if="showAssign" class="ct-overlay modal" role="presentation" @click.self="showAssign = false" @keydown.esc="showAssign = false">
+      <UiDialog :open="showAssign" class="ct-overlay modal" @close="showAssign = false">
         <section class="ct-modal subscription-assign" role="dialog" aria-modal="true" aria-labelledby="subscription-assign-title">
           <header>
             <div>
@@ -379,7 +380,7 @@ onMounted(() => {
             </div>
           </form>
         </section>
-      </div>
+      </UiDialog>
     </Teleport>
   </section>
 </template>

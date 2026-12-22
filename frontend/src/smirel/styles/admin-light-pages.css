@@ -491,6 +491,8 @@ html.smirel-app[data-theme='light'] .workspace-root .revenue-split .badge.draft 
  * All selectors are theme-gated so the existing dark theme is preserved.
  */
 
+/* The user dialogs are teleported to body, outside .workspace-root. */
+html.smirel-app[data-theme='light'] .admin-user-dialog-backdrop,
 html.smirel-app[data-theme='light'] .workspace-root {
   --ar-surface: #ffffff;
   --ar-soft: #f7f9fb;
@@ -939,8 +941,8 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-use
 
 html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-users-search,
 html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-users-toolbar select,
-html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-user-dialog input,
-html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-user-dialog select {
+html.smirel-app[data-theme='light'] .admin-user-dialog input,
+html.smirel-app[data-theme='light'] .admin-user-dialog select {
   border-color: var(--ar-border-strong);
   background: var(--ar-surface);
   color: var(--ar-text);
@@ -951,7 +953,7 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-use
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-users-search input::placeholder,
-html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-user-dialog input::placeholder {
+html.smirel-app[data-theme='light'] .admin-user-dialog input::placeholder {
   color: var(--ar-subtle);
 }
 
@@ -971,7 +973,7 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-use
   background: transparent;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-users-secondary-button,
+html.smirel-app[data-theme='light'] .admin-users-secondary-button,
 html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-users-action-cell button,
 html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-users-pagination button {
   border-color: var(--ar-border-strong);
@@ -979,7 +981,7 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-use
   color: #626e79;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-users-secondary-button:hover:not(:disabled),
+html.smirel-app[data-theme='light'] .admin-users-secondary-button:hover:not(:disabled),
 html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-users-pagination button:hover:not(:disabled) {
   border-color: #bec8d1;
   background: var(--ar-soft);
@@ -992,37 +994,37 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-use
   color: #1768a5;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-user-dialog {
+html.smirel-app[data-theme='light'] .admin-user-dialog {
   border-color: var(--ar-border);
   background: var(--ar-surface);
   box-shadow: 0 24px 70px rgba(26, 35, 44, .16);
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-user-dialog-icon {
+html.smirel-app[data-theme='light'] .admin-user-dialog-icon {
   border-color: #caddea;
   background: var(--ar-accent-soft);
   color: #1768a5;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-user-dialog h2,
-html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-user-balance-target strong,
-html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-user-balance-preview strong {
+html.smirel-app[data-theme='light'] .admin-user-dialog h2,
+html.smirel-app[data-theme='light'] .admin-user-balance-target strong,
+html.smirel-app[data-theme='light'] .admin-user-balance-preview strong {
   color: var(--ar-text);
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-user-balance-target,
-html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-user-balance-preview span {
+html.smirel-app[data-theme='light'] .admin-user-balance-target,
+html.smirel-app[data-theme='light'] .admin-user-balance-preview span {
   border-color: #dfe4e9;
   background: #f7f9fb;
   color: #72808b;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-user-dialog-actions {
+html.smirel-app[data-theme='light'] .admin-user-dialog-actions {
   border-color: #e3e7eb;
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-users-error,
-html.smirel-app[data-theme='light'] .workspace-root .admin-users-page .admin-user-dialog-error {
+html.smirel-app[data-theme='light'] .admin-user-dialog-error {
   border-color: #efcccc;
   background: var(--ar-danger-soft);
   color: var(--ar-danger) !important;

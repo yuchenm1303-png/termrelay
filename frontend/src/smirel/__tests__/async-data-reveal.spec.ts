@@ -4,19 +4,16 @@ import { mount } from '@vue/test-utils'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import AsyncDataReveal from '../components/AsyncDataReveal.vue'
-import { workspaceRouteSettledKey } from '../core/route-motion'
 
-function mountDeferredRegion(initialData: boolean, initialRoute: boolean) {
+function mountDeferredRegion(initialData: boolean) {
   const dataReady = ref(initialData)
-  const routeSettled = ref(initialRoute)
   const Host = defineComponent({
     setup: () => () => h(AsyncDataReveal, { ready: dataReady.value }, {
       loading: () => h('div', { class: 'placeholder' }, 'waiting for response'),
       default: () => h('div', { class: 'real-cards' }, 'server result'),
     }),
   })
-  const wrapper = mount(Host, { global: { provide: { [workspaceRouteSettledKey as symbol]: routeSettled } } })
-  return { wrapper, dataReady, routeSettled }
+  return { wrapper: mount(Host), dataReady }
 }
 
 async function expectRealCards(wrapper: ReturnType<typeof mountDeferredRegion>['wrapper']) {
@@ -26,32 +23,26 @@ async function expectRealCards(wrapper: ReturnType<typeof mountDeferredRegion>['
   })
 }
 
-describe('async data readiness and route choreography', () => {
-  it('does not spend card entrance while the network is slower than the route', async () => {
-    const { wrapper, dataReady, routeSettled } = mountDeferredRegion(false, false)
+describe('async data readiness', () => {
+  it('shows the placeholder until data arrives, then reveals at once', async () => {
+    const { wrapper, dataReady } = mountDeferredRegion(false)
     expect(wrapper.find('.placeholder').exists()).toBe(true)
-    routeSettled.value = true
-    await nextTick()
     expect(wrapper.find('.real-cards').exists()).toBe(false)
     dataReady.value = true
     await expectRealCards(wrapper)
     expect(wrapper.find('.placeholder').exists()).toBe(false)
   })
 
-  it('also waits for the route when data arrives faster than its page animation', async () => {
-    const { wrapper, dataReady, routeSettled } = mountDeferredRegion(false, false)
-    dataReady.value = true
-    await nextTick()
-    expect(wrapper.find('.real-cards').exists()).toBe(false)
-    routeSettled.value = true
-    await expectRealCards(wrapper)
+  it('never makes ready data wait for the route animation', () => {
+    const read = (file: string) => readFileSync(resolve(process.cwd(), file), 'utf8')
+    expect(read('src/smirel/components/AsyncDataReveal.vue')).not.toContain('inject(')
+    expect(read('src/App.vue')).not.toContain('workspaceRouteSettled')
   })
 
-  it('preserves usable content when refresh starts or the previous route begins leaving', async () => {
-    const { wrapper, dataReady, routeSettled } = mountDeferredRegion(true, true)
+  it('preserves usable content when a refresh starts', async () => {
+    const { wrapper, dataReady } = mountDeferredRegion(true)
     await expectRealCards(wrapper)
     dataReady.value = false
-    routeSettled.value = false
     await nextTick()
     expect(wrapper.find('.real-cards').exists()).toBe(true)
     expect(wrapper.find('.placeholder').exists()).toBe(false)
@@ -72,16 +63,11 @@ describe('async data readiness and route choreography', () => {
     expect(keyPage).toContain('void loadGroupRates(requestId)')
     const keyPageInitialLoad = keyPage.split('async function loadPage()')[1]?.split('async function createKey()')[0]
     expect(keyPageInitialLoad).not.toContain('await api.get<Record<string, number>>(\'/groups/rates\')')
-    const app = read('src/App.vue')
-    expect(app).toContain('workspaceRouteSettled.value = !useWorkspace.value')
-    expect(app).toContain('@after-enter="markWorkspaceEntered"')
-    const shell = read('src/smirel/components/WorkspaceShell.vue')
-    expect(shell).toContain("event.animationName === 'ws-shell-canvas-in'")
   })
 
   it('uses composited transitions and respects reduced motion', () => {
     const css = readFileSync(resolve(process.cwd(), 'src/smirel/styles/async-data-motion.css'), 'utf8')
-    expect(css).toContain('transform 410ms')
+    expect(css).toMatch(/opacity 220ms[\s\S]*transform 280ms/)
     expect(css).not.toMatch(/filter:\s*blur\(/)
     expect(css).toContain('@media (prefers-reduced-motion: reduce)')
   })

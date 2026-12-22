@@ -4,6 +4,7 @@
 // settings and is mirrored here so it can be turned on where it is used.
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import UiDialog from '../components/ui/UiDialog.vue'
 import { api, getErrorMessage } from '../core/api'
 import '../styles/console-table.css'
 
@@ -386,7 +387,7 @@ onMounted(() => {
     </footer>
 
     <Teleport to="body">
-      <div v-if="showForm" class="ct-overlay modal" role="presentation" @click.self="closeForm" @keydown.esc="closeForm">
+      <UiDialog :open="showForm" class="ct-overlay modal" @close="closeForm">
         <section class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="promo-form-title">
           <header>
             <div>
@@ -426,10 +427,10 @@ onMounted(() => {
             </div>
           </form>
         </section>
-      </div>
+      </UiDialog>
 
-      <div v-if="usageFor" class="ct-overlay modal" role="presentation" @click.self="usageFor = null" @keydown.esc="usageFor = null">
-        <section class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="promo-usage-title">
+      <UiDialog :open="!!usageFor" class="ct-overlay modal" @close="usageFor = null">
+        <section v-if="usageFor" class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="promo-usage-title">
           <header>
             <div>
               <span class="ct-eyebrow"><i></i><span>USAGES</span></span>
@@ -467,7 +468,7 @@ onMounted(() => {
             </div>
           </footer>
         </section>
-      </div>
+      </UiDialog>
     </Teleport>
   </section>
 </template>

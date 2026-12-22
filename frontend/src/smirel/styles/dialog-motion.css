@@ -1,0 +1,42 @@
+/* Shared entrance and exit for every UiDialog. The backdrop fades while its
+ * panel settles. Individual translate/scale properties are used so a panel's
+ * own transform keeps working. Backdrop duration must stay the longest: Vue
+ * removes the dialog when the backdrop's transition ends. */
+html.smirel-app .ui-dialog-enter-active { transition: opacity var(--motion-base) ease-out; }
+html.smirel-app .ui-dialog-leave-active { transition: opacity var(--motion-fast) ease-in; pointer-events: none; }
+html.smirel-app :is(.ui-dialog-enter-from, .ui-dialog-leave-to) { opacity: 0; }
+
+html.smirel-app .ui-dialog-enter-active > * {
+  transition: translate var(--motion-base) var(--motion-ease-out), scale var(--motion-base) var(--motion-ease-out);
+}
+html.smirel-app .ui-dialog-leave-active > * {
+  transition: translate var(--motion-fast) var(--motion-ease-in), scale var(--motion-fast) var(--motion-ease-in);
+}
+html.smirel-app .ui-dialog-enter-from > * { translate: 0 8px; scale: .98; }
+html.smirel-app .ui-dialog-leave-to > * { translate: 0 4px; scale: .99; }
+
+/* Drawers travel from the edge they are attached to. */
+html.smirel-app .drawer.ui-dialog-enter-active,
+html.smirel-app .drawer.ui-dialog-enter-active > * { transition-duration: var(--motion-slow); }
+html.smirel-app .drawer.ui-dialog-leave-active,
+html.smirel-app .drawer.ui-dialog-leave-active > * { transition-duration: var(--motion-base); }
+html.smirel-app .drawer:is(.ui-dialog-enter-from, .ui-dialog-leave-to) > * { translate: 100% 0; scale: 1; }
+
+/* Dialogs rendered inside a page are confined to the canvas's stacking level.
+ * Lift the canvas above the topbar and sidebar while one is on screen. */
+html.smirel-app .workspace-root .workspace-main > .workspace-canvas:has([data-dialog-overlay]) { z-index: 90; }
+
+/* The panel only takes focus programmatically, so it needs no ring. */
+[data-dialog-panel]:focus { outline: none; }
+
+/* Mobile navigation scrim fades with the drawer it sits behind. */
+html.smirel-app .ui-scrim-enter-active { transition: opacity 240ms ease-out; }
+html.smirel-app .ui-scrim-leave-active { transition: opacity var(--motion-base) ease-in; pointer-events: none; }
+html.smirel-app :is(.ui-scrim-enter-from, .ui-scrim-leave-to) { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.smirel-app :is(.ui-dialog-enter-active, .ui-dialog-leave-active, .ui-scrim-enter-active, .ui-scrim-leave-active),
+  html.smirel-app :is(.ui-dialog-enter-active, .ui-dialog-leave-active) > * {
+    transition: none !important;
+  }
+}

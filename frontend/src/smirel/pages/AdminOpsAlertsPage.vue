@@ -2,6 +2,7 @@
 // Alert events (resolve / silence) and the rules that raise them.
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import UiDialog from '../components/ui/UiDialog.vue'
 import OpsTabs from '../components/OpsTabs.vue'
 import { api, getErrorMessage } from '../core/api'
 import { formatNumber, formatOpsTime } from '../core/ops'
@@ -401,7 +402,7 @@ onMounted(() => { void load() })
     </section>
 
     <Teleport to="body">
-      <div v-if="showForm" class="ct-overlay modal" role="presentation" @click.self="closeForm" @keydown.esc="closeForm">
+      <UiDialog :open="showForm" class="ct-overlay modal" @close="closeForm">
         <section class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="ops-rule-form-title">
           <header>
             <div>
@@ -476,7 +477,7 @@ onMounted(() => { void load() })
             </div>
           </form>
         </section>
-      </div>
+      </UiDialog>
     </Teleport>
   </section>
 </template>

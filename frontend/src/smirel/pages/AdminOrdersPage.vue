@@ -3,6 +3,7 @@ import UiSelect from '../components/ui/UiSelect.vue'
 // Admin Orders —— 真实订单列表 + 取消/重试/退款
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import UiDialog from '../components/ui/UiDialog.vue'
 import {
   paymentAdminApi,
   type AdminOrderAuditLog,
@@ -504,7 +505,7 @@ const canSubmitRefund = computed(() => !!refundPreview.value?.requestable && !re
       </footer>
     </section>
 
-    <div v-if="refundModalOpen" class="modal-mask" @click.self="closeRefund">
+    <UiDialog :open="refundModalOpen" class="modal-mask" @close="closeRefund">
       <div class="modal-card wide">
         <header><h3>{{ t('payment.adminOrders.refundPrompt') }}</h3></header>
         <p class="modal-sub">{{ t('payment.refund.orderNo') }} {{ refundTarget?.out_trade_no }}</p>
@@ -607,9 +608,9 @@ const canSubmitRefund = computed(() => !!refundPreview.value?.requestable && !re
           </button>
         </footer>
       </div>
-    </div>
+    </UiDialog>
 
-    <div v-if="detailOpen" class="modal-mask" @click.self="closeDetail">
+    <UiDialog :open="detailOpen" class="modal-mask" @close="closeDetail">
       <div class="modal-card wide">
         <header><h3>{{ t('payment.adminOrders.detailTitle') }}</h3></header>
         <p class="modal-sub">{{ detailOrder?.out_trade_no }}</p>
@@ -652,7 +653,7 @@ const canSubmitRefund = computed(() => !!refundPreview.value?.requestable && !re
           <button type="button" class="btn primary" @click="closeDetail">{{ t('payment.close') }}</button>
         </footer>
       </div>
-    </div>
+    </UiDialog>
   </section>
 </template>
 

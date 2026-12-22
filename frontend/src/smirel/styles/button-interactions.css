@@ -10,7 +10,7 @@
 html.smirel-app {
   --ui-motion-fast: 90ms;
   --ui-motion-base: 160ms;
-  --ui-motion-ease: cubic-bezier(.2, .72, .2, 1);
+  --ui-motion-ease: var(--motion-ease-standard);
   --ui-focus: rgba(47, 150, 232, .22);
   --ui-primary-shadow: 0 8px 22px rgba(36, 153, 230, .16);
   --ui-neutral-shadow: 0 7px 18px rgba(0, 0, 0, .20);

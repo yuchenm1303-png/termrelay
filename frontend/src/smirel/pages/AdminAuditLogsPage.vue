@@ -4,6 +4,7 @@
 // always keeps the most recent 30 days (backend AuditClearProtectedDays).
 import { useI18n } from 'vue-i18n'
 import { computed, onMounted, ref } from 'vue'
+import UiDialog from '../components/ui/UiDialog.vue'
 import { api, getErrorMessage } from '../core/api'
 import '../styles/console-table.css'
 
@@ -252,8 +253,8 @@ onMounted(load)
     </footer>
 
     <Teleport to="body">
-      <div v-if="selected" class="ct-overlay drawer" role="presentation" @click.self="closeDetail" @keydown.esc="closeDetail">
-        <aside class="ct-drawer audit-drawer" role="dialog" aria-modal="true" aria-labelledby="audit-detail-title">
+      <UiDialog :open="!!selected" class="ct-overlay drawer" @close="closeDetail">
+        <aside v-if="selected" class="ct-drawer audit-drawer" role="dialog" aria-modal="true" aria-labelledby="audit-detail-title">
           <header>
             <div>
               <span class="ct-eyebrow"><i></i><span>#{{ selected.id }}</span></span>
@@ -283,7 +284,7 @@ onMounted(load)
             <p v-else class="ct-muted">{{ t('auditLogs.detail.noBody') }}</p>
           </section>
         </aside>
-      </div>
+      </UiDialog>
     </Teleport>
   </section>
 </template>

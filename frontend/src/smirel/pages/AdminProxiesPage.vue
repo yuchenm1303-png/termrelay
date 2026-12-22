@@ -4,6 +4,7 @@
 // warning fields on every PUT, so every update sends them in full.
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import UiDialog from '../components/ui/UiDialog.vue'
 import { api, getErrorMessage } from '../core/api'
 import '../styles/console-table.css'
 
@@ -501,7 +502,7 @@ onMounted(load)
     </footer>
 
     <Teleport to="body">
-      <div v-if="showForm" class="ct-overlay modal" role="presentation" @click.self="showForm = false" @keydown.esc="showForm = false">
+      <UiDialog :open="showForm" class="ct-overlay modal" @close="showForm = false">
         <section class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="proxy-form-title">
           <header>
             <div>
@@ -568,9 +569,9 @@ onMounted(load)
             </div>
           </form>
         </section>
-      </div>
+      </UiDialog>
 
-      <div v-if="showBulk" class="ct-overlay modal" role="presentation" @click.self="showBulk = false" @keydown.esc="showBulk = false">
+      <UiDialog :open="showBulk" class="ct-overlay modal" @close="showBulk = false">
         <section class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="proxy-bulk-title">
           <header>
             <div>
@@ -592,10 +593,10 @@ onMounted(load)
             </div>
           </form>
         </section>
-      </div>
+      </UiDialog>
 
-      <div v-if="qualityFor" class="ct-overlay modal" role="presentation" @click.self="qualityFor = null" @keydown.esc="qualityFor = null">
-        <section class="ct-modal proxy-quality" role="dialog" aria-modal="true" aria-labelledby="proxy-quality-title">
+      <UiDialog :open="!!qualityFor" class="ct-overlay modal" @close="qualityFor = null">
+        <section v-if="qualityFor" class="ct-modal proxy-quality" role="dialog" aria-modal="true" aria-labelledby="proxy-quality-title">
           <header>
             <div>
               <span class="ct-eyebrow"><i></i><span>QUALITY</span></span>
@@ -636,7 +637,7 @@ onMounted(load)
             </div>
           </template>
         </section>
-      </div>
+      </UiDialog>
     </Teleport>
   </section>
 </template>

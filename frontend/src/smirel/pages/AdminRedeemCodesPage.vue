@@ -5,6 +5,7 @@
 // replay or a double click cannot mint a second batch.
 import { useI18n } from 'vue-i18n'
 import { computed, onMounted, ref } from 'vue'
+import UiDialog from '../components/ui/UiDialog.vue'
 import { api, getErrorMessage } from '../core/api'
 import { newIdempotencyKey } from '../core/admin-users'
 import '../styles/console-table.css'
@@ -354,7 +355,7 @@ onMounted(load)
     </footer>
 
     <Teleport to="body">
-      <div v-if="showGenerate" class="ct-overlay modal" role="presentation" @click.self="closeGenerate" @keydown.esc="closeGenerate">
+      <UiDialog :open="showGenerate" class="ct-overlay modal" @close="closeGenerate">
         <section class="ct-modal redeem-generate" role="dialog" aria-modal="true" aria-labelledby="redeem-generate-title">
           <header>
             <div>
@@ -415,7 +416,7 @@ onMounted(load)
             </div>
           </form>
         </section>
-      </div>
+      </UiDialog>
     </Teleport>
   </section>
 </template>

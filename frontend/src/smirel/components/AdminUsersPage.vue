@@ -2,6 +2,7 @@
 import UiSelect from './ui/UiSelect.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import UiDialog from './ui/UiDialog.vue'
 import { api, getErrorMessage, previewMode } from '../core/api'
 import { pushNotification } from '../core/notifications'
 import { useSession } from '../core/session'
@@ -703,7 +704,7 @@ onMounted(() => void refreshAll())
     </section>
 
     <Teleport to="body">
-      <div v-if="showCreate" class="admin-user-dialog-backdrop" @mousedown.self="closeCreateDialog">
+      <UiDialog :open="showCreate" class="admin-user-dialog-backdrop" @close="closeCreateDialog">
         <form class="admin-user-dialog" @submit.prevent="createUser">
           <div class="admin-user-dialog-header">
             <div class="admin-user-dialog-icon"><WorkspaceNavIcon name="user-plus" /></div>
@@ -742,9 +743,9 @@ onMounted(() => void refreshAll())
             <button class="admin-users-primary-button" type="submit" :disabled="creating">{{ creating ? copy.creating : copy.create }}</button>
           </div>
         </form>
-      </div>
-      <div v-if="showBalance && balanceUser" class="admin-user-dialog-backdrop" @mousedown.self="closeBalanceDialog">
-        <form class="admin-user-dialog" @submit.prevent="updateUserBalance">
+      </UiDialog>
+      <UiDialog :open="!!(showBalance && balanceUser)" class="admin-user-dialog-backdrop" @close="closeBalanceDialog">
+        <form v-if="showBalance && balanceUser" class="admin-user-dialog" @submit.prevent="updateUserBalance">
           <div class="admin-user-dialog-header">
             <div class="admin-user-dialog-icon"><WorkspaceNavIcon name="wallet" /></div>
             <div><h2>{{ balanceUser.role === 'admin' ? copy.adminAllocateTitle : copy.allocateTitle }}</h2><p>{{ copy.allocateText }}</p></div>
@@ -769,7 +770,7 @@ onMounted(() => void refreshAll())
           <label><span>{{ copy.notes }}</span><input v-model="balanceForm.notes" :placeholder="copy.notesPlaceholder" maxlength="500" /></label>
           <div class="admin-user-dialog-actions"><button class="admin-users-secondary-button" type="button" :disabled="allocating" @click="closeBalanceDialog">{{ copy.cancel }}</button><button class="admin-users-primary-button" type="submit" :disabled="allocating">{{ allocating ? copy.allocating : copy.allocateSubmit }}</button></div>
         </form>
-      </div>
+      </UiDialog>
     </Teleport>
   </div>
 </template>

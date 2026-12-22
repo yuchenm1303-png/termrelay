@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import UiSelect from '../components/ui/UiSelect.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
+import UiDialog from '../components/ui/UiDialog.vue'
 import { api, getErrorMessage } from '../core/api'
 
 const { t } = useI18n()
@@ -177,7 +178,7 @@ onMounted(()=>void load())
       </div>
     </section>
 
-    <div v-if="showEditor" class="overlay" @click.self="showEditor = false" @keydown.esc="showEditor = false">
+    <UiDialog :open="showEditor" class="overlay" @close="showEditor = false">
       <form class="dialog" @submit.prevent="save">
         <header>
           <div><span>CHANNEL CONFIGURATION</span><h2>{{ editingId ? t('channelsAdmin.editor.edit') : t('channelsAdmin.newChannel') }}</h2></div>
@@ -206,7 +207,7 @@ onMounted(()=>void load())
           <button class="primary" :disabled="busy">{{ busy ? t('channelsAdmin.saving') : t('channelsAdmin.editor.save') }}</button>
         </footer>
       </form>
-    </div>
+    </UiDialog>
   </section>
 </template>
 

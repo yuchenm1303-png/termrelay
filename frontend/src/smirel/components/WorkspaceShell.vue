@@ -30,16 +30,8 @@ import {
 import { useSession } from '../core/session'
 import '../styles/workspace-layout.css'
 
-const emit = defineEmits<{ (e: 'canvas-entered'): void }>()
-function onCanvasAnimationEnd(event: AnimationEvent) {
-  if (event.target === event.currentTarget && event.animationName === 'ws-shell-canvas-in') {
-    emit('canvas-entered')
-  }
-}
 onMounted(() => {
   void loadPublicFlags()
-  // Reduced-motion users never receive animationend, so unblock immediately.
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) emit('canvas-entered')
 })
 
 interface NavGroup {
@@ -322,7 +314,9 @@ defineExpose({ resetScroll })
       </nav>
     </aside>
 
-    <button v-if="mobileOpen" class="workspace-scrim" type="button" :aria-label="t('shell.closeNav')" @click="mobileOpen = false"></button>
+    <Transition name="ui-scrim">
+      <button v-if="mobileOpen" class="workspace-scrim" type="button" :aria-label="t('shell.closeNav')" @click="mobileOpen = false"></button>
+    </Transition>
     <button v-if="openUtility" class="workspace-utility-dismiss" type="button" :aria-label="t('shell.closeNav')" @click="openUtility = null"></button>
 
     <section ref="workspaceMain" class="workspace-main">
@@ -537,7 +531,7 @@ defineExpose({ resetScroll })
           </RouterLink>
         </div>
       </header>
-      <main class="workspace-canvas" @animationend="onCanvasAnimationEnd"><slot /></main>
+      <main class="workspace-canvas"><slot /></main>
     </section>
   </div>
 </template>
@@ -617,7 +611,7 @@ defineExpose({ resetScroll })
   object-fit: contain;
   filter: drop-shadow(0 5px 12px rgba(47, 150, 232, .16));
   transform: translateY(.5px);
-  transition: transform .22s cubic-bezier(.2, .75, .25, 1), filter .18s ease;
+  transition: transform .22s var(--motion-ease-standard), filter .18s ease;
 }
 
 .workspace-brand-row .brand-link:hover .workspace-brand-mark img {
@@ -718,7 +712,7 @@ defineExpose({ resetScroll })
     color .18s ease,
     background-color .18s ease,
     border-color .18s ease,
-    transform .18s cubic-bezier(.2, .75, .25, 1),
+    transform .18s var(--motion-ease-standard),
     box-shadow .18s ease;
 }
 
@@ -734,7 +728,7 @@ defineExpose({ resetScroll })
   opacity: 0;
   transform: translateY(-50%) scaleY(.35);
   transform-origin: center;
-  transition: opacity .16s ease, transform .2s cubic-bezier(.2, .75, .25, 1);
+  transition: opacity .16s ease, transform .2s var(--motion-ease-standard);
 }
 
 .workspace-nav a::after {
@@ -800,7 +794,7 @@ defineExpose({ resetScroll })
   height: 18px;
   flex: 0 0 18px;
   color: #68717d;
-  transition: color .18s ease, transform .18s cubic-bezier(.2, .75, .25, 1);
+  transition: color .18s ease, transform .18s var(--motion-ease-standard);
 }
 
 .workspace-nav a:hover .workspace-nav-icon {
@@ -815,7 +809,7 @@ defineExpose({ resetScroll })
 
 .workspace-nav a > span {
   min-width: 0;
-  transition: color .18s ease, transform .18s cubic-bezier(.2, .75, .25, 1);
+  transition: color .18s ease, transform .18s var(--motion-ease-standard);
 }
 
 .workspace-nav a:hover > span {
@@ -954,7 +948,7 @@ defineExpose({ resetScroll })
   background: #181b20;
   box-shadow: 0 1px 2px rgba(0, 0, 0, .24), inset 0 1px rgba(255, 255, 255, .02);
   transform: translateX(0);
-  transition: transform .2s cubic-bezier(.22, .72, .25, 1), border-color .18s ease, background-color .18s ease;
+  transition: transform .2s var(--motion-ease-standard), border-color .18s ease, background-color .18s ease;
 }
 
 .workspace-mode-indicator.is-admin {

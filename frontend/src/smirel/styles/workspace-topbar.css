@@ -50,7 +50,7 @@
     color .16s ease,
     background-color .16s ease,
     border-color .16s ease,
-    transform .16s cubic-bezier(.2, .75, .25, 1);
+    transform .16s var(--motion-ease-standard);
 }
 
 .workspace-root .workspace-main .workspace-topbar-link .workspace-nav-icon {
@@ -229,7 +229,7 @@
   transition:
     background-color .16s ease,
     border-color .16s ease,
-    transform .16s cubic-bezier(.2, .75, .25, 1);
+    transform .16s var(--motion-ease-standard);
 }
 
 .workspace-root .workspace-main .workspace-profile-link:hover {

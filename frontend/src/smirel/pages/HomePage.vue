@@ -104,7 +104,7 @@ function initRevealMotion() {
 
   if (reducedMotion || typeof IntersectionObserver === 'undefined') {
     root.querySelectorAll<HTMLElement>('[data-reveal]').forEach((target) => {
-      target.classList.add('is-revealed')
+      target.classList.add('is-revealed', 'is-settled')
     })
     return
   }
@@ -115,10 +115,13 @@ function initRevealMotion() {
       const target = entry.target as HTMLElement
       target.classList.add('is-revealed')
       revealObserver?.unobserve(target)
+      // Longest stagger plus reveal is under 700ms; hover motion takes over after.
+      window.setTimeout(() => target.classList.add('is-settled'), 750)
     })
   }, {
-    threshold: 0.13,
-    rootMargin: '0px 0px -7% 0px',
+    // Start as soon as an edge shows, so fast scrolling never lands on a blank.
+    threshold: 0,
+    rootMargin: '0px 0px -2% 0px',
   })
 
   bindRevealTargets(root)

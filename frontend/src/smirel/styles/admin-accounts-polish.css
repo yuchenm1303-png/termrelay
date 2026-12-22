@@ -94,7 +94,7 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-accounts-page {
   border-radius: 12px;
   font-size: 12px;
   letter-spacing: .005em;
-  transition: transform .22s cubic-bezier(.2,.7,.25,1), box-shadow .22s ease,
+  transition: transform .22s var(--motion-ease-standard), box-shadow .22s ease,
               border-color .22s ease, background .22s ease, color .22s ease;
 }
 .workspace-root .admin-accounts-page .create-account-button {
@@ -171,7 +171,7 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-accounts-page {
 }
 .workspace-root .admin-accounts-page .fleet-progress > b {
   background: var(--ac-accent);
-  transition: width .4s cubic-bezier(.2,.7,.25,1);
+  transition: width .4s var(--motion-ease-standard);
 }
 .workspace-root .admin-accounts-page .health-metric .fleet-progress > b { background: #50bd98; }
 

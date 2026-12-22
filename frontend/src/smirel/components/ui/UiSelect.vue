@@ -442,7 +442,7 @@ onBeforeUnmount(() => {
   color: var(--ui-select-muted);
   transform: translateY(var(--ui-select-optical-y));
   transform-origin: 50% 50%;
-  transition: transform .2s cubic-bezier(.2, .78, .2, 1), color .16s ease;
+  transition: transform .2s var(--motion-ease-standard), color .16s ease;
 }
 
 .ui-select__chevron svg {
@@ -584,7 +584,7 @@ onBeforeUnmount(() => {
   color: var(--ui-select-check);
   opacity: 0;
   transform: scale(.84);
-  transition: opacity .14s ease, transform .16s cubic-bezier(.2, .78, .2, 1);
+  transition: opacity .14s ease, transform .16s var(--motion-ease-standard);
 }
 
 .ui-select__check svg {
@@ -621,7 +621,7 @@ onBeforeUnmount(() => {
 .ui-select-popover-top-leave-active {
   transition:
     opacity .15s ease,
-    transform .18s cubic-bezier(.2, .78, .2, 1),
+    transform .18s var(--motion-ease-standard),
     filter .18s ease;
 }
 

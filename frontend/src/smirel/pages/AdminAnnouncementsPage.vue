@@ -4,6 +4,7 @@
 // existing announcement is edited; new announcements go to everyone.
 import { useI18n } from 'vue-i18n'
 import { computed, onMounted, ref } from 'vue'
+import UiDialog from '../components/ui/UiDialog.vue'
 import { api, getErrorMessage } from '../core/api'
 import '../styles/console-table.css'
 
@@ -280,7 +281,7 @@ onMounted(load)
     </footer>
 
     <Teleport to="body">
-      <div v-if="showEditor" class="ct-overlay modal" role="presentation" @keydown.esc="closeEditor">
+      <UiDialog :open="showEditor" :close-on-backdrop="false" class="ct-overlay modal" @close="closeEditor">
         <section class="ct-modal announcement-editor" role="dialog" aria-modal="true" aria-labelledby="announcement-editor-title">
           <header>
             <div>
@@ -328,7 +329,7 @@ onMounted(load)
             </div>
           </form>
         </section>
-      </div>
+      </UiDialog>
     </Teleport>
   </section>
 </template>

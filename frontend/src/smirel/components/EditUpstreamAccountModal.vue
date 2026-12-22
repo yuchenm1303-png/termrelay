@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import UiDialog from './ui/UiDialog.vue'
 import { computed, ref, watch } from 'vue'
 import { api, getErrorMessage } from '../core/api'
 
@@ -87,7 +88,7 @@ watch(() => props.show, (visible) => { if (visible) void load() })
 </script>
 
 <template>
-  <Teleport to="body"><div v-if="show && account" class="backdrop" @click.self="close"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="edit-account-title">
+  <Teleport to="body"><UiDialog :open="show && !!account" class="backdrop" @close="close"><section v-if="account" class="dialog" role="dialog" aria-modal="true" aria-labelledby="edit-account-title">
     <header><div><span>UPSTREAM ACCOUNT</span><h2 id="edit-account-title">{{ t('editAccount.title') }}</h2><p>{{ t('editAccount.hint') }}</p></div><button type="button" :aria-label="t('common.close')" @click="close">×</button></header>
     <main>
       <label>{{ t('editAccount.name') }}<input v-model="name" maxlength="80" /></label>
@@ -105,7 +106,7 @@ watch(() => props.show, (visible) => { if (visible) void load() })
       <p v-if="error" class="error">{{ error }}</p>
     </main>
     <footer><button type="button" @click="close">{{ t('common.cancel') }}</button><button type="button" :disabled="!canSave" @click="submit">{{ saving ? t('editAccount.saving') : t('editAccount.save') }}</button></footer>
-  </section></div></Teleport>
+  </section></UiDialog></Teleport>
 </template>
 
 <style scoped>

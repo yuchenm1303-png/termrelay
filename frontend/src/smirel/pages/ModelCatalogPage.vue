@@ -1018,6 +1018,7 @@ onBeforeUnmount(() => {
   animation: market-shimmer 1.4s linear infinite;
 }
 @keyframes market-shimmer { to { background-position: -220% 0; } }
+@media (prefers-reduced-motion: reduce) { .market-loading > i { animation: none; } }
 
 @media (max-width: 820px) {
   .group-filter-row { grid-template-columns: 1fr; }

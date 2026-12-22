@@ -6,6 +6,7 @@ import UiSelect from '../components/ui/UiSelect.vue'
 // 本页只做记账与核对，不触发任何出金；打款在线下完成，这里回填凭证号。
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import UiDialog from '../components/ui/UiDialog.vue'
 import {
   revenueSplitApi,
   type RevenueSplitBeneficiarySummary,
@@ -951,7 +952,7 @@ onMounted(loadAll)
     </template>
 
     <!-- ---------- 弹窗：生成结算单 ---------- -->
-    <div v-if="createOpen" class="modal-mask" @click.self="createOpen = false">
+    <UiDialog :open="createOpen" class="modal-mask" @close="createOpen = false">
       <div class="modal-card">
         <h3>{{ t('payment.adminRevenueSplit.createSettlementTitle') }}</h3>
         <p class="card-hint">{{ t('payment.adminRevenueSplit.createSettlementHint') }}</p>
@@ -984,10 +985,10 @@ onMounted(loadAll)
           </button>
         </footer>
       </div>
-    </div>
+    </UiDialog>
 
     <!-- ---------- 弹窗：标记已打款 ---------- -->
-    <div v-if="payOpen" class="modal-mask" @click.self="payOpen = false">
+    <UiDialog :open="payOpen" class="modal-mask" @close="payOpen = false">
       <div class="modal-card">
         <h3>{{ t('payment.adminRevenueSplit.markPaidTitle') }}</h3>
         <p class="card-hint">{{ t('payment.adminRevenueSplit.confirmMarkPaid') }}</p>
@@ -1012,10 +1013,10 @@ onMounted(loadAll)
           </button>
         </footer>
       </div>
-    </div>
+    </UiDialog>
 
     <!-- ---------- 弹窗：结算单详情 ---------- -->
-    <div v-if="detailOpen" class="modal-mask" @click.self="closeDetail">
+    <UiDialog :open="detailOpen" class="modal-mask" @close="closeDetail">
       <div class="modal-card wide">
         <h3>
           {{ t('payment.adminRevenueSplit.settlementDetail') }} #{{ detailSettlement?.id }}
@@ -1072,7 +1073,7 @@ onMounted(loadAll)
           </button>
         </footer>
       </div>
-    </div>
+    </UiDialog>
   </section>
 </template>
 
