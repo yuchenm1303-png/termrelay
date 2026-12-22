@@ -147,88 +147,6 @@
   color: #7f8b96;
 }
 
-.workspace-root .api-keys-page .keys-overview .keys-metric-status {
-  min-height: 25px;
-  margin: 0 0 1px;
-  padding: 0 9px;
-  border: 1px solid rgba(71, 204, 146, .17);
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #68d7a9;
-  background: rgba(71, 204, 146, .075);
-  font-size: .66rem;
-  font-weight: 760;
-  line-height: 1;
-  letter-spacing: .055em;
-}
-
-.workspace-root .api-keys-page .keys-overview .keys-metric-status i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #4ed39e;
-  box-shadow: 0 0 0 4px rgba(78, 211, 158, .07);
-}
-
-.workspace-root .api-keys-page .keys-overview .keys-metric-decoration {
-  position: absolute;
-  z-index: 1;
-  right: 14px;
-  bottom: 10px;
-  pointer-events: none;
-  opacity: .42;
-}
-
-.workspace-root .api-keys-page .keys-overview .keys-metric-decoration--key {
-  width: 76px;
-  height: 76px;
-  right: -14px;
-  bottom: -28px;
-  border: 13px solid rgba(var(--metric-accent-rgb), .045);
-  border-radius: 50%;
-}
-
-.workspace-root .api-keys-page .keys-overview .keys-metric-decoration--layers {
-  width: 78px;
-  height: 48px;
-  right: 9px;
-  bottom: 15px;
-  border-radius: 50%;
-  background:
-    linear-gradient(145deg, transparent 45%, rgba(var(--metric-accent-rgb), .075) 46% 59%, transparent 60%),
-    linear-gradient(145deg, transparent 58%, rgba(var(--metric-accent-rgb), .045) 59% 70%, transparent 71%);
-  transform: skewY(-3deg);
-}
-
-.workspace-root .api-keys-page .keys-overview .keys-metric-decoration--signal {
-  width: 54px;
-  height: 43px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  gap: 6px;
-}
-
-.workspace-root .api-keys-page .keys-overview .keys-metric-decoration--signal i {
-  width: 8px;
-  border-radius: 999px;
-  background: rgba(var(--metric-accent-rgb), .12);
-}
-
-.workspace-root .api-keys-page .keys-overview .keys-metric-decoration--signal i:nth-child(1) {
-  height: 17px;
-}
-
-.workspace-root .api-keys-page .keys-overview .keys-metric-decoration--signal i:nth-child(2) {
-  height: 27px;
-}
-
-.workspace-root .api-keys-page .keys-overview .keys-metric-decoration--signal i:nth-child(3) {
-  height: 39px;
-}
-
 /* Light theme ------------------------------------------------------------ */
 
 html.smirel-app[data-theme='light'] .workspace-root .api-keys-page .keys-overview .keys-overview-card {
@@ -274,21 +192,6 @@ html.smirel-app[data-theme='light'] .workspace-root .api-keys-page .keys-overvie
   color: #748291;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .api-keys-page .keys-overview .keys-metric-status {
-  border-color: #cdebdc;
-  color: #16845f;
-  background: #edf9f3;
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .api-keys-page .keys-overview .keys-metric-status i {
-  background: #20b77e;
-  box-shadow: 0 0 0 4px rgba(32, 183, 126, .08);
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .api-keys-page .keys-overview .keys-metric-decoration--signal i {
-  background: rgba(var(--metric-accent-rgb), .12);
-}
-
 /* Responsive ------------------------------------------------------------- */
 
 @media (max-width: 900px) {
@@ -320,10 +223,6 @@ html.smirel-app[data-theme='light'] .workspace-root .api-keys-page .keys-overvie
 
   .workspace-root .api-keys-page .keys-overview .keys-overview-card {
     min-height: 100px;
-  }
-
-  .workspace-root .api-keys-page .keys-overview .keys-metric-decoration {
-    right: 18px;
   }
 }
 

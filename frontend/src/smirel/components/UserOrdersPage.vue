@@ -14,6 +14,7 @@ import {
   type RevenueSplitEntry,
 } from '../api/payment'
 import { getErrorMessage } from '../core/api'
+import { formatBalance } from '../core/money'
 import PaymentStatusBadge from './payment/PaymentStatusBadge.vue'
 
 const { t } = useI18n()
@@ -300,7 +301,6 @@ function viewOrder(o: PaymentOrder) {
           <span class="eyebrow">{{ t('payment.ordersTotal') }}</span>
           <strong>{{ total }}</strong>
         </div>
-        <span class="stat-decoration stat-decoration--rings" aria-hidden="true"></span>
       </article>
 
       <article class="stat stat--completed">
@@ -314,7 +314,6 @@ function viewOrder(o: PaymentOrder) {
           <span class="eyebrow">{{ t('payment.ordersCompleted') }}</span>
           <strong>{{ completedCount }}</strong>
         </div>
-        <span class="stat-decoration stat-decoration--check" aria-hidden="true"></span>
       </article>
 
       <article class="stat stat--paid">
@@ -333,9 +332,6 @@ function viewOrder(o: PaymentOrder) {
             <span v-if="Object.keys(totalsByCurrency).length === 0">—</span>
           </strong>
         </div>
-        <span class="stat-decoration stat-decoration--bars" aria-hidden="true">
-          <i></i><i></i><i></i>
-        </span>
       </article>
     </section>
 
@@ -438,7 +434,7 @@ function viewOrder(o: PaymentOrder) {
             </div>
             <div>
               <dt>{{ t('payment.refund.bonusBalance') }}</dt>
-              <dd class="mono">{{ fmtMoney(refundPreview.bonus_balance, refundPreview.currency) }}</dd>
+              <dd class="mono">{{ formatBalance(refundPreview.bonus_balance) }}</dd>
             </div>
             <div class="span-2">
               <dt>{{ t('payment.refund.policy') }}</dt>
@@ -478,23 +474,23 @@ function viewOrder(o: PaymentOrder) {
             <dl class="refund-breakdown">
               <div>
                 <dt>{{ t('payment.refund.ledgerPrincipalCredit') }}</dt>
-                <dd class="mono">{{ fmtMoney(refundPreview.ledger.principal_credit, refundPreview.currency) }}</dd>
+                <dd class="mono">{{ formatBalance(refundPreview.ledger.principal_credit) }}</dd>
               </div>
               <div>
                 <dt>{{ t('payment.refund.ledgerPrincipalDebit') }}</dt>
-                <dd class="mono">{{ fmtMoney(refundPreview.ledger.principal_debit, refundPreview.currency) }}</dd>
+                <dd class="mono">{{ formatBalance(refundPreview.ledger.principal_debit) }}</dd>
               </div>
               <div>
                 <dt>{{ t('payment.refund.ledgerPrincipalLeft') }}</dt>
-                <dd class="mono">{{ fmtMoney(refundPreview.ledger.principal_left, refundPreview.currency) }}</dd>
+                <dd class="mono">{{ formatBalance(refundPreview.ledger.principal_left) }}</dd>
               </div>
               <div v-if="refundPreview.ledger.bonus_credit > 0">
                 <dt>{{ t('payment.refund.ledgerBonusCredit') }}</dt>
-                <dd class="mono">{{ fmtMoney(refundPreview.ledger.bonus_credit, refundPreview.currency) }}</dd>
+                <dd class="mono">{{ formatBalance(refundPreview.ledger.bonus_credit) }}</dd>
               </div>
               <div v-if="refundPreview.ledger.bonus_left > 0">
                 <dt>{{ t('payment.refund.ledgerBonusLeft') }}</dt>
-                <dd class="mono">{{ fmtMoney(refundPreview.ledger.bonus_left, refundPreview.currency) }}</dd>
+                <dd class="mono">{{ formatBalance(refundPreview.ledger.bonus_left) }}</dd>
               </div>
             </dl>
             <p v-if="refundPreview.ledger.frozen" class="refund-note">
@@ -508,7 +504,7 @@ function viewOrder(o: PaymentOrder) {
             <ul class="refund-entries">
               <li v-for="e in refundPreview.ledger_entries" :key="e.id">
                 <span>{{ entryLabel(e) }}</span>
-                <span class="mono">{{ fmtMoney(e.amount, refundPreview.currency) }}</span>
+                <span class="mono">{{ formatBalance(e.amount) }}</span>
                 <span class="refund-entry-time">{{ fmtDate(e.created_at) }}</span>
               </li>
             </ul>
@@ -746,56 +742,6 @@ function viewOrder(o: PaymentOrder) {
   font-weight: 720;
   letter-spacing: 0.055em;
 }
-
-.stat-decoration {
-  position: absolute;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.42;
-}
-
-.stat-decoration--rings {
-  width: 86px;
-  height: 86px;
-  right: -24px;
-  bottom: -34px;
-  border: 13px solid rgba(var(--stat-accent), 0.05);
-  border-radius: 50%;
-  box-shadow: 0 0 0 13px rgba(var(--stat-accent), 0.025);
-}
-
-.stat-decoration--check {
-  width: 72px;
-  height: 72px;
-  right: -8px;
-  bottom: -18px;
-  border: 1px solid rgba(var(--stat-accent), 0.08);
-  border-radius: 50%;
-  box-shadow:
-    inset 0 0 0 11px rgba(var(--stat-accent), 0.028),
-    inset 0 0 0 24px rgba(var(--stat-accent), 0.018);
-}
-
-.stat-decoration--bars {
-  right: 18px;
-  bottom: 16px;
-  width: 54px;
-  height: 44px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  gap: 6px;
-}
-
-.stat-decoration--bars i {
-  width: 8px;
-  border-radius: 999px;
-  background: rgba(var(--stat-accent), 0.10);
-}
-
-.stat-decoration--bars i:nth-child(1) { height: 16px; }
-.stat-decoration--bars i:nth-child(2) { height: 27px; }
-.stat-decoration--bars i:nth-child(3) { height: 40px; }
 
 :global(html.smirel-app[data-theme='light'] .orders-page .stat ){
   border-color: #dce3e9;

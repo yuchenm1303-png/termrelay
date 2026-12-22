@@ -39,12 +39,6 @@ interface NavGroup {
   items: NavItem[]
 }
 
-interface TopbarLink {
-  label: string
-  path: string
-  icon: string
-}
-
 type UtilityPanel = 'notifications' | 'language' | 'theme'
 type WorkspaceMode = 'user' | 'admin'
 
@@ -179,18 +173,6 @@ const breadcrumbGroupLabel = computed(() => (
     ? activeGroupLabel.value
     : ''
 ))
-
-const topbarLinks = computed<TopbarLink[]>(() => isAdminWorkspace.value
-  ? [
-      { label: t('quick.model'), path: '/admin/groups', icon: 'layers' },
-      { label: t('quick.upstream'), path: '/admin/accounts', icon: 'server' },
-      { label: t('quick.monitor'), path: '/admin/ops', icon: 'activity' },
-    ]
-  : [
-      ...(featureVisible('model-catalog') ? [{ label: t('quick.model'), path: '/model-plaza', icon: 'layers' }] : []),
-      { label: t('quick.keys'), path: '/keys', icon: 'key' },
-      { label: t('quick.usage'), path: '/usage', icon: 'chart' },
-    ])
 
 const languageOptions = computed(() => [
   { value: 'zh-CN' as SmirelLocale, label: t('utility.chinese') },
@@ -334,9 +316,6 @@ defineExpose({ resetScroll })
             <WorkspaceNavIcon name="panel-left-open" />
           </button>
           <nav :key="route.path" class="workspace-breadcrumb" :aria-label="t('shell.currentLocation')">
-            <span class="workspace-breadcrumb-home" aria-hidden="true">
-              <WorkspaceNavIcon name="dashboard" />
-            </span>
             <span class="workspace-breadcrumb-root">{{ isAdminWorkspace ? t('shell.adminConsole') : t('shell.userConsole') }}</span>
             <span class="workspace-breadcrumb-separator" aria-hidden="true">/</span>
             <template v-if="breadcrumbGroupLabel">
@@ -348,19 +327,6 @@ defineExpose({ resetScroll })
         </div>
 
         <div class="workspace-topbar-actions">
-          <RouterLink
-            v-for="item in topbarLinks"
-            :key="item.path"
-            :to="item.path"
-            class="workspace-topbar-link"
-            :class="{ active: route.path === item.path || route.path.startsWith(`${item.path}/`) }"
-            :aria-label="item.label"
-            :title="item.label"
-          >
-            <WorkspaceNavIcon :name="item.icon" />
-            <span>{{ item.label }}</span>
-          </RouterLink>
-
           <div v-if="isAdmin" class="workspace-mode-switch" role="group" :aria-label="workspaceModeLabels.switcher">
             <span class="workspace-mode-indicator" :class="{ 'is-admin': isAdminWorkspace }" aria-hidden="true"></span>
             <button
@@ -385,7 +351,7 @@ defineExpose({ resetScroll })
             </button>
           </div>
 
-          <span class="workspace-topbar-divider" aria-hidden="true"></span>
+          <span v-if="isAdmin" class="workspace-topbar-divider" aria-hidden="true"></span>
 
           <div class="workspace-utility-control">
             <button
@@ -716,42 +682,11 @@ defineExpose({ resetScroll })
     box-shadow .18s ease;
 }
 
-.workspace-nav a::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 2px;
-  height: 20px;
-  border-radius: 999px;
-  background: #67baf1;
-  opacity: 0;
-  transform: translateY(-50%) scaleY(.35);
-  transform-origin: center;
-  transition: opacity .16s ease, transform .2s var(--motion-ease-standard);
-}
-
-.workspace-nav a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: linear-gradient(90deg, rgba(52, 151, 221, .075), rgba(52, 151, 221, .018) 64%, transparent);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .18s ease;
-}
-
 .workspace-nav a:hover {
   border-color: #252d36;
   background: #11151b;
   color: #eef2f6;
   transform: translateX(2px);
-}
-
-.workspace-nav a:hover::after {
-  opacity: 1;
 }
 
 .workspace-nav a:active {
@@ -771,16 +706,6 @@ defineExpose({ resetScroll })
   background: #121d28;
   color: #f7fafc;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .018);
-}
-
-.workspace-nav a.active::before {
-  opacity: 1;
-  transform: translateY(-50%) scaleY(1);
-}
-
-.workspace-nav a.active::after {
-  opacity: 1;
-  background: linear-gradient(90deg, rgba(47, 150, 232, .12), rgba(47, 150, 232, .025) 72%, transparent);
 }
 
 .workspace-nav a.active:hover {
@@ -878,48 +803,6 @@ defineExpose({ resetScroll })
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.workspace-topbar-link {
-  min-height: 36px;
-  padding: 0 11px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: #858d98;
-  font-size: .72rem;
-  font-weight: 570;
-  white-space: nowrap;
-  transition: color .15s ease, background-color .15s ease, border-color .15s ease;
-}
-
-.workspace-topbar-link .workspace-nav-icon {
-  width: 17px;
-  height: 17px;
-  flex-basis: 17px;
-  color: #68717d;
-}
-
-.workspace-topbar-link:hover {
-  border-color: #292e36;
-  background: #121419;
-  color: #e2e6eb;
-}
-
-.workspace-topbar-link:hover .workspace-nav-icon {
-  color: #b6bec8;
-}
-
-.workspace-topbar-link.active {
-  border-color: #273644;
-  background: #111c27;
-  color: #dcecf8;
-}
-
-.workspace-topbar-link.active .workspace-nav-icon {
-  color: #73bdf2;
 }
 
 .workspace-mode-switch {
@@ -1369,8 +1252,6 @@ defineExpose({ resetScroll })
 
 @media (prefers-reduced-motion: reduce) {
   .workspace-nav a,
-  .workspace-nav a::before,
-  .workspace-nav a::after,
   .workspace-nav-icon,
   .workspace-nav a > span,
   .workspace-mode-indicator {
@@ -1388,15 +1269,6 @@ defineExpose({ resetScroll })
 }
 
 @media (max-width: 1260px) {
-  .workspace-topbar-link {
-    width: 36px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .workspace-topbar-link > span {
-    display: none;
-  }
 
   .workspace-mode-switch {
     width: 108px;
@@ -1438,7 +1310,6 @@ defineExpose({ resetScroll })
   .workspace-breadcrumb-root,
   .workspace-breadcrumb-group,
   .workspace-breadcrumb-separator,
-  .workspace-topbar-link,
   .workspace-topbar-divider {
     display: none;
   }

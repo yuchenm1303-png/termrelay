@@ -97,7 +97,6 @@ onMounted(loadHistory)
   <section class="workspace-page ct-page redeem-user-page">
     <header class="ct-heading">
       <div>
-        <div class="ct-eyebrow"><i></i><span>REDEEM</span></div>
         <h1>{{ t('redeem.title') }}</h1>
         <p>{{ t('redeem.lead') }}</p>
       </div>

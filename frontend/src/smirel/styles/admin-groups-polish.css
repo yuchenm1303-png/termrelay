@@ -21,23 +21,6 @@
   max-width: 820px;
 }
 
-.workspace-root .groups-page .kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #75818c;
-  font-size: .64rem;
-  letter-spacing: .15em;
-}
-
-.workspace-root .groups-page .kicker::before {
-  content: '';
-  width: 20px;
-  height: 1px;
-  background: currentColor;
-  opacity: .55;
-}
-
 .workspace-root .groups-page .page-head h1 {
   margin-top: 10px;
   font-size: clamp(2.05rem, 3vw, 2.55rem);

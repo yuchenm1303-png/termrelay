@@ -44,6 +44,8 @@ import './smirel/styles/admin-channels-polish.css'
 import './smirel/styles/model-card-finish.css'
 import './smirel/styles/admin-ops-polish.css'
 import './smirel/styles/admin-consistency.css'
+import './smirel/styles/console-quiet.css'
+import './smirel/styles/public-page.css'
 
 async function bootstrap() {
   document.documentElement.classList.add('smirel-app')

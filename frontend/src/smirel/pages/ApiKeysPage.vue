@@ -75,7 +75,6 @@ const ipBlacklist = ref('')
 const isZh = computed(() => locale.value === 'zh-CN')
 const copy = computed(() => isZh.value
   ? {
-      kicker: 'ACCESS CREDENTIALS',
       title: 'API 密钥',
       description: '创建和管理用于调用 Muxway API 的访问凭证，并明确绑定计费与路由分组。',
       refresh: '刷新',
@@ -137,7 +136,6 @@ const copy = computed(() => isZh.value
       selectGroup: '请选择一个可用分组后再创建。',
     }
   : {
-      kicker: 'ACCESS CREDENTIALS',
       title: 'API Keys',
       description: 'Create and manage credentials for the Muxway API with explicit billing and routing groups.',
       refresh: 'Refresh',
@@ -439,7 +437,6 @@ onBeforeUnmount(() => {
   <section class="workspace-page api-keys-page">
     <header class="keys-page-heading">
       <div class="keys-page-heading-copy">
-        <span>{{ copy.kicker }}</span>
         <h1>{{ copy.title }}</h1>
         <p>{{ copy.description }}</p>
       </div>
@@ -502,7 +499,6 @@ onBeforeUnmount(() => {
             <small class="keys-metric-secondary">/ {{ keys.length }}</small>
           </div>
         </div>
-        <span class="keys-metric-decoration keys-metric-decoration--key" aria-hidden="true"></span>
       </article>
 
       <article class="keys-overview-card keys-overview-card--groups">
@@ -521,7 +517,6 @@ onBeforeUnmount(() => {
             <small class="keys-metric-secondary keys-metric-rate">{{ groups.length ? `${effectiveRate(groups[0]).toFixed(2)}×+` : '—' }}</small>
           </div>
         </div>
-        <span class="keys-metric-decoration keys-metric-decoration--layers" aria-hidden="true"></span>
       </article>
 
       <article class="keys-overview-card keys-overview-card--concurrency">
@@ -534,12 +529,8 @@ onBeforeUnmount(() => {
           <span class="keys-metric-label">{{ copy.concurrency }}</span>
           <div class="keys-metric-value-row">
             <strong>{{ totalConcurrency }}</strong>
-            <small class="keys-metric-status"><i></i>LIVE</small>
           </div>
         </div>
-        <span class="keys-metric-decoration keys-metric-decoration--signal" aria-hidden="true">
-          <i></i><i></i><i></i>
-        </span>
       </article>
     </section>
 
@@ -618,7 +609,6 @@ onBeforeUnmount(() => {
         <template v-else>
           <header class="keys-modal-header">
             <div>
-              <span>{{ copy.kicker }}</span>
               <h2>{{ copy.createTitle }}</h2>
               <p>{{ copy.createHint }}</p>
             </div>

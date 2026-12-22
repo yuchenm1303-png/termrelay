@@ -498,7 +498,6 @@ onMounted(() => {
   <section class="admin-accounts-page">
     <header class="accounts-heading">
       <div class="accounts-heading-copy">
-        <span class="accounts-kicker">{{ t('accountsAdmin.kicker') }}</span>
         <div class="accounts-title-line">
           <h1>{{ t('accountsAdmin.title') }}</h1>
           <span class="fleet-state" :class="{ attention: issueCount > 0 }">
@@ -851,16 +850,6 @@ onMounted(() => {
 
 .accounts-heading-copy {
   min-width: 0;
-}
-
-.accounts-kicker {
-  display: block;
-  margin-bottom: 9px;
-  color: #68717d;
-  font-size: .66rem;
-  line-height: 1;
-  font-weight: 680;
-  letter-spacing: .08em;
 }
 
 .accounts-title-line {

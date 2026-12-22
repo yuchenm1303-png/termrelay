@@ -260,7 +260,6 @@ onMounted(load)
   <section class="workspace-page ct-page redeem-page">
     <header class="ct-heading">
       <div>
-        <div class="ct-eyebrow"><i></i><span>REDEEM CODES</span></div>
         <h1>{{ t('redeemAdmin.title') }}</h1>
         <p>{{ t('redeemAdmin.lead') }}</p>
       </div>
@@ -359,7 +358,6 @@ onMounted(load)
         <section class="ct-modal redeem-generate" role="dialog" aria-modal="true" aria-labelledby="redeem-generate-title">
           <header>
             <div>
-              <span class="ct-eyebrow"><i></i><span>GENERATE</span></span>
               <h2 id="redeem-generate-title">{{ generated.length ? t('redeemAdmin.generatedNotice', { count: generated.length }) : t('redeemAdmin.generate') }}</h2>
             </div>
             <button type="button" class="ct-button" @click="closeGenerate">{{ t('common.close') }}</button>

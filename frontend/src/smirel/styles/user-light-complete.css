@@ -22,7 +22,6 @@ html.smirel-app[data-theme='light'] .workspace-root .user-quick-panel nav strong
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .user-console-heading p,
-html.smirel-app[data-theme='light'] .workspace-root .user-console-eyebrow,
 html.smirel-app[data-theme='light'] .workspace-root .user-panel-label,
 html.smirel-app[data-theme='light'] .workspace-root .user-usage-surface > header span,
 html.smirel-app[data-theme='light'] .workspace-root .user-lifetime-panel > header span,
@@ -122,11 +121,6 @@ html.smirel-app[data-theme='light'] .workspace-root .user-console-lower .user-qu
   background: #ffffff;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .user-console-lower .user-lifetime-panel > header::after,
-html.smirel-app[data-theme='light'] .workspace-root .user-console-lower .user-quick-panel > header::after {
-  background: #cfd6dd;
-}
-
 /* -------------------------------------------------------------------------
  * User usage analytics
  * ------------------------------------------------------------------------- */
@@ -144,7 +138,6 @@ html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .usage-cost
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .usage-heading p,
-html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .usage-eyebrow,
 html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .summary-copy > span,
 html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .summary-copy > small,
 html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .panel-heading small,
@@ -292,10 +285,6 @@ html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .model-dist
     0 1px 2px rgba(35, 49, 63, .035);
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .model-distribution-panel::before {
-  background: linear-gradient(90deg, transparent, rgba(52, 145, 210, .34), transparent);
-}
-
 html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .model-distribution-panel .panel-heading {
   border-bottom-color: #e4e9ee;
   background: linear-gradient(180deg, rgba(52, 145, 210, .018), transparent);
@@ -413,7 +402,6 @@ html.smirel-app[data-theme='light'] .workspace-root .billing-page .secure {
   color: #6e7984;
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .billing-route-page .billing-eyebrow,
 html.smirel-app[data-theme='light'] .workspace-root .billing-route-page .billing-assurance {
   border-color: #d9e4ec;
   color: #587089;
@@ -933,10 +921,6 @@ html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .usage-log-
   box-shadow:
     0 1px 2px rgba(22, 34, 46, .025),
     0 14px 34px rgba(37, 53, 69, .065);
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .usage-log-panel::before {
-  background: linear-gradient(90deg, #4c9bd3, rgba(76, 155, 211, .10));
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .usage-log-heading {

@@ -34,65 +34,6 @@
   gap: 6px;
 }
 
-.workspace-root .workspace-main .workspace-topbar-link {
-  min-height: 35px;
-  padding: 0 11px;
-  gap: 8px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  color: #8a929d;
-  background: transparent;
-  font-size: .78rem;
-  line-height: 1;
-  font-weight: 600;
-  letter-spacing: -.006em;
-  transition:
-    color .16s ease,
-    background-color .16s ease,
-    border-color .16s ease,
-    transform .16s var(--motion-ease-standard);
-}
-
-.workspace-root .workspace-main .workspace-topbar-link .workspace-nav-icon {
-  width: 16px;
-  height: 16px;
-  flex-basis: 16px;
-  color: #68727d;
-  transform: none;
-}
-
-.workspace-root .workspace-main .workspace-topbar-link:hover {
-  border-color: #262b32;
-  background: #111419;
-  color: #e0e4e9;
-  transform: translateY(-1px);
-}
-
-.workspace-root .workspace-main .workspace-topbar-link:hover .workspace-nav-icon {
-  color: #b4bdc7;
-  transform: none;
-}
-
-.workspace-root .workspace-main .workspace-topbar-link:active {
-  transform: translateY(0) scale(.985);
-}
-
-.workspace-root .workspace-main .workspace-topbar-link:focus-visible {
-  outline: none;
-  border-color: #35536b;
-  box-shadow: 0 0 0 3px rgba(47, 150, 232, .09);
-}
-
-.workspace-root .workspace-main .workspace-topbar-link.active {
-  border-color: #263646;
-  background: #101923;
-  color: #e2edf6;
-}
-
-.workspace-root .workspace-main .workspace-topbar-link.active .workspace-nav-icon {
-  color: #6fb8e9;
-}
-
 .workspace-root .workspace-main .workspace-topbar-divider {
   width: 1px;
   height: 20px;
@@ -293,14 +234,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .workspace-root .workspace-main .workspace-topbar-link,
   .workspace-root .workspace-main .workspace-profile-link,
   .workspace-root .workspace-main .workspace-profile-chevron {
     transition: none;
   }
 
-  .workspace-root .workspace-main .workspace-topbar-link:hover,
-  .workspace-root .workspace-main .workspace-topbar-link:active,
   .workspace-root .workspace-main .workspace-profile-link:hover,
   .workspace-root .workspace-main .workspace-profile-link:active,
   .workspace-root .workspace-main .workspace-profile-link:hover .workspace-profile-chevron {
@@ -310,29 +248,6 @@
 
 /* English quick-link labels run about 40% wider than the Chinese ones, so
  * they collapse to icons earlier to keep the breadcrumb title whole. */
-@media (max-width: 1520px) {
-  html[lang|='en'] .workspace-root .workspace-main .workspace-topbar-link {
-    width: 35px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  html[lang|='en'] .workspace-root .workspace-main .workspace-topbar-link > span {
-    display: none;
-  }
-}
-
-@media (max-width: 1320px) {
-  .workspace-root .workspace-main .workspace-topbar-link {
-    width: 35px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .workspace-root .workspace-main .workspace-topbar-link > span {
-    display: none;
-  }
-}
 
 @media (max-width: 1120px) {
   .workspace-root .workspace-main .workspace-topbar.workspace-topbar--contextual {
@@ -360,7 +275,6 @@
   .workspace-root .workspace-main .workspace-breadcrumb-root,
   .workspace-root .workspace-main .workspace-breadcrumb-group,
   .workspace-root .workspace-main .workspace-breadcrumb-separator,
-  .workspace-root .workspace-main .workspace-topbar-link,
   .workspace-root .workspace-main .workspace-topbar-divider {
     display: none;
   }

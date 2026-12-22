@@ -202,7 +202,6 @@ onMounted(load)
   <section class="workspace-page ct-page announcements-admin-page">
     <header class="ct-heading">
       <div>
-        <div class="ct-eyebrow"><i></i><span>ANNOUNCEMENTS</span></div>
         <h1>{{ t('announcementsAdmin.title') }}</h1>
         <p>{{ t('announcementsAdmin.lead') }}</p>
       </div>
@@ -285,7 +284,6 @@ onMounted(load)
         <section class="ct-modal announcement-editor" role="dialog" aria-modal="true" aria-labelledby="announcement-editor-title">
           <header>
             <div>
-              <span class="ct-eyebrow"><i></i><span>{{ editing ? `#${editing.id}` : 'NEW' }}</span></span>
               <h2 id="announcement-editor-title">{{ editorTitle }}</h2>
             </div>
             <button type="button" class="ct-button" @click="closeEditor">{{ t('common.close') }}</button>

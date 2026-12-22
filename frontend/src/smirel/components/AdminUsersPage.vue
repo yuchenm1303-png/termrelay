@@ -38,7 +38,6 @@ interface PaginatedUsers {
 const PAGE_SIZE = 20
 
 const zh = {
-  eyebrow: 'USER MANAGEMENT',
   addUser: '新增用户',
   selfBalance: '我的测试余额',
   selfBalanceHint: '管理员测试专用 · 不经过支付渠道',
@@ -123,7 +122,6 @@ const zh = {
 }
 
 const en = {
-  eyebrow: 'USER MANAGEMENT',
   addUser: 'Add user',
   selfBalance: 'My test balance',
   selfBalanceHint: 'Admin testing only · no payment order is created',
@@ -582,7 +580,6 @@ onMounted(() => void refreshAll())
   <div class="admin-users-page">
     <header class="admin-users-heading">
       <div class="admin-users-heading-copy">
-        <div class="admin-users-eyebrow"><span></span>{{ copy.eyebrow }}</div>
         <h1>{{ t('nav.adminUsers') }}</h1>
         <p>{{ t('workspace.descriptions.adminUsers') }}</p>
       </div>
@@ -788,16 +785,6 @@ onMounted(() => void refreshAll())
 }
 
 .admin-users-heading-copy { min-width: 0; }
-.admin-users-eyebrow {
-  margin-bottom: 10px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #66707c;
-  font: 700 .66rem/1 var(--font-mono);
-  letter-spacing: .12em;
-}
-.admin-users-eyebrow > span { width: 18px; height: 1px; background: #3199ea; }
 .admin-users-heading h1 { margin: 0; color: #f5f6f8; font-size: 2rem; line-height: 1.12; font-weight: 680; letter-spacing: -.035em; }
 .admin-users-heading p { margin: 9px 0 0; color: #858c96; font-size: .88rem; line-height: 1.55; }
 .admin-users-heading-actions { display: flex; gap: 9px; align-items: center; }

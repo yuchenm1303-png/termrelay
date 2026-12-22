@@ -53,13 +53,6 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-accounts-page {
   padding: 9px 2px 26px;
   gap: 20px;
 }
-.workspace-root .admin-accounts-page .accounts-kicker {
-  margin-bottom: 10px;
-  color: var(--ac-muted);
-  font-size: 11px;
-  letter-spacing: .10em;
-  font-weight: 690;
-}
 .workspace-root .admin-accounts-page .accounts-title-line { gap: 14px; flex-wrap: wrap; }
 .workspace-root .admin-accounts-page .accounts-heading h1 {
   color: var(--ac-ink);

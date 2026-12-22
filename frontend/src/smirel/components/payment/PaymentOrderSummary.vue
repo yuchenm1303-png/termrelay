@@ -1,40 +1,25 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { formatBalance, formatCurrency, paymentFee } from '../../core/money'
 
 const props = defineProps<{
+  /** Amount before the fee, in the payment currency. */
   amount: number
   feeRate: number
-  payAmount?: number
   currency?: string
+  /** Balance the account receives (USD). Omit for subscriptions. */
+  credit?: number
   productName?: string
 }>()
 
 const { t } = useI18n()
 
-const feeAmount = computed(() => {
-  if (!props.feeRate || props.feeRate <= 0) return 0
-  return Number((props.amount * props.feeRate / 100).toFixed(4))
-})
-
-const receiveAmount = computed(() => {
-  if (typeof props.payAmount === 'number') return props.payAmount
-  return Number((props.amount - feeAmount.value).toFixed(2))
-})
-
-const fmt = (v: number) => {
-  const cur = props.currency || 'CNY'
-  try {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur, maximumFractionDigits: 2 }).format(v)
-  } catch {
-    return `${cur} ${v.toFixed(2)}`
-  }
-}
-
-const feeLabel = computed(() => {
-  if (!props.feeRate || props.feeRate <= 0) return t('payment.feeValue')
-  return `${props.feeRate}% · ${fmt(feeAmount.value)}`
-})
+const currency = computed(() => props.currency || 'CNY')
+const fee = computed(() => paymentFee(props.amount, props.feeRate, currency.value))
+const feeLabel = computed(() => fee.value > 0
+  ? `${props.feeRate}% · ${formatCurrency(fee.value, currency.value)}`
+  : t('payment.feeValue'))
 </script>
 
 <template>
@@ -45,16 +30,20 @@ const feeLabel = computed(() => {
     </header>
     <ul>
       <li>
-        <span>{{ t('payment.amountLabel') }}</span>
-        <strong>{{ fmt(amount) }}</strong>
+        <span>{{ t(credit === undefined ? 'payment.planPriceLabel' : 'payment.amountLabel') }}</span>
+        <strong>{{ formatCurrency(amount, currency) }}</strong>
       </li>
       <li>
         <span>{{ t('payment.feeLabel') }}</span>
         <strong>{{ feeLabel }}</strong>
       </li>
-      <li class="receive">
+      <li v-if="credit !== undefined">
         <span>{{ t('payment.receiveLabel') }}</span>
-        <strong>{{ fmt(receiveAmount) }}</strong>
+        <strong>{{ formatBalance(credit) }}</strong>
+      </li>
+      <li class="receive">
+        <span>{{ t('payment.payLabel') }}</span>
+        <strong>{{ formatCurrency(amount + fee, currency) }}</strong>
       </li>
     </ul>
   </section>

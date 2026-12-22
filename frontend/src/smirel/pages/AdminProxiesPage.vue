@@ -401,7 +401,6 @@ onMounted(load)
   <section class="workspace-page ct-page proxies-page">
     <header class="ct-heading">
       <div>
-        <div class="ct-eyebrow"><i></i><span>PROXIES</span></div>
         <h1>{{ t('proxiesAdmin.title') }}</h1>
         <p>{{ t('proxiesAdmin.lead') }}</p>
       </div>
@@ -506,7 +505,6 @@ onMounted(load)
         <section class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="proxy-form-title">
           <header>
             <div>
-              <span class="ct-eyebrow"><i></i><span>{{ editing ? 'EDIT' : 'CREATE' }}</span></span>
               <h2 id="proxy-form-title">{{ editing ? t('proxiesAdmin.editTitle', { name: editing.name }) : t('proxiesAdmin.create') }}</h2>
             </div>
             <button type="button" class="ct-button" @click="showForm = false">{{ t('common.close') }}</button>
@@ -575,7 +573,6 @@ onMounted(load)
         <section class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="proxy-bulk-title">
           <header>
             <div>
-              <span class="ct-eyebrow"><i></i><span>BULK</span></span>
               <h2 id="proxy-bulk-title">{{ t('proxiesAdmin.bulk.title') }}</h2>
             </div>
             <button type="button" class="ct-button" @click="showBulk = false">{{ t('common.close') }}</button>
@@ -599,7 +596,6 @@ onMounted(load)
         <section v-if="qualityFor" class="ct-modal proxy-quality" role="dialog" aria-modal="true" aria-labelledby="proxy-quality-title">
           <header>
             <div>
-              <span class="ct-eyebrow"><i></i><span>QUALITY</span></span>
               <h2 id="proxy-quality-title">{{ t('proxiesAdmin.quality.title', { name: qualityFor.name }) }}</h2>
             </div>
             <button type="button" class="ct-button" @click="qualityFor = null">{{ t('common.close') }}</button>

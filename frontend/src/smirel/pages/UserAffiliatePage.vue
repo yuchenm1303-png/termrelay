@@ -90,7 +90,6 @@ onMounted(load)
   <section class="workspace-page ct-page affiliate-user-page">
     <header class="ct-heading">
       <div>
-        <div class="ct-eyebrow"><i></i><span>INVITE &amp; REBATE</span></div>
         <h1>{{ t('affiliate.title') }}</h1>
         <p v-if="detail">{{ t('affiliate.lead', { rate: detail.effective_rebate_rate_percent }) }}</p>
         <p v-else>{{ t('affiliate.leadFallback') }}</p>

@@ -97,7 +97,6 @@ onMounted(() => { void load() })
   <section class="workspace-page ct-page ops-logs-page">
     <header class="ct-heading">
       <div>
-        <div class="ct-eyebrow"><i></i><span>LOGS</span></div>
         <h1>{{ t('opsCenter.logs.title') }}</h1>
         <p>{{ t('opsCenter.logs.lead') }}</p>
       </div>

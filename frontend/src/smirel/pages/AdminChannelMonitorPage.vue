@@ -353,7 +353,6 @@ onMounted(() => {
   <section class="workspace-page ct-page monitor-admin-page">
     <header class="ct-heading">
       <div>
-        <div class="ct-eyebrow"><i></i><span>CHANNEL MONITOR</span></div>
         <h1>{{ t('monitorAdmin.title') }}</h1>
         <p>{{ t('monitorAdmin.lead') }}</p>
       </div>
@@ -466,7 +465,6 @@ onMounted(() => {
         <section class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="monitor-form-title">
           <header>
             <div>
-              <span class="ct-eyebrow"><i></i><span>{{ editing ? 'EDIT' : 'CREATE' }}</span></span>
               <h2 id="monitor-form-title">{{ editing ? t('monitorAdmin.editTitle', { name: editing.name }) : t('monitorAdmin.create') }}</h2>
             </div>
             <button type="button" class="ct-button" @click="closeForm">{{ t('common.close') }}</button>
@@ -536,7 +534,6 @@ onMounted(() => {
         <section v-if="detailFor" class="ct-modal monitor-detail" role="dialog" aria-modal="true" aria-labelledby="monitor-detail-title">
           <header>
             <div>
-              <span class="ct-eyebrow"><i></i><span>{{ detailMode === 'run' ? 'CHECK' : 'HISTORY' }}</span></span>
               <h2 id="monitor-detail-title">{{ detailMode === 'run' ? t('monitorAdmin.runTitle', { name: detailFor.name }) : t('monitorAdmin.historyTitle', { name: detailFor.name }) }}</h2>
             </div>
             <button type="button" class="ct-button" @click="detailFor = null">{{ t('common.close') }}</button>

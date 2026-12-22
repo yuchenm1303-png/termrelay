@@ -125,7 +125,6 @@ const rangeLabel = computed(() => {
 const trendCharts = computed(() => [
   {
     key: 'requests',
-    eyebrow: 'REQUESTS',
     label: t('opsAdmin.charts.requests'),
     value: compact(periodRequests.value),
     unit: 'REQUESTS',
@@ -135,7 +134,6 @@ const trendCharts = computed(() => [
   },
   {
     key: 'tokens',
-    eyebrow: 'TOKENS',
     label: t('opsAdmin.charts.tokens'),
     value: compact(periodTokens.value),
     unit: 'TOKENS',
@@ -145,7 +143,6 @@ const trendCharts = computed(() => [
   },
   {
     key: 'cost',
-    eyebrow: 'ACTUAL COST',
     label: t('opsAdmin.charts.cost'),
     value: money(periodCost.value),
     unit: 'USD',
@@ -234,7 +231,7 @@ onMounted(() => void load())
       </article>
       <article>
         <span class="ops-metric-label">{{ t('opsAdmin.today.cost') }}</span>
-        <div><strong>{{ money(stats.today_actual_cost) }}</strong><small>USD</small></div>
+        <div><strong>{{ money(stats.today_actual_cost) }}</strong></div>
         <p>{{ t('opsAdmin.today.costHint') }}</p>
       </article>
       <article>
@@ -248,7 +245,6 @@ onMounted(() => void load())
       <section class="ops-trend-panel">
         <header class="ops-panel-head">
           <div>
-            <span>USAGE ANALYTICS</span>
             <strong>{{ t('opsAdmin.trend.title') }}</strong>
           </div>
           <small class="ops-range-label">{{ rangeLabel }}</small>
@@ -257,7 +253,6 @@ onMounted(() => void load())
         <div v-if="trend.length" class="ops-trend-stack">
           <article v-for="chart in trendCharts" :key="chart.key" class="ops-trend-card">
             <div class="ops-trend-copy">
-              <span>{{ chart.eyebrow }}</span>
               <strong>{{ chart.label }}</strong>
               <div><b>{{ chart.value }}</b><small>{{ chart.unit }}</small></div>
               <p>{{ chart.peak }}</p>
@@ -290,7 +285,6 @@ onMounted(() => void load())
       <section class="ops-period-panel">
         <header class="ops-panel-head">
           <div>
-            <span>PERIOD OVERVIEW</span>
             <strong>{{ t('opsAdmin.period.title') }}</strong>
           </div>
           <RouterLink to="/admin/usage">{{ t('admin.usageRecords') }} →</RouterLink>
@@ -334,17 +328,17 @@ onMounted(() => void load())
     <nav class="ops-shortcuts" aria-label="Operations links">
       <RouterLink to="/admin/accounts">
         <span class="ops-shortcut-icon"><WorkspaceNavIcon name="server" /></span>
-        <span><small>UPSTREAM</small><strong>{{ t('admin.upstreamScheduling') }}</strong></span>
+        <span><strong>{{ t('admin.upstreamScheduling') }}</strong></span>
         <b>→</b>
       </RouterLink>
       <RouterLink to="/admin/channels/pricing">
         <span class="ops-shortcut-icon"><WorkspaceNavIcon name="network" /></span>
-        <span><small>CHANNELS</small><strong>{{ t('nav.adminChannels') }}</strong></span>
+        <span><strong>{{ t('nav.adminChannels') }}</strong></span>
         <b>→</b>
       </RouterLink>
       <RouterLink to="/admin/usage">
         <span class="ops-shortcut-icon"><WorkspaceNavIcon name="chart" /></span>
-        <span><small>USAGE</small><strong>{{ t('admin.usageRecords') }}</strong></span>
+        <span><strong>{{ t('admin.usageRecords') }}</strong></span>
         <b>→</b>
       </RouterLink>
     </nav>

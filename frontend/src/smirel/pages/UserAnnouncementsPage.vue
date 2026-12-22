@@ -71,7 +71,6 @@ onMounted(load)
   <section class="workspace-page ct-page announcements-user-page">
     <header class="ct-heading">
       <div>
-        <div class="ct-eyebrow"><i></i><span>ANNOUNCEMENTS</span></div>
         <h1>{{ t('announcements.title') }}</h1>
         <p>{{ t('announcements.lead') }}</p>
       </div>

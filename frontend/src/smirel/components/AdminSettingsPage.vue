@@ -430,7 +430,6 @@ onMounted(() => void loadSettings())
           <section class="settings-card glass">
             <header class="settings-card-head">
               <div>
-                <span class="section-kicker">OAUTH 2.0</span>
                 <h2>{{ text('第三方登录', 'Social sign-in') }}</h2>
                 <p>{{ text('配置 Google 与 GitHub 登录。启用后，登录页会自动显示对应入口。', 'Configure Google and GitHub sign-in. Enabled providers appear automatically on the login page.') }}</p>
               </div>
@@ -529,7 +528,7 @@ onMounted(() => void loadSettings())
 
           <section class="settings-card glass">
             <header class="settings-card-head compact-head">
-              <div><span class="section-kicker">SIGN UP</span><h2>{{ text('注册策略', 'Registration policy') }}</h2><p>{{ text('控制用户如何创建和恢复账号。', 'Control how users create and recover accounts.') }}</p></div>
+              <div><h2>{{ text('注册策略', 'Registration policy') }}</h2><p>{{ text('控制用户如何创建和恢复账号。', 'Control how users create and recover accounts.') }}</p></div>
             </header>
             <div class="toggle-list">
               <div class="toggle-row"><div><strong>{{ text('开放注册', 'Public registration') }}</strong><small>{{ text('允许新用户自行创建账户', 'Allow new users to create accounts') }}</small></div><button class="switch-control" :class="{ on: form.registration_enabled }" type="button" @click="form.registration_enabled = !form.registration_enabled"><span></span></button></div>
@@ -542,7 +541,7 @@ onMounted(() => void loadSettings())
 
         <template v-else-if="activeTab === 'site'">
           <section class="settings-card glass">
-            <header class="settings-card-head"><div><span class="section-kicker">BRANDING</span><h2>{{ text('站点信息', 'Site identity') }}</h2><p>{{ text('这些信息用于平台标题、基础品牌展示和链接生成。', 'Used for platform identity, branding and generated links.') }}</p></div></header>
+            <header class="settings-card-head"><div><h2>{{ text('站点信息', 'Site identity') }}</h2><p>{{ text('这些信息用于平台标题、基础品牌展示和链接生成。', 'Used for platform identity, branding and generated links.') }}</p></div></header>
             <div class="general-form">
               <label class="settings-field"><span>{{ text('站点名称', 'Site name') }}</span><input v-model="form.site_name" type="text" placeholder="Muxway 模枢" /></label>
               <label class="settings-field"><span>{{ text('站点副标题', 'Site subtitle') }}</span><input v-model="form.site_subtitle" type="text" placeholder="API SERVICE" /></label>
@@ -552,7 +551,7 @@ onMounted(() => void loadSettings())
           </section>
 
           <section class="settings-card glass">
-            <header class="settings-card-head"><div><span class="section-kicker">SUPPORT</span><h2>{{ text('帮助与支持', 'Help & support') }}</h2><p>{{ text('显示在用户的「帮助与支持」页面，留空则不显示。', 'Shown on the user Help & Support page; leave empty to hide.') }}</p></div></header>
+            <header class="settings-card-head"><div><h2>{{ text('帮助与支持', 'Help & support') }}</h2><p>{{ text('显示在用户的「帮助与支持」页面，留空则不显示。', 'Shown on the user Help & Support page; leave empty to hide.') }}</p></div></header>
             <div class="general-form">
               <label class="settings-field field-wide"><span>{{ text('联系方式', 'Contact') }}</span><input v-model="form.contact_info" type="text" maxlength="500" :placeholder="text('例如：support@example.com 或 QQ 群 123456', 'e.g. support@example.com')" /></label>
               <label class="settings-field field-wide"><span>{{ text('文档地址', 'Documentation URL') }}</span><input v-model="form.doc_url" type="url" placeholder="https://docs.example.com" /></label>
@@ -560,7 +559,7 @@ onMounted(() => void loadSettings())
           </section>
 
           <section class="settings-card glass">
-            <header class="settings-card-head"><div><span class="section-kicker">MODELS</span><h2>{{ text('模型广场', 'Model marketplace') }}</h2><p>{{ text('向用户展示可用的模型、分组和价格。关闭时侧栏和快捷入口都不显示。', 'Shows available models, groups and prices to users. When off, the sidebar and shortcuts hide it.') }}</p></div><button class="switch-control" :class="{ on: form.model_plaza_enabled }" type="button" role="switch" :aria-checked="form.model_plaza_enabled" :aria-label="text('开启模型广场', 'Turn on model marketplace')" @click="form.model_plaza_enabled = !form.model_plaza_enabled"><span></span></button></header>
+            <header class="settings-card-head"><div><h2>{{ text('模型广场', 'Model marketplace') }}</h2><p>{{ text('向用户展示可用的模型、分组和价格。关闭时侧栏和快捷入口都不显示。', 'Shows available models, groups and prices to users. When off, the sidebar and shortcuts hide it.') }}</p></div><button class="switch-control" :class="{ on: form.model_plaza_enabled }" type="button" role="switch" :aria-checked="form.model_plaza_enabled" :aria-label="text('开启模型广场', 'Turn on model marketplace')" @click="form.model_plaza_enabled = !form.model_plaza_enabled"><span></span></button></header>
             <div class="toggle-row"><div><strong>{{ text('需要登录才能查看', 'Require sign-in') }}</strong><small>{{ text('关闭时未登录访客也能查看公开分组', 'When off, signed-out visitors can see public groups') }}</small></div><button class="switch-control" :class="{ on: form.model_plaza_require_auth }" type="button" role="switch" :aria-checked="form.model_plaza_require_auth" :aria-label="text('需要登录才能查看', 'Require sign-in')" :disabled="!form.model_plaza_enabled" @click="form.model_plaza_require_auth = !form.model_plaza_require_auth"><span></span></button></div>
             <div class="general-form">
               <label class="settings-field field-wide"><span>{{ text('页面说明', 'Page description') }}</span><textarea v-model="form.model_plaza_description" rows="3" maxlength="2000" :placeholder="text('显示在模型广场顶部，可留空', 'Shown at the top of the marketplace; optional')"></textarea></label>
@@ -568,7 +567,7 @@ onMounted(() => void loadSettings())
           </section>
 
           <section class="settings-card glass domain-preview-card">
-            <header class="settings-card-head compact-head"><div><span class="section-kicker">ROUTING</span><h2>{{ text('地址预览', 'URL preview') }}</h2><p>{{ text('根据当前填写内容实时生成，不会额外保存密钥。', 'Generated live from the values above; no secrets are exposed.') }}</p></div></header>
+            <header class="settings-card-head compact-head"><div><h2>{{ text('地址预览', 'URL preview') }}</h2><p>{{ text('根据当前填写内容实时生成，不会额外保存密钥。', 'Generated live from the values above; no secrets are exposed.') }}</p></div></header>
             <div class="route-preview-list">
               <div><span>{{ text('Google 回调', 'Google callback') }}</span><code>{{ recommendedCallback('google') }}</code><button type="button" @click="copyValue(recommendedCallback('google'))">{{ text('复制', 'Copy') }}</button></div>
               <div><span>{{ text('GitHub 回调', 'GitHub callback') }}</span><code>{{ recommendedCallback('github') }}</code><button type="button" @click="copyValue(recommendedCallback('github'))">{{ text('复制', 'Copy') }}</button></div>
@@ -579,7 +578,7 @@ onMounted(() => void loadSettings())
 
         <template v-else>
           <section class="settings-card glass">
-            <header class="settings-card-head"><div><span class="section-kicker">SECURITY</span><h2>{{ text('账号与会话安全', 'Account & session security') }}</h2><p>{{ text('为管理操作和用户登录增加额外保护。', 'Add additional protection to sign-in and sensitive operations.') }}</p></div></header>
+            <header class="settings-card-head"><div><h2>{{ text('账号与会话安全', 'Account & session security') }}</h2><p>{{ text('为管理操作和用户登录增加额外保护。', 'Add additional protection to sign-in and sensitive operations.') }}</p></div></header>
             <div class="toggle-list security-toggle-list">
               <div class="toggle-row"><div><strong>TOTP 2FA</strong><small>{{ text('允许用户配置动态验证码', 'Allow time-based one-time password authentication') }}</small></div><button class="switch-control" :class="{ on: form.totp_enabled }" type="button" @click="form.totp_enabled = !form.totp_enabled"><span></span></button></div>
               <div class="toggle-row"><div><strong>Passkey</strong><small>{{ text('启用 WebAuthn / 无密码登录能力', 'Enable WebAuthn and passwordless sign-in') }}</small></div><button class="switch-control" :class="{ on: form.passkey_enabled }" type="button" @click="form.passkey_enabled = !form.passkey_enabled"><span></span></button></div>
@@ -589,7 +588,7 @@ onMounted(() => void loadSettings())
           </section>
 
           <section class="settings-card glass">
-            <header class="settings-card-head"><div><span class="section-kicker">TURNSTILE</span><h2>Cloudflare Turnstile</h2><p>{{ text('在登录与注册入口增加人机验证，减少机器人请求。', 'Add bot protection to sign-in and registration flows.') }}</p></div><button class="switch-control" :class="{ on: form.turnstile_enabled }" type="button" @click="form.turnstile_enabled = !form.turnstile_enabled"><span></span></button></header>
+            <header class="settings-card-head"><div><h2>Cloudflare Turnstile</h2><p>{{ text('在登录与注册入口增加人机验证，减少机器人请求。', 'Add bot protection to sign-in and registration flows.') }}</p></div><button class="switch-control" :class="{ on: form.turnstile_enabled }" type="button" @click="form.turnstile_enabled = !form.turnstile_enabled"><span></span></button></header>
             <div class="general-form turnstile-form">
               <label class="settings-field"><span>Site Key</span><input v-model="form.turnstile_site_key" type="text" autocomplete="off" placeholder="0x4AAAA..." /></label>
               <label class="settings-field"><span>Secret Key <em v-if="form.turnstile_secret_key_configured">{{ text('已保存', 'Saved') }}</em></span><div class="secret-input"><input v-model="form.turnstile_secret_key" :type="showTurnstileSecret ? 'text' : 'password'" autocomplete="new-password" :placeholder="form.turnstile_secret_key_configured ? text('已配置，留空则保持不变', 'Configured — leave blank to keep it') : text('请输入 Secret Key', 'Enter Secret Key')" /><button type="button" @click="showTurnstileSecret = !showTurnstileSecret">{{ showTurnstileSecret ? text('隐藏', 'Hide') : text('显示', 'Show') }}</button></div></label>
@@ -648,7 +647,6 @@ onMounted(() => void loadSettings())
 .settings-card-head { min-height: 92px; padding: 18px 20px; border-bottom: 1px solid #252930; display: flex; align-items: center; justify-content: space-between; gap: 18px; background: #0f1115; }
 .settings-card-head.compact-head { min-height: 82px; }
 .settings-card-head > div { min-width: 0; }
-.section-kicker { display: block; margin-bottom: 5px; color: #557995; font-size: .62rem; font-weight: 760; letter-spacing: .12em; }
 .settings-card-head h2 { margin: 0; color: #eef1f4; font-size: 1rem; line-height: 1.35; font-weight: 650; }
 .settings-card-head p { margin: 5px 0 0; max-width: 690px; color: #777f89; font-size: .73rem; line-height: 1.55; }
 .provider-test-button { min-height: 34px; padding: 0 11px; flex: 0 0 auto; border: 1px solid #2b3037; border-radius: 7px; background: #121419; color: #9ba3ad; font-size: .7rem; cursor: pointer; }

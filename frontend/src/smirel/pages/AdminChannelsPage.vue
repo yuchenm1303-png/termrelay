@@ -42,7 +42,6 @@ onMounted(()=>void load())
   <section class="channels-page">
     <header class="head">
       <div class="head-copy">
-        <span class="section-eyebrow">ROUTING &amp; CATALOG</span>
         <h1>{{ t('channelsAdmin.title') }}</h1>
         <p>{{ t('channelsAdmin.lead') }}</p>
       </div>
@@ -181,7 +180,7 @@ onMounted(()=>void load())
     <UiDialog :open="showEditor" class="overlay" @close="showEditor = false">
       <form class="dialog" @submit.prevent="save">
         <header>
-          <div><span>CHANNEL CONFIGURATION</span><h2>{{ editingId ? t('channelsAdmin.editor.edit') : t('channelsAdmin.newChannel') }}</h2></div>
+          <div><h2>{{ editingId ? t('channelsAdmin.editor.edit') : t('channelsAdmin.newChannel') }}</h2></div>
           <button type="button" :aria-label="t('channelsAdmin.editor.close')" @click="showEditor = false">×</button>
         </header>
         <div class="form">

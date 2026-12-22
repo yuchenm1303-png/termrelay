@@ -498,6 +498,12 @@
   .home-page .home-capabilities .home-card-grid article:last-child { grid-column: auto; }
   .home-page .home-onboarding .home-steps::before { display: none; }
 }
+/* On narrow screens the hero is only as wide as the text column, so its own
+   gradient would end in two vertical edges. The cloud layers already bleed
+   past the viewport; let them paint alone. */
+@media (max-width: 820px) {
+  html.smirel-app[data-theme] .home-page .home-hero { background: transparent !important; }
+}
 @media (max-width: 580px) {
   .home-page .home-hero { min-height: 610px; padding-top: 96px; padding-bottom: 73px; }
   .home-page .home-hero h1 { letter-spacing: -.035em; }

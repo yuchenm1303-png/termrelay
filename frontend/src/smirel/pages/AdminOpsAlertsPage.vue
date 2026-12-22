@@ -281,7 +281,6 @@ onMounted(() => { void load() })
   <section class="workspace-page ct-page ops-alerts-page">
     <header class="ct-heading">
       <div>
-        <div class="ct-eyebrow"><i></i><span>ALERTS</span></div>
         <h1>{{ t('opsCenter.alerts.title') }}</h1>
         <p>{{ t('opsCenter.alerts.lead') }}</p>
       </div>
@@ -406,7 +405,6 @@ onMounted(() => { void load() })
         <section class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="ops-rule-form-title">
           <header>
             <div>
-              <span class="ct-eyebrow"><i></i><span>{{ editing ? 'EDIT' : 'CREATE' }}</span></span>
               <h2 id="ops-rule-form-title">{{ editing ? t('opsCenter.alerts.editRule') : t('opsCenter.alerts.createRule') }}</h2>
             </div>
             <button type="button" class="ct-button" @click="closeForm">{{ t('common.close') }}</button>

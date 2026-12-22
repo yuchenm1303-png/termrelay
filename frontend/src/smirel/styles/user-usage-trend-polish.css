@@ -19,19 +19,6 @@ html.smirel-app .workspace-root .user-usage-page .trend-panel {
     inset 0 1px 0 rgba(255, 255, 255, .018);
 }
 
-html.smirel-app .workspace-root .user-usage-page .trend-panel::before {
-  content: '';
-  position: absolute;
-  z-index: 2;
-  top: -1px;
-  left: 24px;
-  width: 82px;
-  height: 2px;
-  border-radius: 0 0 999px 999px;
-  background: linear-gradient(90deg, #4aa4df 0%, rgba(74, 164, 223, .18) 76%, transparent 100%);
-  pointer-events: none;
-}
-
 html.smirel-app .workspace-root .user-usage-page .trend-heading {
   min-height: 90px;
   padding: 20px 24px;
@@ -42,19 +29,6 @@ html.smirel-app .workspace-root .user-usage-page .trend-heading {
 html.smirel-app .workspace-root .user-usage-page .trend-heading > div:first-child {
   position: relative;
   padding-left: 14px;
-}
-
-html.smirel-app .workspace-root .user-usage-page .trend-heading > div:first-child::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 2px;
-  height: 31px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #58ace3, #347fae);
-  box-shadow: 0 0 0 3px rgba(76, 164, 220, .045);
-  transform: translateY(-50%);
 }
 
 html.smirel-app .workspace-root .user-usage-page .trend-heading small {
@@ -186,18 +160,9 @@ html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .trend-pane
     inset 0 1px 0 rgba(255, 255, 255, .9);
 }
 
-html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .trend-panel::before {
-  background: linear-gradient(90deg, #438fbe 0%, rgba(67, 143, 190, .18) 76%, transparent 100%);
-}
-
 html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .trend-heading {
   border-bottom-color: #e5eaee;
   background: linear-gradient(180deg, #ffffff, #fcfdfe);
-}
-
-html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .trend-heading > div:first-child::before {
-  background: linear-gradient(180deg, #4d97c5, #326f98);
-  box-shadow: 0 0 0 3px rgba(67, 143, 190, .05);
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .user-usage-page .trend-heading small {

@@ -14,6 +14,7 @@ import {
   type RefundPreview,
 } from '../api/payment'
 import { getErrorMessage } from '../core/api'
+import { formatBalance } from '../core/money'
 import PaymentStatusBadge from '../components/payment/PaymentStatusBadge.vue'
 
 const { t } = useI18n()
@@ -380,7 +381,7 @@ const refundMetaRows = computed<{ label: string; value: string }[]>(() => {
   rows.push(
     { label: t('payment.refund.usedUsd'), value: fmtUSD(p.used_usd) },
     { label: t('payment.refund.charged'), value: fmtMoney(p.charged_pay_amount, p.currency) },
-    { label: t('payment.refund.bonusBalance'), value: fmtMoney(p.bonus_balance, p.currency) },
+    { label: t('payment.refund.bonusBalance'), value: formatBalance(p.bonus_balance) },
     { label: t('payment.refund.policy'), value: policyLabel(p.policy) },
   )
   return rows
@@ -415,7 +416,6 @@ const canSubmitRefund = computed(() => !!refundPreview.value?.requestable && !re
   <section class="workspace-page payment-orders">
     <header class="orders-heading">
       <div>
-        <div class="orders-eyebrow"><i></i><span>ORDERS</span></div>
         <h1>{{ t('payment.adminOrders.title') }}</h1>
         <p>{{ t('payment.adminOrders.description') }}</p>
       </div>
@@ -557,7 +557,7 @@ const canSubmitRefund = computed(() => !!refundPreview.value?.requestable && !re
             <dl class="refund-breakdown">
               <div v-for="row in refundLedgerRows" :key="row.label">
                 <dt>{{ row.label }}</dt>
-                <dd class="mono">{{ fmtMoney(row.value, refundPreview.currency) }}</dd>
+                <dd class="mono">{{ formatBalance(row.value) }}</dd>
               </div>
             </dl>
             <p v-if="refundPreview.ledger.frozen" class="refund-note">{{ t('payment.refund.ledgerFrozen') }}</p>
@@ -569,7 +569,7 @@ const canSubmitRefund = computed(() => !!refundPreview.value?.requestable && !re
             <ul class="refund-entries">
               <li v-for="e in refundPreview.ledger_entries" :key="e.id">
                 <span>{{ entryLabel(e) }}</span>
-                <span class="mono">{{ fmtMoney(e.amount, refundPreview.currency) }}</span>
+                <span class="mono">{{ formatBalance(e.amount) }}</span>
                 <span class="refund-entry-time">{{ fmtDate(e.created_at) }}</span>
               </li>
             </ul>
@@ -662,8 +662,6 @@ const canSubmitRefund = computed(() => !!refundPreview.value?.requestable && !re
 .orders-heading { display: flex; align-items: center; justify-content: space-between; min-height: 92px; margin-bottom: 22px; gap: 24px; }
 .orders-heading h1 { margin: 0; color: #f7f8fa; font-size: clamp(1.9rem, 2.4vw, 2.35rem); line-height: 1.08; font-weight: 680; letter-spacing: -.043em; }
 .orders-heading p { max-width: 640px; margin: 10px 0 0; color: #858d97; font-size: .88rem; line-height: 1.6; }
-.orders-eyebrow { display: inline-flex; align-items: center; gap: 8px; color: #6ec0f5; font: 700 .67rem/1 var(--font-mono); letter-spacing: .13em; }
-.orders-eyebrow i { width: 5px; height: 5px; border-radius: 50%; background: #6ec0f5; }
 .orders-heading-actions { display: inline-flex; align-items: center; gap: 10px; }
 .refresh-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; background: #16191f; border: 1px solid #2a2f37; color: #d6dbe1; font: 500 .8rem/1 ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: border-color .2s; }
 .refresh-btn:hover:not(:disabled) { border-color: #3d4754; }

@@ -82,8 +82,7 @@
   color: #fff;
 }
 
-.workspace-root .eyebrow,
-.workspace-root .panel-kicker {
+.workspace-root .eyebrow {
   color: var(--ws-subtle);
   font-size: .72rem;
   font-weight: 700;

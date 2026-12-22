@@ -24,16 +24,6 @@
   max-width: 640px;
 }
 
-.workspace-root .market-kicker {
-  display: inline-flex;
-  align-items: center;
-  color: var(--ws-subtle);
-  font-size: .67rem;
-  line-height: 1;
-  font-weight: 700;
-  letter-spacing: .13em;
-}
-
 .workspace-root .market-title-line {
   margin-top: 10px;
   display: flex;

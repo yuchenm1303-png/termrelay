@@ -225,7 +225,6 @@ const modeOptions: { key: PaymentMode; label: string }[] = [
   <section class="workspace-page payment-providers">
     <header class="providers-heading">
       <div>
-        <div class="providers-eyebrow"><i></i><span>PROVIDERS</span></div>
         <h1>{{ t('payment.adminProviders.title') }}</h1>
         <p>{{ t('payment.adminProviders.description') }}</p>
       </div>
@@ -375,8 +374,6 @@ const modeOptions: { key: PaymentMode; label: string }[] = [
 .providers-heading { display: flex; align-items: center; justify-content: space-between; min-height: 92px; margin-bottom: 22px; gap: 24px; }
 .providers-heading h1 { margin: 0; color: #f7f8fa; font-size: clamp(1.9rem, 2.4vw, 2.35rem); line-height: 1.08; font-weight: 680; letter-spacing: -.043em; }
 .providers-heading p { max-width: 640px; margin: 10px 0 0; color: #858d97; font-size: .88rem; line-height: 1.6; }
-.providers-eyebrow { display: inline-flex; align-items: center; gap: 8px; color: #6ec0f5; font: 700 .67rem/1 var(--font-mono); letter-spacing: .13em; }
-.providers-eyebrow i { width: 5px; height: 5px; border-radius: 50%; background: #6ec0f5; }
 .primary-btn { padding: 8px 16px; border-radius: 8px; background: #4a93c5; border: 1px solid #4a93c5; color: #0d0f12; font: 600 .82rem/1 ui-sans-serif, system-ui, sans-serif; cursor: pointer; }
 .primary-btn:hover { background: #5fa3d5; border-color: #5fa3d5; }
 .error-banner { margin: 0 0 16px; padding: 10px 14px; border-radius: 8px; background: rgba(239, 68, 68, .12); border: 1px solid rgba(239, 68, 68, .35); color: #fca5a5; font-size: .85rem; }

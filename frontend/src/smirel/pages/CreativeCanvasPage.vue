@@ -1070,7 +1070,6 @@ onBeforeUnmount(() => {
   <div class="cc-page">
     <header class="cc-header">
       <div class="cc-heading">
-        <span class="cc-eyebrow"><span class="cc-orbit"></span> MUXWAY / CREATIVE STUDIO <i>PREVIEW 02</i></span>
         <h1>{{ t('canvas.title') }}</h1>
         <p>{{ t('canvas.lead') }}</p>
       </div>
@@ -1084,7 +1083,6 @@ onBeforeUnmount(() => {
     </header>
     <div class="cc-toolbar">
       <div class="cc-project-select">
-        <span class="cc-label-kicker">CURRENT BOARD</span>
         <select :value="shelf.activeId" :aria-label="t('canvas.toolbar.select')" @change="switchProject(($event.target as HTMLSelectElement).value)">
           <option v-for="item in shelf.projects" :key="item.id" :value="item.id">{{ item.title }}</option>
         </select>
@@ -1103,7 +1101,6 @@ onBeforeUnmount(() => {
     <section class="cc-studio">
       <aside class="cc-toolrail">
         <div class="cc-rail-section">
-          <span class="cc-rail-title">CREATION TOOLS</span>
           <h2>{{ t('canvas.rail.title') }}</h2>
           <p>{{ t('canvas.rail.lead') }}</p>
         </div>
@@ -1114,7 +1111,6 @@ onBeforeUnmount(() => {
         </button>
         <div class="cc-rail-divider"></div>
         <div class="cc-rail-section cc-rail-guide">
-          <span class="cc-rail-title">WORKFLOW</span>
           <strong>{{ t('canvas.rail.flow') }}</strong>
           <p>{{ t('canvas.rail.flowHint') }}</p>
           <div class="cc-step-mark"><b>01</b> {{ t('canvas.rail.step1') }}</div>
@@ -1205,7 +1201,7 @@ onBeforeUnmount(() => {
 
       <aside class="cc-inspector">
         <template v-if="selectedNode">
-          <div class="cc-inspector-header"><span>NODE INSPECTOR</span><button type="button" @click="selectedId = ''">×</button></div>
+          <div class="cc-inspector-header"><span></span><button type="button" @click="selectedId = ''">×</button></div>
           <h2>{{ kindName(selectedNode.kind) }}</h2>
           <p class="cc-inspector-intro">{{ t('canvas.inspector.intro') }}</p>
           <label class="cc-field">{{ t('canvas.inspector.name') }}
@@ -1217,7 +1213,7 @@ onBeforeUnmount(() => {
           </label>
           <template v-if="selectedNode.kind === 'image' || selectedNode.kind === 'video'">
             <div class="cc-inspector-rule"></div>
-            <div class="cc-inspector-group-title"><span>GENERATION</span><strong>{{ t('canvas.inspector.generation') }}</strong></div>
+            <div class="cc-inspector-group-title"><strong>{{ t('canvas.inspector.generation') }}</strong></div>
             <label v-if="nodePresets.length" class="cc-field">{{ t('canvas.media.preset') }}
               <select :value="selectedPresetId" @change="applyPreset(selectedNode!, ($event.target as HTMLSelectElement).value)">
                 <option value="">{{ selectedPresetId ? '' : t('canvas.media.presetCustom') }}</option>
@@ -1240,7 +1236,7 @@ onBeforeUnmount(() => {
             </label>
             <p class="cc-small-hint">{{ t('canvas.inspector.uploadHint') }}</p>
             <div class="cc-inspector-rule"></div>
-            <div class="cc-inspector-group-title"><span>API / BILLING</span><strong>{{ t('canvas.inspector.credentials') }}</strong></div>
+            <div class="cc-inspector-group-title"><strong>{{ t('canvas.inspector.credentials') }}</strong></div>
             <label class="cc-field">{{ t('canvas.inspector.myKey') }}
               <select v-model="selectedKeyId">
                 <option value="">{{ t('canvas.inspector.chooseGroup') }}</option>
@@ -1288,7 +1284,6 @@ onBeforeUnmount(() => {
           <div class="cc-node-actions"><button type="button" @click="duplicateNode">{{ t('canvas.inspector.duplicate') }}</button><button type="button" @click="clearLinks">{{ t('canvas.inspector.clearLinks') }}</button><button type="button" class="cc-danger-text" @click="deleteNode">{{ t('canvas.inspector.deleteNode') }}</button></div>
         </template>
         <template v-else>
-          <div class="cc-inspector-header"><span>WORKSPACE</span><span>◇</span></div>
           <h2>{{ t('canvas.workspace.title') }}</h2>
           <p class="cc-inspector-intro">{{ t('canvas.workspace.intro') }}</p>
           <label class="cc-field">{{ t('canvas.workspace.name') }}
@@ -1300,7 +1295,7 @@ onBeforeUnmount(() => {
             <div><strong>{{ project.links.length }}</strong><small>{{ t('canvas.workspace.links') }}</small></div>
           </div>
           <div class="cc-inspector-rule"></div>
-          <div class="cc-info-card"><span>✦ CREATIVE WORKFLOW</span><strong>{{ t('canvas.workspace.cardTitle') }}</strong><p>{{ t('canvas.workspace.cardText') }}</p></div>
+          <div class="cc-info-card"><strong>{{ t('canvas.workspace.cardTitle') }}</strong><p>{{ t('canvas.workspace.cardText') }}</p></div>
           <div class="cc-guide-link"><RouterLink to="/keys">{{ t('canvas.workspace.manageKeys') }}</RouterLink></div>
         </template>
       </aside>

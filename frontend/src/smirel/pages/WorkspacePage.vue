@@ -80,7 +80,6 @@ onMounted(() => void load())
   <section class="workspace-page" :class="{ 'ops-host-page': isAdminOps }">
     <header v-if="!isDashboard" class="page-heading" :class="{ 'ops-page-heading': isAdminOps }">
       <div>
-        <span v-if="isAdminOps" class="ops-page-eyebrow">SYSTEM / OPERATIONS</span>
         <h1>{{ title }}</h1>
         <p>{{ pageDescription }}</p>
       </div>

@@ -160,7 +160,6 @@ onMounted(loadStatus)
   <section class="account-card totp-card">
     <header class="totp-head">
       <div>
-        <span class="totp-kicker">TWO-FACTOR</span>
         <h3>{{ t('security.totp.title') }}</h3>
         <p>{{ t('security.totp.lead') }}</p>
       </div>
@@ -245,7 +244,6 @@ onMounted(loadStatus)
  * account-settings light stylesheet remaps, so both themes are covered. */
 .totp-card { grid-column: 1 / -1; min-width: 0; border-radius: 12px; padding: 22px; color: var(--account-text, #eef2f6); }
 .totp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-.totp-kicker { color: var(--account-subtle, #67717d); font-size: .63rem; font-weight: 700; letter-spacing: .12em; }
 .totp-head h3 { margin: 6px 0 0; font-size: 1rem; }
 .totp-head p { margin: 6px 0 0; color: var(--account-muted, #858e99); font-size: .74rem; line-height: 1.6; max-width: 620px; }
 .totp-badge { flex: none; padding: 4px 10px; border: 1px solid var(--account-border, #242a31); border-radius: 999px; color: var(--account-muted, #858e99); font-size: .68rem; font-weight: 650; }

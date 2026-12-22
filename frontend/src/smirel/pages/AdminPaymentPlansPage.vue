@@ -263,7 +263,6 @@ function formatValidity(p: AdminSubscriptionPlan): string {
   <section class="workspace-page payment-plans">
     <header class="plans-heading">
       <div>
-        <div class="plans-eyebrow"><i></i><span>PLANS</span></div>
         <h1>{{ t('payment.adminPlans.title') }}</h1>
         <p>{{ t('payment.adminPlans.description') }}</p>
       </div>
@@ -412,14 +411,14 @@ function formatValidity(p: AdminSubscriptionPlan): string {
           <label class="field"><span>{{ t('payment.adminPlans.formValidityUnit') }}</span>
             <UiSelect
               v-model="draft.validity_unit"
-              :options="[{ label: 'day', value: 'day' }, { label: 'month', value: 'month' }, { label: 'year', value: 'year' }]"
+              :options="[{ label: text('天', 'Day'), value: 'day' }, { label: text('月', 'Month'), value: 'month' }, { label: text('年', 'Year'), value: 'year' }]"
               :aria-label="t('payment.adminPlans.formValidityUnit')"
               fluid
             />
           </label>
           <label class="field"><span>{{ t('payment.adminPlans.formProductName') }}</span><input v-model="draft.product_name" type="text" /></label>
           <label class="field full"><span>{{ t('payment.adminPlans.formFeatures') }}</span><textarea v-model="draft.features" rows="4" /></label>
-          <label class="field full"><span>Description</span><textarea v-model="draft.description" rows="3" /></label>
+          <label class="field full"><span>{{ text('套餐说明', 'Description') }}</span><textarea v-model="draft.description" rows="3" /></label>
           <label class="field"><span>{{ t('payment.adminPlans.formSort') }}</span><input v-model.number="draft.sort_order" type="number" /></label>
           <label class="checkbox"><input v-model="draft.for_sale" type="checkbox" /><span>{{ t('payment.adminPlans.formForSale') }}</span></label>
         </div>
@@ -439,8 +438,6 @@ function formatValidity(p: AdminSubscriptionPlan): string {
 .plans-heading { display: flex; align-items: center; justify-content: space-between; min-height: 92px; margin-bottom: 22px; gap: 24px; }
 .plans-heading h1 { margin: 0; color: #f7f8fa; font-size: clamp(1.9rem, 2.4vw, 2.35rem); line-height: 1.08; font-weight: 680; letter-spacing: -.043em; }
 .plans-heading p { max-width: 640px; margin: 10px 0 0; color: #858d97; font-size: .88rem; line-height: 1.6; }
-.plans-eyebrow { display: inline-flex; align-items: center; gap: 8px; color: #6ec0f5; font: 700 .67rem/1 var(--font-mono); letter-spacing: .13em; }
-.plans-eyebrow i { width: 5px; height: 5px; border-radius: 50%; background: #6ec0f5; }
 .primary-btn { padding: 8px 16px; border-radius: 8px; background: #4a93c5; border: 1px solid #4a93c5; color: #0d0f12; font: 600 .82rem/1 ui-sans-serif, system-ui, sans-serif; cursor: pointer; }
 .primary-btn:hover { background: #5fa3d5; border-color: #5fa3d5; }
 .error-banner { margin: 0 0 16px; padding: 10px 14px; border-radius: 8px; background: rgba(239, 68, 68, .12); border: 1px solid rgba(239, 68, 68, .35); color: #fca5a5; font-size: .85rem; }

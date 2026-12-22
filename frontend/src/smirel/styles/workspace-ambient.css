@@ -8,12 +8,12 @@
  */
 .workspace-root {
   --workspace-shell-paper: #0d121b;
-  --workspace-ambient-blue: rgba(71, 142, 224, .105);
-  --workspace-ambient-pink: rgba(179, 93, 175, .09);
-  --workspace-ambient-violet: rgba(112, 106, 214, .058);
-  --workspace-ambient-mint: rgba(61, 177, 177, .03);
-  --workspace-ambient-base-blue: rgba(71, 142, 224, .065);
-  --workspace-ambient-base-pink: rgba(179, 93, 175, .052);
+  --workspace-ambient-blue: rgba(71, 142, 224, .042);
+  --workspace-ambient-pink: rgba(179, 93, 175, .036);
+  --workspace-ambient-violet: rgba(112, 106, 214, .023);
+  --workspace-ambient-mint: rgba(61, 177, 177, .012);
+  --workspace-ambient-base-blue: rgba(71, 142, 224, .026);
+  --workspace-ambient-base-pink: rgba(179, 93, 175, .021);
   position: relative;
   isolation: isolate;
   width: 100%;
@@ -25,12 +25,12 @@
 }
 html.smirel-app[data-theme='light'] .workspace-root {
   --workspace-shell-paper: #f8faff;
-  --workspace-ambient-blue: rgba(84, 159, 235, .102);
-  --workspace-ambient-pink: rgba(216, 131, 199, .092);
-  --workspace-ambient-violet: rgba(120, 124, 218, .053);
-  --workspace-ambient-mint: rgba(78, 180, 183, .032);
-  --workspace-ambient-base-blue: rgba(84, 159, 235, .069);
-  --workspace-ambient-base-pink: rgba(216, 131, 199, .059);
+  --workspace-ambient-blue: rgba(84, 159, 235, .041);
+  --workspace-ambient-pink: rgba(216, 131, 199, .037);
+  --workspace-ambient-violet: rgba(120, 124, 218, .021);
+  --workspace-ambient-mint: rgba(78, 180, 183, .013);
+  --workspace-ambient-base-blue: rgba(84, 159, 235, .028);
+  --workspace-ambient-base-pink: rgba(216, 131, 199, .024);
 }
 /* Remove the old almost-black page background from the 1px outer gutter
  * around the application. These rules only apply to authenticated pages.

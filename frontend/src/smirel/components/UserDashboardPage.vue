@@ -55,7 +55,6 @@ async function copyEndpoint() {
   <div class="user-console-page">
     <header class="user-console-heading">
       <div>
-        <span class="user-console-eyebrow">ACCOUNT / CONSOLE</span>
         <h1>{{ t('nav.dashboard') }}</h1>
         <p>{{ t('workspace.descriptions.dashboard') }}</p>
       </div>
@@ -103,7 +102,6 @@ async function copyEndpoint() {
       <div class="user-endpoint-panel">
         <div class="user-endpoint-head">
           <div>
-            <span>API ENDPOINT</span>
             <strong>{{ t('userDashboard.endpointTitle') }}</strong>
           </div>
           <button type="button" @click="copyEndpoint">{{ copied ? t('userDashboard.copied') : t('userDashboard.copy') }}</button>
@@ -120,7 +118,6 @@ async function copyEndpoint() {
     <section class="user-usage-surface">
       <header>
         <div>
-          <span>{{ t('userDashboard.today') }}</span>
           <strong>{{ t('userDashboard.usageTitle') }}</strong>
         </div>
         <RouterLink to="/usage">{{ t('userDashboard.viewUsage') }} →</RouterLink>
@@ -148,7 +145,6 @@ async function copyEndpoint() {
     <section class="user-console-lower">
       <div class="user-lifetime-panel">
         <header>
-          <span>{{ t('userDashboard.lifetime') }}</span>
           <strong>{{ t('userDashboard.lifetimeTitle') }}</strong>
         </header>
         <dl>
@@ -160,11 +156,10 @@ async function copyEndpoint() {
 
       <div class="user-quick-panel">
         <header>
-          <span>{{ t('userDashboard.quick') }}</span>
           <strong>{{ t('userDashboard.quickTitle') }}</strong>
         </header>
         <nav>
-          <RouterLink v-for="(link, index) in quickLinks" :key="link.path" :to="link.path"><span>{{ String(index + 1).padStart(2, '0') }}</span><strong>{{ link.label }}</strong><b>→</b></RouterLink>
+          <RouterLink v-for="link in quickLinks" :key="link.path" :to="link.path"><strong>{{ link.label }}</strong><b>→</b></RouterLink>
         </nav>
       </div>
     </section>

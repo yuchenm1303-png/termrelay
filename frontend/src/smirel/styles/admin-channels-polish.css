@@ -46,22 +46,6 @@ html.smirel-app[data-theme='light'] .workspace-root .channels-page {
   gap: 22px;
 }
 .workspace-root .channels-page .head-copy { min-width: 0; max-width: 800px; }
-.workspace-root .channels-page .section-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--ch-muted);
-  font-size: 11px;
-  font-weight: 740;
-  letter-spacing: .13em;
-}
-.workspace-root .channels-page .section-eyebrow::before {
-  content: '';
-  width: 18px;
-  height: 1px;
-  background: var(--ch-accent);
-  opacity: .7;
-}
 .workspace-root .channels-page .head h1 {
   margin: 11px 0 0;
   color: var(--ch-ink);

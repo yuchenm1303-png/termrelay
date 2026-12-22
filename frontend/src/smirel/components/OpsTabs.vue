@@ -32,5 +32,5 @@ const tabs = [
 .ops-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 16px; padding: 4px; width: fit-content; max-width: 100%; border: 1px solid var(--ct-border, rgba(127, 127, 127, .25)); border-radius: 10px; }
 .ops-tab { padding: 6px 14px; border-radius: 7px; color: var(--ct-muted, inherit); font-size: .78rem; font-weight: 600; text-decoration: none; }
 .ops-tab:hover { color: var(--ct-text, inherit); }
-.ops-tab.active { background: var(--ct-text, #222); color: var(--ct-bg, #fff); }
+.ops-tab.active { background: var(--brand-tint); color: var(--brand-text); }
 </style>

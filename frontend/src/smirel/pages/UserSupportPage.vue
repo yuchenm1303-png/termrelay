@@ -73,7 +73,6 @@ async function copy(value: string): Promise<void> {
   <section class="workspace-page ct-page support-page">
     <header class="ct-heading">
       <div>
-        <div class="ct-eyebrow"><i></i><span>SUPPORT</span></div>
         <h1>{{ t('helpCenter.title') }}</h1>
         <p>{{ t('helpCenter.lead') }}</p>
       </div>

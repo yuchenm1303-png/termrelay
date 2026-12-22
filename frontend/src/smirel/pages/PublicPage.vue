@@ -15,10 +15,10 @@ const logoUrl = `${import.meta.env.BASE_URL}muxway-mark.svg?v=20260920-ribbon`
 const consolePath = computed(() => isAdmin.value ? '/admin/dashboard' : '/dashboard')
 
 const copy = computed(() => {
-  if (kind.value === 'key-usage') return { eyebrow: 'USAGE LOOKUP', title: t('publicPage.keyUsage.title'), text: t('publicPage.keyUsage.text') }
-  if (kind.value === 'legal') return { eyebrow: 'LEGAL', title: t('publicPage.legal.title'), text: t('publicPage.legal.text') }
-  if (kind.value === 'callback') return { eyebrow: 'AUTH CALLBACK', title: t('publicPage.callback.title'), text: t('publicPage.callback.text') }
-  return { eyebrow: 'MUXWAY', title: pageTitle(route), text: t('publicPage.fallback.text') }
+  if (kind.value === 'key-usage') return { title: t('publicPage.keyUsage.title'), text: t('publicPage.keyUsage.text') }
+  if (kind.value === 'legal') return { title: t('publicPage.legal.title'), text: t('publicPage.legal.text') }
+  if (kind.value === 'callback') return { title: t('publicPage.callback.title'), text: t('publicPage.callback.text') }
+  return { title: pageTitle(route), text: t('publicPage.fallback.text') }
 })
 </script>
 
@@ -43,7 +43,6 @@ const copy = computed(() => {
     </main>
 
     <main v-else class="public-surface glass">
-      <span class="eyebrow">{{ copy.eyebrow }}</span>
       <h1>{{ copy.title }}</h1>
       <p>{{ copy.text }}</p>
       <div class="public-actions">

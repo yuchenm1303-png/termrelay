@@ -134,7 +134,6 @@
   .workspace-root .workspace-breadcrumb-root,
   .workspace-root .workspace-breadcrumb-group,
   .workspace-root .workspace-breadcrumb-separator,
-  .workspace-root .workspace-topbar-link,
   .workspace-root .workspace-topbar-divider {
     display: none !important;
   }
@@ -266,10 +265,6 @@
 
   .workspace-root .workspace-breadcrumb {
     max-width: min(34vw, 132px);
-  }
-
-  .workspace-root .workspace-breadcrumb-home {
-    display: none;
   }
 
   .workspace-root .workspace-topbar-title {

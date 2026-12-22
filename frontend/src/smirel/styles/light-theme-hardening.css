@@ -174,11 +174,9 @@ html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-manag
 }
 
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-page-heading p,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-heading-eyebrow,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-metric-head > span:first-child,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-metric-card footer,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-health-stat > div > span,
-html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-ops-kicker,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-management-head > div span,
 html.smirel-app[data-theme='light'] .workspace-root .admin-overview .admin-management-copy b {
   color: #6d7782;
