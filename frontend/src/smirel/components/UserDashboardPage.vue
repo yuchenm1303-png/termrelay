@@ -38,6 +38,12 @@ const activeKeys = computed(() => Number(props.stats?.active_api_keys || 0))
 const totalKeys = computed(() => Number(props.stats?.total_api_keys || 0))
 const keyRatio = computed(() => totalKeys.value > 0 ? Math.round((activeKeys.value / totalKeys.value) * 100) : 0)
 
+const quickLinks = computed(() => [
+  { path: '/keys', label: t('nav.keys') },
+  ...(featureVisible('model-catalog') ? [{ path: '/model-plaza', label: t('userDashboard.models') }] : []),
+  { path: '/usage', label: t('nav.usage') },
+])
+
 async function copyEndpoint() {
   await navigator.clipboard.writeText(apiBase.value)
   copied.value = true
@@ -158,9 +164,7 @@ async function copyEndpoint() {
           <strong>{{ t('userDashboard.quickTitle') }}</strong>
         </header>
         <nav>
-          <RouterLink to="/keys"><span>01</span><strong>{{ t('nav.keys') }}</strong><b>→</b></RouterLink>
-          <RouterLink v-if="featureVisible('model-catalog')" to="/model-plaza"><span>02</span><strong>{{ t('userDashboard.models') }}</strong><b>→</b></RouterLink>
-          <RouterLink to="/usage"><span>03</span><strong>{{ t('nav.usage') }}</strong><b>→</b></RouterLink>
+          <RouterLink v-for="(link, index) in quickLinks" :key="link.path" :to="link.path"><span>{{ String(index + 1).padStart(2, '0') }}</span><strong>{{ link.label }}</strong><b>→</b></RouterLink>
         </nav>
       </div>
     </section>
@@ -169,7 +173,7 @@ async function copyEndpoint() {
 </template>
 
 <style scoped>
-.user-dashboard-loading-layout { display: grid; gap: 16px; }
+.user-dashboard-loading-layout { display: grid; gap: 18px; }
 .user-dashboard-loading-overview { display: grid; grid-template-columns: .82fr 1.18fr; gap: 16px; }
 .user-dashboard-loading-tile {
   min-height: 208px;

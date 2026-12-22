@@ -5,6 +5,7 @@
 // the server; the global step-up dialog handles the prompt and retry.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import UiDialog from '../components/ui/UiDialog.vue'
 import { api, getErrorMessage } from '../core/api'
 import '../styles/console-table.css'
 
@@ -439,8 +440,8 @@ onBeforeUnmount(() => { if (pollTimer) clearTimeout(pollTimer) })
     </div>
 
     <Teleport to="body">
-      <div v-if="restoring" class="ct-overlay modal" role="presentation" @click.self="restoring = null" @keydown.esc="restoring = null">
-        <section class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="backup-restore-title">
+      <UiDialog :open="!!restoring" class="ct-overlay modal" @close="restoring = null">
+        <section v-if="restoring" class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="backup-restore-title">
           <header>
             <div>
               <span class="ct-eyebrow"><i></i><span>RESTORE</span></span>
@@ -465,7 +466,7 @@ onBeforeUnmount(() => { if (pollTimer) clearTimeout(pollTimer) })
             </div>
           </form>
         </section>
-      </div>
+      </UiDialog>
     </Teleport>
   </section>
 </template>

@@ -120,7 +120,7 @@
   border: 1px solid #252a31;
   border-radius: 11px;
   background: #0f1115;
-  transition: border-color .18s ease, background-color .18s ease, transform .18s cubic-bezier(.2, .75, .25, 1);
+  transition: border-color .18s ease, background-color .18s ease, transform .18s var(--motion-ease-standard);
 }
 
 .workspace-root .api-key-card::before {
@@ -371,8 +371,8 @@
  * transform + opacity keeps both large cards on compositor-friendly layers. */
 .workspace-root .api-key-grid > .key-card-enter-active {
   transition:
-    opacity 290ms cubic-bezier(.18, .82, .28, 1),
-    transform 380ms cubic-bezier(.18, .82, .28, 1);
+    opacity 290ms var(--motion-ease-standard),
+    transform 380ms var(--motion-ease-standard);
   transition-delay: calc(var(--key-enter-index, 0) * 44ms);
   will-change: opacity, transform;
 }

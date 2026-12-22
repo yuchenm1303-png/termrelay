@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import UiSelect from '../components/ui/UiSelect.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
+import UiDialog from '../components/ui/UiDialog.vue'
 import { api, getErrorMessage } from '../core/api'
 
 const { t } = useI18n()
@@ -448,7 +449,7 @@ onMounted(() => void loadAll())
       </div>
     </section>
 
-    <div v-if="showEditor" class="overlay" @click.self="showEditor = false">
+    <UiDialog :open="showEditor" class="overlay" @close="showEditor = false">
       <form class="dialog" @submit.prevent="saveGroup">
         <header><div><span>GROUP CONFIGURATION</span><h2>{{ editingId ? t('groupsAdmin.editor.edit') : t('groupsAdmin.editor.create') }}</h2></div><button type="button" @click="showEditor = false">×</button></header>
         <div class="form-grid">
@@ -462,7 +463,7 @@ onMounted(() => void loadAll())
         </div>
         <footer><button type="button" class="ghost" @click="showEditor = false">{{ t('common.cancel') }}</button><button class="primary" :disabled="busy === 'group'">{{ busy === 'group' ? t('common.saving') : t('groupsAdmin.editor.save') }}</button></footer>
       </form>
-    </div>
+    </UiDialog>
   </section>
 </template>
 

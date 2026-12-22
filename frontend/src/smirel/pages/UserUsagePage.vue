@@ -754,7 +754,7 @@ onMounted(() => void load())
   box-shadow: var(--period-thumb-shadow);
   transform: translateX(calc(var(--period-index) * 100%));
   transition:
-    transform .34s cubic-bezier(.22, 1, .36, 1),
+    transform .34s var(--motion-ease-out),
     background-color .2s ease,
     border-color .2s ease,
     box-shadow .2s ease;
@@ -779,7 +779,7 @@ onMounted(() => void load())
   cursor: pointer;
   transition:
     color .2s ease,
-    transform .16s cubic-bezier(.2, .75, .25, 1);
+    transform .16s var(--motion-ease-standard);
 }
 
 .period-switch button:hover:not(.active) {
@@ -862,10 +862,10 @@ onMounted(() => void load())
   overflow: hidden;
   transition:
     opacity .2s ease,
-    transform .28s cubic-bezier(.22, 1, .36, 1),
-    max-height .28s cubic-bezier(.22, 1, .36, 1),
-    margin .28s cubic-bezier(.22, 1, .36, 1),
-    padding .28s cubic-bezier(.22, 1, .36, 1);
+    transform .28s var(--motion-ease-out),
+    max-height .28s var(--motion-ease-out),
+    margin .28s var(--motion-ease-out),
+    padding .28s var(--motion-ease-out);
 }
 
 .custom-range-enter-from,
@@ -1043,7 +1043,7 @@ onMounted(() => void load())
     inset 0 1px rgba(255, 255, 255, .012),
     0 1px 1px rgba(0, 0, 0, .08);
   transition:
-    transform .18s cubic-bezier(.2, .75, .25, 1),
+    transform .18s var(--motion-ease-standard),
     border-color .18s ease,
     background-color .18s ease,
     box-shadow .18s ease;
@@ -1112,7 +1112,7 @@ onMounted(() => void load())
   background: linear-gradient(90deg, #738797 0%, #8fa6b8 58%, #7bb4da 100%);
   box-shadow: 0 0 12px rgba(91, 155, 198, .15);
   transform-origin: left center;
-  animation: model-distribution-grow .5s cubic-bezier(.22, 1, .36, 1) both;
+  animation: model-distribution-grow .4s var(--motion-ease-out) both;
 }
 
 .model-distribution-row:nth-child(2) .model-distribution-track i { animation-delay: .035s; }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed, reactive, ref, watch } from 'vue'
+import UiDialog from './ui/UiDialog.vue'
 import { api, getErrorMessage } from '../core/api'
 
 const { t } = useI18n()
@@ -223,7 +224,7 @@ function close() {
 
 <template>
   <Teleport to="body">
-    <div v-if="show" class="cy-pricing-overlay" role="presentation">
+    <UiDialog :open="show" :close-on-backdrop="false" class="cy-pricing-overlay" @close="close">
       <section class="cy-pricing-panel" role="dialog" aria-modal="true" :aria-label="t('mediaPrices.dialogLabel')">
         <header class="cy-pricing-head">
           <div>
@@ -330,7 +331,7 @@ function close() {
           <button type="button" class="cy-pricing-remove" :disabled="deleting === rule.id" @click="removeRule(rule)">{{ t('common.delete') }}</button>
         </div>
       </section>
-    </div>
+    </UiDialog>
   </Teleport>
 </template>
 

@@ -3,6 +3,7 @@ import UiSelect from '../components/ui/UiSelect.vue'
 // Admin Payment Plans —— 订阅计划 CRUD
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import UiDialog from '../components/ui/UiDialog.vue'
 import {
   paymentAdminApi,
   type AdminSubscriptionPlan,
@@ -333,8 +334,8 @@ function formatValidity(p: AdminSubscriptionPlan): string {
       </tbody>
     </table>
 
-    <div v-if="relationOpen && relationPlan" class="modal-mask" @click.self="closeRelation">
-      <div class="modal-card relation-modal">
+    <UiDialog :open="!!(relationOpen && relationPlan)" class="modal-mask" @close="closeRelation">
+      <div v-if="relationOpen && relationPlan" class="modal-card relation-modal">
         <header class="relation-head">
           <div>
             <span class="modal-eyebrow">{{ text('套餐资源关系', 'PLAN ROUTING') }}</span>
@@ -380,9 +381,9 @@ function formatValidity(p: AdminSubscriptionPlan): string {
           </button>
         </footer>
       </div>
-    </div>
+    </UiDialog>
 
-    <div v-if="editorOpen" class="modal-mask" @click.self="closeEditor">
+    <UiDialog :open="editorOpen" class="modal-mask" @close="closeEditor">
       <div class="modal-card">
         <header><h3>{{ isEdit ? t('payment.adminPlans.editTitle') : t('payment.adminPlans.createTitle') }}</h3></header>
         <div class="form-grid">
@@ -429,7 +430,7 @@ function formatValidity(p: AdminSubscriptionPlan): string {
           </button>
         </footer>
       </div>
-    </div>
+    </UiDialog>
   </section>
 </template>
 

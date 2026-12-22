@@ -2,6 +2,7 @@
 import { nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import UiDialog from './ui/UiDialog.vue'
 import { api, getErrorMessage } from '../core/api'
 import { settleStepUp, STEP_UP_VERIFY_PATH, stepUpState } from '../core/step-up'
 
@@ -58,7 +59,7 @@ function goEnroll() {
 
 <template>
   <Teleport to="body">
-    <div v-if="stepUpState.open" class="step-up-backdrop" role="presentation" @click.self="cancel" @keydown.esc="cancel">
+    <UiDialog :open="stepUpState.open" class="step-up-backdrop" @close="cancel">
       <section class="step-up-dialog" role="dialog" aria-modal="true" aria-labelledby="step-up-title">
         <div class="step-up-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M12 3.2 5.2 6v5.1c0 4.5 2.6 7.8 6.8 9.7 4.2-1.9 6.8-5.2 6.8-9.7V6L12 3.2Z" /><path d="m9.3 12.1 1.8 1.8 3.8-4" /></svg>
@@ -89,7 +90,6 @@ function goEnroll() {
               :disabled="verifying"
               @input="onInput"
               @keydown.enter="verify"
-              @keydown.esc="cancel"
             />
           </label>
           <p v-if="error" class="step-up-error" role="alert">{{ error }}</p>
@@ -101,7 +101,7 @@ function goEnroll() {
           </div>
         </template>
       </section>
-    </div>
+    </UiDialog>
   </Teleport>
 </template>
 

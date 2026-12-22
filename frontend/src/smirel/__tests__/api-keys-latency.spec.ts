@@ -1,10 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { nextTick, ref } from 'vue'
+import { nextTick } from 'vue'
 import { createI18n } from 'vue-i18n'
 import { flushPromises, mount } from '@vue/test-utils'
 import ApiKeysPage from '../pages/ApiKeysPage.vue'
 import { api } from '../core/api'
-import { workspaceRouteSettledKey } from '../core/route-motion'
 
 // preferences.ts evaluates matchMedia during module import. jsdom does
 // not ship it, so install a browser-compatible stub before SFC imports run.
@@ -41,7 +40,7 @@ function deferred<T>() {
 afterEach(() => vi.clearAllMocks())
 
 describe('API key slow-response card entrance', () => {
-  it('holds placeholders for route + key data but never waits for the secondary rates endpoint', async () => {
+  it('holds placeholders for key data but never waits for the secondary rates endpoint', async () => {
     const keys = deferred<{ data: unknown }>()
     const groups = deferred<{ data: unknown }>()
     const rates = deferred<{ data: unknown }>()
@@ -52,7 +51,6 @@ describe('API key slow-response card entrance', () => {
       throw new Error(`Unexpected endpoint: ${url}`)
     })
 
-    const routeSettled = ref(false)
     const i18n = createI18n({
       legacy: false,
       locale: 'zh-CN',
@@ -61,7 +59,6 @@ describe('API key slow-response card entrance', () => {
     const wrapper = mount(ApiKeysPage, {
       global: {
         plugins: [i18n],
-        provide: { [workspaceRouteSettledKey as symbol]: routeSettled },
       },
     })
 
@@ -76,13 +73,8 @@ describe('API key slow-response card entrance', () => {
     await flushPromises()
     await nextTick()
 
-    // Both list endpoints are done. The rates endpoint is still unresolved;
-    // the page has the keys but must not spend the entrance before route end.
+    // Both list endpoints are done; the rates endpoint is still unresolved.
     expect(vi.mocked(api.get).mock.calls.some(([url]) => url === '/groups/rates')).toBe(true)
-    expect(wrapper.findAll('.keys-loading-card')).toHaveLength(2)
-    expect(wrapper.findAll('.api-key-grid > .api-key-card')).toHaveLength(0)
-
-    routeSettled.value = true
     await vi.waitFor(async () => {
       await nextTick()
       expect(wrapper.findAll('.api-key-grid > .api-key-card')).toHaveLength(2)

@@ -3,6 +3,7 @@
 // re-authorizes an existing OAuth account when `account` is passed.
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import UiDialog from './ui/UiDialog.vue'
 import { api, getErrorMessage } from '../core/api'
 import {
   OAUTH_PROVIDERS,
@@ -208,7 +209,7 @@ watch(() => props.show, (visible) => {
 
 <template>
   <Teleport to="body">
-    <div v-if="show" class="ct-overlay modal" role="presentation" @click.self="close" @keydown.esc="close">
+    <UiDialog :open="show" class="ct-overlay modal" @close="close">
       <section class="ct-modal oauth-modal" role="dialog" aria-modal="true" aria-labelledby="oauth-modal-title">
         <header>
           <div>
@@ -334,7 +335,7 @@ watch(() => props.show, (visible) => {
           </button>
         </div>
       </section>
-    </div>
+    </UiDialog>
   </Teleport>
 </template>
 

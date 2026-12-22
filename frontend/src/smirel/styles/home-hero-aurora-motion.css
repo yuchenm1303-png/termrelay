@@ -1,5 +1,6 @@
-/* Existing hero aurora motion ----------------------------------------------
- * This animates the hero's original ::before / ::after cloud layers directly.
+/* Existing hero aurora ----------------------------------------------
+ * Geometry and color of the hero's ::before / ::after cloud layers. Their idle
+ * drift (and its reduced-motion opt-out) lives in home-storytelling.css.
  * No extra page-level background layer is created.
  */
 .home-page .home-hero {
@@ -56,8 +57,6 @@
     rotate(var(--hero-aurora-rotate))
     scale(var(--hero-aurora-scale));
   transform-origin: 50% 58%;
-  will-change: transform, opacity, filter;
-  animation: hero-existing-aurora-breathe 7.8s ease-in-out infinite alternate;
 }
 
 .home-page .home-hero::after {
@@ -82,26 +81,6 @@
     rotate(calc(var(--hero-aurora-rotate) * -.45))
     scale(var(--hero-aurora-tail-scale));
   transform-origin: 50% 50%;
-  will-change: transform, opacity, filter;
-  animation: hero-existing-aurora-tail-breathe 9.6s ease-in-out infinite alternate;
-}
-
-@keyframes hero-existing-aurora-breathe {
-  from {
-    filter: blur(45px) saturate(1.04);
-  }
-  to {
-    filter: blur(56px) saturate(1.22);
-  }
-}
-
-@keyframes hero-existing-aurora-tail-breathe {
-  from {
-    filter: blur(35px) saturate(1.02);
-  }
-  to {
-    filter: blur(44px) saturate(1.18);
-  }
 }
 
 html.smirel-app[data-theme='dark'] .home-page .home-hero {
@@ -136,13 +115,5 @@ html.smirel-app[data-theme='dark'] .home-page .home-hero::after {
 
   .home-page .home-hero::after {
     width: 168vw;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-page .home-hero::before,
-  .home-page .home-hero::after {
-    animation: none;
-    will-change: auto;
   }
 }

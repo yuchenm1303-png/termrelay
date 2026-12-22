@@ -151,6 +151,7 @@ html.smirel-app[data-theme='light'] .workspace-root .api-key-secret code {
   color: #485866;
 }
 
+html.smirel-app[data-theme='light'] .workspace-root .api-key-card { --key-meta-line: #e6ebf1; }
 html.smirel-app[data-theme='light'] .workspace-root .api-key-card-foot {
   border-color: #e5e9ed;
 }

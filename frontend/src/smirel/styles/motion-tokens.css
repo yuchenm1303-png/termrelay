@@ -1,0 +1,19 @@
+/* One motion vocabulary for the whole app: three durations, three curves.
+ * Loaded first so every later stylesheet and scoped block can use it. */
+:root {
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+  /* Entrances: fast start, long settle. */
+  --motion-ease-out: cubic-bezier(.22, 1, .36, 1);
+  /* Hover, press and other state changes. */
+  --motion-ease-standard: cubic-bezier(.2, .75, .25, 1);
+  /* Exits. */
+  --motion-ease-in: cubic-bezier(.4, 0, 1, 1);
+}
+
+/* Light/dark switches cross-fade as one snapshot (see preferences.ts). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-base);
+}

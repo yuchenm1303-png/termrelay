@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import UiSelect from '../components/ui/UiSelect.vue'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ApiKeyCredentialCard from '../components/ApiKeyCredentialCard.vue'
 import CangyuanMediaSmokeTest from '../components/CangyuanMediaSmokeTest.vue'
 import CangyuanVideoSmokeTest from '../components/CangyuanVideoSmokeTest.vue'
+import UiDialog from '../components/ui/UiDialog.vue'
 import AsyncDataReveal from '../components/AsyncDataReveal.vue'
 import { api, getErrorMessage, previewMode } from '../core/api'
 import { pushNotification } from '../core/notifications'
@@ -53,6 +54,8 @@ const groups = ref<GroupItem[]>([])
 const groupRates = ref<Record<string, number>>({})
 const approvedVideoPrice = ref(false)
 const createOpen = ref(false)
+// Mounted on first use, then kept so the dialog can play its exit.
+const createMounted = ref(false)
 const advancedOpen = ref(false)
 const createdKey = ref<ApiKeyItem | null>(null)
 const copiedCreatedKey = ref(false)
@@ -242,6 +245,7 @@ function resetForm() {
 function openCreate() {
   resetForm()
   createdKey.value = null
+  createMounted.value = true
   createOpen.value = true
 }
 
@@ -251,17 +255,6 @@ function closeCreate() {
   createdKey.value = null
   resetForm()
 }
-
-function onModalKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') closeCreate()
-}
-
-// The modal is teleported out of the page, so lock the page scroll behind it.
-watch(createOpen, (open) => {
-  document.documentElement.style.overflow = open ? 'hidden' : ''
-  if (open) window.addEventListener('keydown', onModalKeydown)
-  else window.removeEventListener('keydown', onModalKeydown)
-})
 
 function normalizeKeys(data: KeyListPayload) {
   return Array.isArray(data) ? data : (data.items || [])
@@ -437,8 +430,6 @@ async function copyCreatedCredential() {
 
 onMounted(() => void loadPage())
 onBeforeUnmount(() => {
-  document.documentElement.style.overflow = ''
-  window.removeEventListener('keydown', onModalKeydown)
   groupRateRequestId += 1
   if (copiedTimer) window.clearTimeout(copiedTimer)
 })
@@ -591,8 +582,8 @@ onBeforeUnmount(() => {
     </AsyncDataReveal>
 
     <!-- #app, not body: theme overrides for the modal are scoped under #app. -->
-    <Teleport v-if="createOpen" to="#app">
-    <div class="keys-modal-backdrop" @mousedown.self="closeCreate">
+    <Teleport v-if="createMounted" to="#app">
+    <UiDialog :open="createOpen" class="keys-modal-backdrop" @close="closeCreate">
       <section class="keys-create-modal" role="dialog" aria-modal="true" :aria-label="copy.createTitle">
         <template v-if="createdKey">
           <header class="keys-modal-header keys-success-header">
@@ -747,7 +738,7 @@ onBeforeUnmount(() => {
           </footer>
         </template>
       </section>
-    </div>
+    </UiDialog>
     </Teleport>
   </section>
 </template>
@@ -756,7 +747,7 @@ onBeforeUnmount(() => {
 /* Overview and credential cards enter only after API data and route settle.
  * No parent opacity stack over the per-card stagger. */
 .key-data-boundary[data-resolved='true'] .keys-overview-card {
-  animation: key-overview-ready 350ms cubic-bezier(.18, .8, .3, 1) both;
+  animation: key-overview-ready 350ms var(--motion-ease-standard) both;
 }
 .key-data-boundary[data-resolved='true'] .keys-overview-card:nth-child(2) { animation-delay: 38ms; }
 .key-data-boundary[data-resolved='true'] .keys-overview-card:nth-child(3) { animation-delay: 76ms; }

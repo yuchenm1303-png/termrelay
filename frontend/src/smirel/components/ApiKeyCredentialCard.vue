@@ -37,11 +37,13 @@ const labels = computed(() => locale.value === 'zh-CN'
       show: '显示', hide: '隐藏', copy: '复制', copied: '已复制', clickCopy: '点击复制完整密钥',
       group: '分组', unbound: '未绑定分组', quota: '额度', unlimited: '不限额', concurrency: '当前并发',
       lastUsed: '最近使用', neverUsed: '尚未使用',
+      status: { active: '正常', disabled: '已停用', quota_exhausted: '额度用尽', expired: '已过期' } as Record<string, string>,
     }
   : {
       show: 'Show', hide: 'Hide', copy: 'Copy', copied: 'Copied', clickCopy: 'Click to copy full key',
       group: 'Group', unbound: 'No group', quota: 'Quota', unlimited: 'Unlimited', concurrency: 'Concurrency',
       lastUsed: 'Last used', neverUsed: 'Never used',
+      status: { active: 'Active', disabled: 'Disabled', quota_exhausted: 'Quota used up', expired: 'Expired' } as Record<string, string>,
     })
 
 const rawKey = computed(() => String(props.item.key || ''))
@@ -139,7 +141,7 @@ onBeforeUnmount(() => {
           <small>API KEY</small>
         </div>
       </div>
-      <span class="api-key-state" :class="{ 'is-inactive': item.status && item.status !== 'active' }"><i></i>{{ item.status || 'active' }}</span>
+      <span class="api-key-state" :class="{ 'is-inactive': item.status && item.status !== 'active' }"><i></i>{{ labels.status[item.status || 'active'] || item.status }}</span>
     </header>
 
     <div class="api-key-secret">
@@ -362,7 +364,7 @@ onBeforeUnmount(() => {
 .api-key-meta {
   margin: 14px 0 0;
   padding: 12px 0 0;
-  border-top: 1px solid #20252c;
+  border-top: 1px solid var(--key-meta-line, #20252c);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px 18px;

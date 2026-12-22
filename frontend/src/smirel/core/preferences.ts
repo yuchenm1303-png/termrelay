@@ -1,4 +1,4 @@
-import { reactive } from 'vue'
+import { nextTick, reactive } from 'vue'
 import i18n, { supportedLocales, type SmirelLocale } from './i18n'
 
 export type ThemePreference = 'dark' | 'light' | 'system'
@@ -52,7 +52,17 @@ export function setLocale(locale: SmirelLocale) {
 }
 
 export function setTheme(theme: ThemePreference) {
-  applyTheme(theme)
+  const changesLook = resolveTheme(theme) !== interfacePreferences.resolvedTheme
+  const animate = typeof document !== 'undefined'
+    && 'startViewTransition' in document
+    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (changesLook && animate) {
+    // Cross-fade the page once instead of letting every surface flip on its own.
+    document.startViewTransition(async () => {
+      applyTheme(theme)
+      await nextTick()
+    })
+  } else applyTheme(theme)
   if (typeof window !== 'undefined') window.localStorage.setItem(THEME_KEY, theme)
 }
 

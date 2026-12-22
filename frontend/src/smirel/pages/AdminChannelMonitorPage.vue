@@ -4,6 +4,7 @@
 // results also feed the user-facing service status page (/monitor).
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import UiDialog from '../components/ui/UiDialog.vue'
 import { api, getErrorMessage } from '../core/api'
 import { newIdempotencyKey } from '../core/admin-users'
 import '../styles/console-table.css'
@@ -461,7 +462,7 @@ onMounted(() => {
     </footer>
 
     <Teleport to="body">
-      <div v-if="showForm" class="ct-overlay modal" role="presentation" @click.self="closeForm" @keydown.esc="closeForm">
+      <UiDialog :open="showForm" class="ct-overlay modal" @close="closeForm">
         <section class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="monitor-form-title">
           <header>
             <div>
@@ -529,10 +530,10 @@ onMounted(() => {
             </div>
           </form>
         </section>
-      </div>
+      </UiDialog>
 
-      <div v-if="detailFor" class="ct-overlay modal" role="presentation" @click.self="detailFor = null" @keydown.esc="detailFor = null">
-        <section class="ct-modal monitor-detail" role="dialog" aria-modal="true" aria-labelledby="monitor-detail-title">
+      <UiDialog :open="!!detailFor" class="ct-overlay modal" @close="detailFor = null">
+        <section v-if="detailFor" class="ct-modal monitor-detail" role="dialog" aria-modal="true" aria-labelledby="monitor-detail-title">
           <header>
             <div>
               <span class="ct-eyebrow"><i></i><span>{{ detailMode === 'run' ? 'CHECK' : 'HISTORY' }}</span></span>
@@ -568,7 +569,7 @@ onMounted(() => {
             </table>
           </div>
         </section>
-      </div>
+      </UiDialog>
     </Teleport>
   </section>
 </template>

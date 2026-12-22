@@ -717,7 +717,7 @@ async function submit() {
 .auth-intro {
   max-width: 590px;
   padding: 22px 0 20px;
-  animation: auth-intro-enter .72s cubic-bezier(.22, 1, .36, 1) both;
+  animation: auth-intro-enter .46s var(--motion-ease-out) both;
 }
 .auth-kicker {
   display: inline-flex;
@@ -776,7 +776,7 @@ async function submit() {
   min-height: 96px;
   padding: 13px 7px 13px 0;
   border-bottom: 1px solid var(--auth-line);
-  transition: padding-left .28s cubic-bezier(.22, 1, .36, 1);
+  transition: padding-left .28s var(--motion-ease-out);
 }
 @media (hover: hover) {
   .auth-capabilities > div:hover { padding-left: 5px; }
@@ -824,7 +824,7 @@ async function submit() {
   box-shadow: 0 28px 88px rgba(0, 0, 0, .22), 0 5px 16px rgba(0, 0, 0, .09), inset 0 1px rgba(255, 255, 255, .08);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-  animation: auth-card-enter .72s .08s cubic-bezier(.22, 1, .36, 1) both;
+  animation: auth-card-enter .46s .05s var(--motion-ease-out) both;
 }
 .auth-page.is-light .auth-card {
   box-shadow: 0 28px 85px rgba(60, 93, 149, .12), 0 4px 14px rgba(61, 94, 154, .045), inset 0 1px #fff;
@@ -1143,7 +1143,7 @@ async function submit() {
   stroke-width: 1.65;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: transform .28s cubic-bezier(.2, .8, .2, 1);
+  transition: transform .28s var(--motion-ease-standard);
 }
 .auth-submit:hover:not(:disabled) .auth-submit-direction {
   border-color: rgba(255, 255, 255, .29);

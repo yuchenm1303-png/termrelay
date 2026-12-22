@@ -6,6 +6,7 @@
 // preview returns a short-lived confirmation token bound to the filter.
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import UiDialog from '../components/ui/UiDialog.vue'
 import { api, getErrorMessage } from '../core/api'
 import '../styles/console-table.css'
 
@@ -709,8 +710,8 @@ onMounted(() => {
     </form>
 
     <Teleport to="body">
-      <div v-if="detailId !== null" class="ct-overlay modal" role="presentation" @click.self="closeDetail" @keydown.esc="closeDetail">
-        <section class="ct-modal pa-detail" role="dialog" aria-modal="true" aria-labelledby="pa-detail-title">
+      <UiDialog :open="detailId !== null" class="ct-overlay modal" @close="closeDetail">
+        <section v-if="detailId !== null" class="ct-modal pa-detail" role="dialog" aria-modal="true" aria-labelledby="pa-detail-title">
           <header>
             <div>
               <span class="ct-eyebrow"><i></i><span>EVENT</span></span>
@@ -750,9 +751,9 @@ onMounted(() => {
             </div>
           </template>
         </section>
-      </div>
+      </UiDialog>
 
-      <div v-if="purgeOpen" class="ct-overlay modal" role="presentation" @click.self="purgeOpen = false" @keydown.esc="purgeOpen = false">
+      <UiDialog :open="purgeOpen" class="ct-overlay modal" @close="purgeOpen = false">
         <section class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="pa-purge-title">
           <header>
             <div>
@@ -774,7 +775,7 @@ onMounted(() => {
             </button>
           </div>
         </section>
-      </div>
+      </UiDialog>
     </Teleport>
   </section>
 </template>

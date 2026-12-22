@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed, ref, watch } from 'vue'
+import UiDialog from './ui/UiDialog.vue'
 import { api, getErrorMessage, previewMode } from '../core/api'
 
 const { t } = useI18n()
@@ -423,7 +424,7 @@ watch(
 
 <template>
   <Teleport to="body">
-    <div v-if="show" class="upstream-create-backdrop" @click.self="close">
+    <UiDialog :open="show" class="upstream-create-backdrop" @close="close">
       <section class="upstream-create-dialog" role="dialog" aria-modal="true" aria-labelledby="upstream-create-title">
         <header class="create-dialog-head">
           <div>
@@ -637,7 +638,7 @@ watch(
           </div>
         </footer>
       </section>
-    </div>
+    </UiDialog>
   </Teleport>
 </template>
 

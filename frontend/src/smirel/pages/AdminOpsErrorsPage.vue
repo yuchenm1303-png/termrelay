@@ -3,6 +3,7 @@
 // to read the error body and mark it resolved.
 import { onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import UiDialog from '../components/ui/UiDialog.vue'
 import OpsTabs from '../components/OpsTabs.vue'
 import { api, getErrorMessage } from '../core/api'
 import { OPS_RANGES, formatOpsTime, type OpsRange, type Paged } from '../core/ops'
@@ -244,8 +245,8 @@ onMounted(() => { void load() })
     </div>
 
     <Teleport to="body">
-      <div v-if="detail" class="ct-overlay drawer" role="presentation" @click.self="detail = null" @keydown.esc="detail = null">
-        <section class="ct-modal ct-drawer" role="dialog" aria-modal="true" aria-labelledby="ops-error-title">
+      <UiDialog :open="!!detail" class="ct-overlay drawer" @close="detail = null">
+        <section v-if="detail" class="ct-modal ct-drawer" role="dialog" aria-modal="true" aria-labelledby="ops-error-title">
           <header>
             <div>
               <span class="ct-eyebrow"><i></i><span>{{ kind === 'request' ? 'REQUEST ERROR' : 'UPSTREAM ERROR' }}</span></span>
@@ -293,7 +294,7 @@ onMounted(() => { void load() })
             </button>
           </div>
         </section>
-      </div>
+      </UiDialog>
     </Teleport>
   </section>
 </template>

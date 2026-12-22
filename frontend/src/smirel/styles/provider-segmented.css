@@ -49,9 +49,9 @@
   pointer-events: none;
   will-change: transform, width, height;
   transition:
-    transform .38s cubic-bezier(.22,1,.36,1),
-    width .38s cubic-bezier(.22,1,.36,1),
-    height .28s cubic-bezier(.22,1,.36,1),
+    transform .38s var(--motion-ease-out),
+    width .38s var(--motion-ease-out),
+    height .28s var(--motion-ease-out),
     opacity .16s ease;
 }
 
@@ -81,7 +81,7 @@
   transition:
     color .20s ease,
     opacity .20s ease,
-    transform .18s cubic-bezier(.22,1,.36,1);
+    transform .18s var(--motion-ease-out);
 }
 
 .workspace-root .model-market-page .provider-filter.provider-segmented > button:first-of-type {
@@ -114,7 +114,7 @@
   transition:
     color .20s ease,
     opacity .20s ease,
-    transform .26s cubic-bezier(.22,1,.36,1);
+    transform .26s var(--motion-ease-out);
 }
 
 .workspace-root .model-market-page .provider-filter.provider-segmented > button:hover::before {
@@ -152,7 +152,7 @@
   transition:
     color .20s ease,
     background-color .20s ease,
-    transform .24s cubic-bezier(.22,1,.36,1);
+    transform .24s var(--motion-ease-out);
 }
 
 .workspace-root .model-market-page .provider-filter.provider-segmented > button.active > b {

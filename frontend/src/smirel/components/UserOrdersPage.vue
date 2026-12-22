@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import UiDialog from './ui/UiDialog.vue'
 import { useSession } from '../core/session'
 import {
   paymentApi,
@@ -403,8 +404,8 @@ function viewOrder(o: PaymentOrder) {
       </table>
     </section>
 
-    <div v-if="refundingOrder" class="modal-mask" @click.self="closeRefund">
-      <div class="modal refund-modal">
+    <UiDialog :open="!!refundingOrder" class="modal-mask" @close="closeRefund">
+      <div v-if="refundingOrder" class="modal refund-modal">
         <h3>{{ t('payment.refund.previewTitle') }}</h3>
         <p class="modal-sub">
           {{ t('payment.refund.orderNo') }} <code>{{ refundingOrder.out_trade_no }}</code>
@@ -527,7 +528,7 @@ function viewOrder(o: PaymentOrder) {
           </button>
         </div>
       </div>
-    </div>
+    </UiDialog>
     <section v-if="hasSplit && splitSummary" class="my-split">
       <header class="my-split-head">
         <div>
@@ -643,7 +644,7 @@ function viewOrder(o: PaymentOrder) {
     inset 0 1px 0 rgba(255, 255, 255, 0.018),
     0 10px 28px rgba(0, 0, 0, 0.08);
   transition:
-    transform 0.18s cubic-bezier(.2, .75, .25, 1),
+    transform 0.18s var(--motion-ease-standard),
     border-color 0.18s ease,
     box-shadow 0.18s ease;
 }

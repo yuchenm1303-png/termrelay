@@ -13,11 +13,11 @@
  */
 
 :root {
-  --sm-motion-route-enter: 380ms;
+  --sm-motion-route-enter: 320ms;
   --sm-motion-route-leave: 110ms;
-  --sm-motion-ease-out: cubic-bezier(.16, 1, .3, 1);
-  --sm-motion-ease-soft: cubic-bezier(.2, .72, .2, 1);
-  --sm-motion-ease-in: cubic-bezier(.4, 0, 1, 1);
+  --sm-motion-ease-out: var(--motion-ease-out);
+  --sm-motion-ease-soft: var(--motion-ease-standard);
+  --sm-motion-ease-in: var(--motion-ease-in);
 }
 
 .workspace-route-stage {
@@ -38,9 +38,9 @@
 
 .workspace-route-enter-active {
   transition:
-    opacity 300ms var(--sm-motion-ease-out),
+    opacity 240ms var(--sm-motion-ease-out),
     transform var(--sm-motion-route-enter) var(--sm-motion-ease-out),
-    filter 310ms var(--sm-motion-ease-out);
+    filter 240ms var(--sm-motion-ease-out);
   will-change: opacity, transform, filter;
 }
 
@@ -119,14 +119,14 @@
 /* The first major blocks on a page rise just after the stage itself. Capped
  * at five children to avoid animating long tables. */
 .workspace-route-enter-active > :first-child > :nth-child(-n + 5) {
-  animation: sm-route-section-in 420ms var(--sm-motion-ease-out) both;
+  animation: sm-route-section-in 340ms var(--sm-motion-ease-out) both;
 }
 
-.workspace-route-enter-active > :first-child > :nth-child(1) { animation-delay: 40ms; }
-.workspace-route-enter-active > :first-child > :nth-child(2) { animation-delay: 72ms; }
-.workspace-route-enter-active > :first-child > :nth-child(3) { animation-delay: 100ms; }
-.workspace-route-enter-active > :first-child > :nth-child(4) { animation-delay: 124ms; }
-.workspace-route-enter-active > :first-child > :nth-child(5) { animation-delay: 144ms; }
+.workspace-route-enter-active > :first-child > :nth-child(1) { animation-delay: 20ms; }
+.workspace-route-enter-active > :first-child > :nth-child(2) { animation-delay: 45ms; }
+.workspace-route-enter-active > :first-child > :nth-child(3) { animation-delay: 70ms; }
+.workspace-route-enter-active > :first-child > :nth-child(4) { animation-delay: 90ms; }
+.workspace-route-enter-active > :first-child > :nth-child(5) { animation-delay: 110ms; }
 
 /* Public/auth routes use the same visual family, but with less travel because
  * they usually occupy the entire viewport rather than a fixed workspace. */

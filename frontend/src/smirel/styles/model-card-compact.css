@@ -653,7 +653,7 @@ html.smirel-app[data-theme='light'] .workspace-root .model-market-card .model-gr
   transform-origin: center top;
   transition:
     opacity .24s ease,
-    transform .30s cubic-bezier(.22, 1, .36, 1),
+    transform .30s var(--motion-ease-out),
     border-color .18s ease,
     box-shadow .22s ease,
     background-color .18s ease;
@@ -701,7 +701,7 @@ html.smirel-app[data-theme='light'] .workspace-root .model-market-card .model-gr
     linear-gradient(180deg, rgba(80, 154, 205, .018), transparent 120px),
     rgba(7, 9, 12, .14);
   transition:
-    grid-template-rows .36s cubic-bezier(.22, 1, .36, 1),
+    grid-template-rows .36s var(--motion-ease-out),
     opacity .20s ease,
     border-color .20s ease;
 }
@@ -726,7 +726,7 @@ html.smirel-app[data-theme='light'] .workspace-root .model-market-card .model-gr
   transform: translateY(-7px);
   transition:
     opacity .18s ease,
-    transform .30s cubic-bezier(.22, 1, .36, 1);
+    transform .30s var(--motion-ease-out);
 }
 
 .workspace-root .model-market-card.is-expanded .model-detail-layout {
@@ -789,7 +789,7 @@ html.smirel-app[data-theme='light'] .workspace-root .model-market-card .model-gr
     background-color .20s ease,
     box-shadow .20s ease,
     color .20s ease,
-    transform .24s cubic-bezier(.22, 1, .36, 1);
+    transform .24s var(--motion-ease-out);
 }
 
 .workspace-root .model-market-card.is-expanded .model-card-head {
@@ -852,7 +852,7 @@ html.smirel-app[data-theme='light'] .workspace-root .model-market-card.is-expand
  * positions while the selected card grows across both columns. */
 ::view-transition-group(*) {
   animation-duration: .34s;
-  animation-timing-function: cubic-bezier(.22, 1, .36, 1);
+  animation-timing-function: var(--motion-ease-out);
 }
 
 ::view-transition-old(*),

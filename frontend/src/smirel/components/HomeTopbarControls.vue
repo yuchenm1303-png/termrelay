@@ -259,7 +259,7 @@ onBeforeUnmount(() => {
     color .16s ease,
     border-color .16s ease,
     background-color .16s ease,
-    transform .16s cubic-bezier(.2, .75, .25, 1),
+    transform .16s var(--motion-ease-standard),
     box-shadow .16s ease;
 }
 
@@ -316,7 +316,7 @@ onBeforeUnmount(() => {
   border-radius: 8px;
   background: color-mix(in srgb, var(--home-toolbar-accent) 8%, var(--home-toolbar-surface));
   box-shadow: 0 3px 10px color-mix(in srgb, var(--home-toolbar-text) 8%, transparent);
-  transition: transform .28s cubic-bezier(.22,1,.36,1);
+  transition: transform .28s var(--motion-ease-out);
 }
 
 .home-mode-indicator.is-admin {
@@ -412,7 +412,7 @@ onBeforeUnmount(() => {
   background: var(--home-toolbar-surface);
   box-shadow: 0 24px 60px rgba(0,0,0,.36);
   transform-origin: top right;
-  animation: homeUtilityIn .16s cubic-bezier(.16,1,.3,1) both;
+  animation: homeUtilityIn .16s var(--motion-ease-out) both;
 }
 
 .home-notifications-panel {

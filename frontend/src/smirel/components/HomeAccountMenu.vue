@@ -275,7 +275,7 @@ onBeforeUnmount(() => {
   stroke-width: 1.55;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: transform .18s cubic-bezier(.2, .8, .2, 1), stroke .16s ease;
+  transition: transform .18s var(--motion-ease-standard), stroke .16s ease;
 }
 
 .home-account-trigger:hover .home-account-trigger-chevron,
@@ -509,7 +509,7 @@ html.smirel-app[data-theme='light'] .home-account-menu--toolbar .home-account-di
 }
 
 .home-account-pop-enter-active {
-  transition: opacity .15s ease, transform .19s cubic-bezier(.16, 1, .3, 1);
+  transition: opacity .15s ease, transform .19s var(--motion-ease-out);
 }
 
 .home-account-pop-leave-active {
@@ -528,7 +528,7 @@ html.smirel-app[data-theme='light'] .home-account-menu--toolbar .home-account-di
 
 .home-account-popover .home-account-identity,
 .home-account-popover .home-account-item {
-  animation: home-account-row-in .22s cubic-bezier(.16, 1, .3, 1) both;
+  animation: home-account-row-in .22s var(--motion-ease-out) both;
 }
 
 .home-account-popover .home-account-item:nth-child(1) { animation-delay: 18ms; }

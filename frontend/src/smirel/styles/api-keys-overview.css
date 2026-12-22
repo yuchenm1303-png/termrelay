@@ -42,7 +42,7 @@
     border-color .18s ease,
     background-color .18s ease,
     box-shadow .18s ease,
-    transform .18s cubic-bezier(.2, .75, .25, 1);
+    transform .18s var(--motion-ease-standard);
 }
 
 .workspace-root .api-keys-page .keys-overview .keys-overview-card + .keys-overview-card {

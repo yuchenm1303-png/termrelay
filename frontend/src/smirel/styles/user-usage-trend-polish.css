@@ -152,8 +152,8 @@ html.smirel-app .workspace-root .user-usage-page .trend-dot {
   pointer-events: auto;
   cursor: crosshair;
   transition:
-    width .15s cubic-bezier(.2, .7, .2, 1),
-    height .15s cubic-bezier(.2, .7, .2, 1),
+    width .15s var(--motion-ease-standard),
+    height .15s var(--motion-ease-standard),
     background-color .15s ease,
     box-shadow .15s ease;
 }
@@ -405,14 +405,14 @@ html.smirel-app .workspace-root .user-usage-page .trend-grid-svg line:last-child
 }
 
 html.smirel-app .workspace-root .user-usage-page .trend-area {
-  animation: usage-trend-area-in .52s cubic-bezier(.22, 1, .36, 1) both;
+  animation: usage-trend-area-in .4s var(--motion-ease-out) both;
 }
 
 html.smirel-app .workspace-root .user-usage-page .trend-line {
   stroke-width: 2.7;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: usage-trend-line-draw .7s cubic-bezier(.22, 1, .36, 1) forwards;
+  animation: usage-trend-line-draw .48s var(--motion-ease-out) forwards;
 }
 
 html.smirel-app .workspace-root .user-usage-page .trend-crosshair {
@@ -452,7 +452,7 @@ html.smirel-app .workspace-root .user-usage-page .trend-point-layer {
 html.smirel-app .workspace-root .user-usage-page .trend-dot {
   width: 9px;
   height: 9px;
-  animation: usage-trend-dot-in .34s cubic-bezier(.22, 1, .36, 1) both;
+  animation: usage-trend-dot-in .34s var(--motion-ease-out) both;
 }
 
 html.smirel-app .workspace-root .user-usage-page .trend-dot::before {
@@ -549,7 +549,7 @@ html.smirel-app .workspace-root .user-usage-page .trend-axis small.is-last {
 .trend-inspector-leave-active {
   transition:
     opacity .16s ease,
-    transform .18s cubic-bezier(.22, 1, .36, 1);
+    transform .18s var(--motion-ease-out);
 }
 
 .trend-inspector-enter-from,

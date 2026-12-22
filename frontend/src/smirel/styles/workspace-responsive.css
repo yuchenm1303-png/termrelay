@@ -64,7 +64,7 @@
     animation: none;
     box-shadow: 24px 0 70px rgba(0, 0, 0, .24);
     transition:
-      transform .24s cubic-bezier(.22, .72, .25, 1),
+      transform .24s var(--motion-ease-standard),
       visibility 0s linear .24s;
     will-change: transform;
   }

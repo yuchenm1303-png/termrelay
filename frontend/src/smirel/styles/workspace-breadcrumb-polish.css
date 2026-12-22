@@ -13,7 +13,7 @@
   white-space: nowrap;
   line-height: 1;
   transform-origin: left center;
-  animation: ws-breadcrumb-enter .26s cubic-bezier(.2,.78,.25,1) both;
+  animation: ws-breadcrumb-enter .26s var(--motion-ease-standard) both;
 }
 
 .workspace-root .workspace-main .workspace-breadcrumb-home,
@@ -21,7 +21,7 @@
 .workspace-root .workspace-main .workspace-breadcrumb-group,
 .workspace-root .workspace-main .workspace-breadcrumb-separator,
 .workspace-root .workspace-main .workspace-topbar--contextual .workspace-topbar-title {
-  animation: ws-breadcrumb-piece-in .30s cubic-bezier(.2,.78,.25,1) both;
+  animation: ws-breadcrumb-piece-in .30s var(--motion-ease-standard) both;
 }
 
 .workspace-root .workspace-main .workspace-breadcrumb-home {
@@ -42,7 +42,7 @@
     border-color .18s ease,
     color .18s ease,
     box-shadow .18s ease,
-    transform .18s cubic-bezier(.2,.78,.25,1);
+    transform .18s var(--motion-ease-standard);
 }
 
 .workspace-root .workspace-main .workspace-breadcrumb-home .workspace-nav-icon {
@@ -51,7 +51,7 @@
   flex-basis: 14px;
   color: currentColor;
   transform: none;
-  transition: transform .22s cubic-bezier(.2,.78,.25,1);
+  transition: transform .22s var(--motion-ease-standard);
 }
 
 .workspace-root .workspace-main .workspace-breadcrumb-root,
@@ -99,7 +99,7 @@
   transform: rotate(45deg);
   transition:
     border-color .18s ease,
-    transform .22s cubic-bezier(.2,.78,.25,1);
+    transform .22s var(--motion-ease-standard);
 }
 
 .workspace-root .workspace-main .workspace-topbar--contextual .workspace-topbar-title {
@@ -138,7 +138,7 @@
   border-radius: 50%;
   background: #4da7df;
   box-shadow: 0 0 0 3px rgba(77,167,223,.10);
-  animation: ws-breadcrumb-dot-arrive .48s .17s cubic-bezier(.2,.78,.25,1) both;
+  animation: ws-breadcrumb-dot-arrive .48s .17s var(--motion-ease-standard) both;
 }
 
 /* A tiny depth response on hover; no button-like jump because the trail is

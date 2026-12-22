@@ -217,7 +217,7 @@
     border-color .22s ease,
     box-shadow .22s ease,
     background-color .22s ease,
-    transform .22s cubic-bezier(.22,1,.36,1);
+    transform .22s var(--motion-ease-out);
 }
 
 .workspace-root .groups-page .group-card:hover {
@@ -392,7 +392,7 @@
   font-size: 1rem;
   transform: rotate(0deg);
   transition:
-    transform .28s cubic-bezier(.22,1,.36,1),
+    transform .28s var(--motion-ease-out),
     color .16s ease,
     background-color .16s ease;
 }
@@ -414,7 +414,7 @@
   opacity: 0;
   border-top: 1px solid transparent;
   transition:
-    grid-template-rows .34s cubic-bezier(.22,1,.36,1),
+    grid-template-rows .34s var(--motion-ease-out),
     opacity .18s ease,
     border-color .18s ease;
 }
@@ -436,7 +436,7 @@
   transform: translateY(-7px);
   transition:
     opacity .18s ease,
-    transform .28s cubic-bezier(.22,1,.36,1);
+    transform .28s var(--motion-ease-out);
 }
 
 .workspace-root .groups-page .detail-shell.open .detail {

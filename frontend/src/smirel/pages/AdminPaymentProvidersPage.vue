@@ -3,6 +3,7 @@ import UiSelect from '../components/ui/UiSelect.vue'
 // Admin Payment Providers —— CRUD + 动态字段表单
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import UiDialog from '../components/ui/UiDialog.vue'
 import {
   paymentAdminApi,
   type ProviderInstance,
@@ -266,7 +267,7 @@ const modeOptions: { key: PaymentMode; label: string }[] = [
       </article>
     </div>
 
-    <div v-if="editorOpen" class="modal-mask" @click.self="closeEditor">
+    <UiDialog :open="editorOpen" class="modal-mask" @close="closeEditor">
       <div class="modal-card">
         <header><h3>{{ isEdit ? t('payment.adminProviders.editTitle') : t('payment.adminProviders.createTitle') }}</h3>
           <a v-if="schema?.docs_url" class="docs-link" :href="schema.docs_url" target="_blank" rel="noopener">📖 docs</a>
@@ -365,7 +366,7 @@ const modeOptions: { key: PaymentMode; label: string }[] = [
           </button>
         </footer>
       </div>
-    </div>
+    </UiDialog>
   </section>
 </template>
 

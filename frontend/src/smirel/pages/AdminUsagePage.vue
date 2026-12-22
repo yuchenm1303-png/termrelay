@@ -3,6 +3,7 @@
 // GET /admin/usage (paginated list) and GET /admin/usage/stats (same filters).
 import { useI18n } from 'vue-i18n'
 import { computed, onMounted, ref } from 'vue'
+import UiDialog from '../components/ui/UiDialog.vue'
 import { api, getErrorMessage } from '../core/api'
 import { usageEndpoint, usageTotalTokens } from '../core/usage'
 import { resolveUserInput } from '../core/admin-users'
@@ -321,8 +322,8 @@ onMounted(() => { void load() })
     </footer>
 
     <Teleport to="body">
-      <div v-if="selected" class="ct-overlay drawer" role="presentation" @click.self="selected = null" @keydown.esc="selected = null">
-        <aside class="ct-drawer usage-drawer" role="dialog" aria-modal="true" aria-labelledby="usage-detail-title">
+      <UiDialog :open="!!selected" class="ct-overlay drawer" @close="selected = null">
+        <aside v-if="selected" class="ct-drawer usage-drawer" role="dialog" aria-modal="true" aria-labelledby="usage-detail-title">
           <header>
             <div>
               <span class="ct-eyebrow"><i></i><span>#{{ selected.id }}</span></span>
@@ -351,7 +352,7 @@ onMounted(() => { void load() })
             <dt>Request ID</dt><dd class="mono wrap">{{ selected.request_id || '—' }}</dd>
           </dl>
         </aside>
-      </div>
+      </UiDialog>
     </Teleport>
   </section>
 </template>

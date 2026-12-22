@@ -121,7 +121,7 @@
     0 24px 64px rgba(0, 0, 0, .34),
     inset 0 1px rgba(255, 255, 255, .02);
   transform-origin: top right;
-  animation: workspaceUtilityIn .14s cubic-bezier(.2, .72, .2, 1) both;
+  animation: workspaceUtilityIn .14s var(--motion-ease-standard) both;
 }
 
 .workspace-root .workspace-main .workspace-notifications-panel::before,
